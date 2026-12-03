@@ -97,8 +97,10 @@ public class MainActivity extends AppCompatActivity {
         this.isProvincesCategory = provinces;
         btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(
                 Color.parseColor(provinces ? "#1E293B" : "#0284C7")));
+        btnCatCcaa.setTextColor(Color.parseColor(provinces ? "#CBD5E1" : "#FFFFFF"));
         btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(
                 Color.parseColor(provinces ? "#0284C7" : "#1E293B")));
+        btnCatProvinces.setTextColor(Color.parseColor(provinces ? "#FFFFFF" : "#CBD5E1"));
 
         allRegions = provinces
                 ? SpainMapData.loadProvinces(this)

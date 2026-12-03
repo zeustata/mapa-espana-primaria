@@ -39,3 +39,6 @@
 ## Hito v0.4.0 (build 5 · 2026-12-03) — Modo Provincias Completo (50 Provincias Reales + Capitales)
 - **Cartografía real (`assets/spain_provinces.json`, 43 KB, 100 % offline):** generada a partir de GeoJSON abierto de las **50 provincias de España** con proyección `1000 × 760`, recuadro de Islas Canarias (Las Palmas y Santa Cruz de Tenerife), simplificación Douglas-Peucker y sus 50 capitales oficiales.
 - **Selector de categoría activo (`SpainMapData.java`, `MainActivity.java`):** conmutador funcional entre **CCAA** (19) y **Provincias** (50) tanto en **Modo Explorar** como en **Modo Jugar** con racha, progreso y burbuja flotante.
+
+## Hito v0.4.1 (build 6 · 2026-12-03) — Fix Botones de Categoría en Panel Lateral Móvil
+- **Ajuste visual (`activity_main.xml`, `MainActivity.java`):** actualizados los botones de temas a **`Comunidades`** y **`Provincias`** (sin «próx.»), con `paddingHorizontal="8dp"`, `maxLines="1"` y contraste activo/inactivo unificado (`#0284C7` / `#FFFFFF` frente a `#1E293B` / `#CBD5E1`) para que quepan limpios en 1 línea en móviles en horizontal.
