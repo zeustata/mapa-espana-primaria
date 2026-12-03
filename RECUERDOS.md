@@ -35,3 +35,7 @@
   - **Andalucía:** corregida tilde, asignada capital **`Sevilla`** y color propio verde (`#22C55E`, antes gris `#94A3B8`).
   - **Aragón:** corregida tilde, asignada capital **`Zaragoza`** y color propio ámbar (`#F59E0B`, antes gris `#94A3B8`).
   - **Melilla:** añadida la 19.ª entidad territorial (`id: melilla`, capital **`Melilla`**, color `#F472B6`) en su posición proyectada real al sureste de Ceuta.
+
+## Hito v0.4.0 (build 5 · 2026-12-03) — Modo Provincias Completo (50 Provincias Reales + Capitales)
+- **Cartografía real (`assets/spain_provinces.json`, 43 KB, 100 % offline):** generada a partir de GeoJSON abierto de las **50 provincias de España** con proyección `1000 × 760`, recuadro de Islas Canarias (Las Palmas y Santa Cruz de Tenerife), simplificación Douglas-Peucker y sus 50 capitales oficiales.
+- **Selector de categoría activo (`SpainMapData.java`, `MainActivity.java`):** conmutador funcional entre **CCAA** (19) y **Provincias** (50) tanto en **Modo Explorar** como en **Modo Jugar** con racha, progreso y burbuja flotante.

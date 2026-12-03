@@ -32,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     private SpainMapView mapView;
     private MaterialButton btnModeExplore;
     private MaterialButton btnModePlay;
+    private MaterialButton btnCatCcaa;
+    private MaterialButton btnCatProvinces;
     private TextView tvPromptLabel;
     private TextView tvPromptMain;
     private TextView tvPromptSub;
@@ -42,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private final List<RegionItem> quizQueue = new ArrayList<>();
     private RegionItem currentTarget = null;
     private boolean playMode = false;
+    private boolean isProvincesCategory = false;
     private int score = 0;
     private int mistakes = 0;
     private int streak = 0;
@@ -62,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
         mapView = findViewById(R.id.spain_map_view);
         btnModeExplore = findViewById(R.id.btn_mode_explore);
         btnModePlay = findViewById(R.id.btn_mode_play);
+        btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
+        btnCatProvinces = findViewById(R.id.btn_cat_provinces);
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
@@ -71,21 +76,36 @@ public class MainActivity extends AppCompatActivity {
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText("Primaria · v" + BuildConfig.VERSION_NAME);
 
-        allRegions = SpainMapData.loadAutonomousCommunities(this);
-        mapView.setRegions(allRegions);
         mapView.setOnRegionTapListener(this::onRegionTapped);
 
         findViewById(R.id.btn_reset_zoom).setOnClickListener(v -> mapView.resetZoom());
         btnModeExplore.setOnClickListener(v -> setMode(false));
         btnModePlay.setOnClickListener(v -> setMode(true));
 
+        btnCatCcaa.setOnClickListener(v -> setCategory(false));
+        btnCatProvinces.setOnClickListener(v -> setCategory(true));
+
         View.OnClickListener soonClick = v ->
                 Toast.makeText(this, "Próximamente en siguientes versiones", Toast.LENGTH_SHORT).show();
-        findViewById(R.id.btn_cat_provinces).setOnClickListener(soonClick);
         findViewById(R.id.btn_cat_rivers).setOnClickListener(soonClick);
         findViewById(R.id.btn_cat_mountains).setOnClickListener(soonClick);
 
-        setMode(false);
+        setCategory(false);
+    }
+
+    private void setCategory(boolean provinces) {
+        this.isProvincesCategory = provinces;
+        btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(
+                Color.parseColor(provinces ? "#1E293B" : "#0284C7")));
+        btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(
+                Color.parseColor(provinces ? "#0284C7" : "#1E293B")));
+
+        allRegions = provinces
+                ? SpainMapData.loadProvinces(this)
+                : SpainMapData.loadAutonomousCommunities(this);
+        mapView.setRegions(allRegions);
+        mapView.resetZoom();
+        setMode(playMode);
     }
 
     private void setMode(boolean isPlay) {
@@ -103,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
             tvScore.setVisibility(View.GONE);
             pbProgress.setVisibility(View.GONE);
             tvPromptLabel.setText("MODO EXPLORAR");
-            tvPromptMain.setText("Toca cualquier Comunidad");
+            tvPromptMain.setText(isProvincesCategory ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
             tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital. Pellizca para hacer zoom.");
         } else {
             score = 0;
@@ -138,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
     private void onRegionTapped(RegionItem tapped) {
         if (!playMode) {
             mapView.setSelectedId(tapped.id);
-            tvPromptLabel.setText("COMUNIDAD AUTÓNOMA");
+            tvPromptLabel.setText(isProvincesCategory ? "PROVINCIA" : "COMUNIDAD AUTÓNOMA");
             tvPromptMain.setText(tapped.name);
             tvPromptSub.setText("Capital: " + tapped.capital);
             return;

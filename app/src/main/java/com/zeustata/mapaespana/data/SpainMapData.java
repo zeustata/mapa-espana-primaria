@@ -46,8 +46,16 @@ public final class SpainMapData {
     private SpainMapData() {}
 
     public static List<RegionItem> loadAutonomousCommunities(Context context) {
+        return loadFromAsset(context, "spain_ccaa.json");
+    }
+
+    public static List<RegionItem> loadProvinces(Context context) {
+        return loadFromAsset(context, "spain_provinces.json");
+    }
+
+    private static List<RegionItem> loadFromAsset(Context context, String assetName) {
         List<RegionItem> list = new ArrayList<>();
-        try (InputStream is = context.getAssets().open("spain_ccaa.json");
+        try (InputStream is = context.getAssets().open(assetName);
              BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
             StringBuilder sb = new StringBuilder();
             String line;
