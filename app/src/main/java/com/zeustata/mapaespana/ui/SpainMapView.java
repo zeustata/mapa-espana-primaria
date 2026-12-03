@@ -58,6 +58,9 @@ public class SpainMapView extends View {
     private final Paint labelHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint boxStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint africaFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint africaStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path africaPath = new Path();
     private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleTitlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -119,6 +122,26 @@ public class SpainMapView extends View {
         boxStrokePaint.setStyle(Paint.Style.STROKE);
         boxStrokePaint.setColor(Color.parseColor("#800284C7"));
         boxStrokePaint.setStrokeWidth(1.8f);
+
+        africaFillPaint.setStyle(Paint.Style.FILL);
+        africaFillPaint.setColor(Color.parseColor("#CBD5E1"));
+        africaStrokePaint.setStyle(Paint.Style.STROKE);
+        africaStrokePaint.setColor(Color.parseColor("#94A3B8"));
+        africaStrokePaint.setStrokeWidth(1.4f);
+        africaPath.moveTo(246f, 760f);
+        africaPath.lineTo(258f, 676f);
+        africaPath.lineTo(272f, 642f);
+        africaPath.lineTo(296f, 624f);
+        africaPath.lineTo(318f, 644f);
+        africaPath.lineTo(356f, 665f);
+        africaPath.lineTo(402f, 658f);
+        africaPath.lineTo(456f, 670f);
+        africaPath.lineTo(548f, 658f);
+        africaPath.lineTo(680f, 640f);
+        africaPath.lineTo(840f, 628f);
+        africaPath.lineTo(1000f, 622f);
+        africaPath.lineTo(1000f, 760f);
+        africaPath.close();
 
         bubbleBgPaint.setStyle(Paint.Style.FILL);
         bubbleBgPaint.setColor(Color.parseColor("#EB0F172A"));
@@ -287,8 +310,12 @@ public class SpainMapView extends View {
         canvas.save();
         canvas.concat(viewMatrix);
 
-        // Recuadro oficial de Islas Canarias
-        RectF canariasBox = new RectF(22f, 588f, 282f, 738f);
+        // Silueta gris del norte de África (contexto para el Estrecho, Ceuta y Melilla)
+        canvas.drawPath(africaPath, africaFillPaint);
+        canvas.drawPath(africaPath, africaStrokePaint);
+
+        // Recuadro oficial de Islas Canarias separado de la Península
+        RectF canariasBox = new RectF(16f, 624f, 264f, 750f);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
 
@@ -323,6 +350,12 @@ public class SpainMapView extends View {
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
                 canvas.drawPath(p, strokePaint);
+            }
+            if ("ceuta".equals(item.id) || "melilla".equals(item.id)) {
+                fillPaint.setShader(null);
+                fillPaint.setColor(baseColor);
+                canvas.drawCircle(item.labelX, item.labelY, 9.5f, fillPaint);
+                canvas.drawCircle(item.labelX, item.labelY, 9.5f, strokePaint);
             }
         }
         fillPaint.setShader(null);
