@@ -44,6 +44,12 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnSoundToggle;
+    private MaterialButton btnResetZoom;
+    private MaterialButton btnHint;
+    private MaterialButton btnBackTopics;
+    private View containerModeSwitch;
+    private View containerExploreTopics;
+    private View containerPlayHud;
     private SoundEffects soundEffects;
     private SharedPreferences prefs;
     private TextView tvPromptLabel;
@@ -94,6 +100,12 @@ public class MainActivity extends AppCompatActivity {
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnSoundToggle = findViewById(R.id.btn_sound_toggle);
+        btnResetZoom = findViewById(R.id.btn_reset_zoom);
+        btnHint = findViewById(R.id.btn_hint);
+        btnBackTopics = findViewById(R.id.btn_back_topics);
+        containerModeSwitch = findViewById(R.id.container_mode_switch);
+        containerExploreTopics = findViewById(R.id.container_explore_topics);
+        containerPlayHud = findViewById(R.id.container_play_hud);
         prefs = getSharedPreferences("mapa_espana_prefs", MODE_PRIVATE);
         soundEffects = new SoundEffects();
         boolean isMuted = prefs.getBoolean("sound_muted", false);
@@ -131,10 +143,19 @@ public class MainActivity extends AppCompatActivity {
         tvVersion.setText("Primaria · v" + BuildConfig.VERSION_NAME);
 
         mapView.setOnRegionTapListener(this::onRegionTapped);
+        mapView.setOnZoomStateListener(isZoomed ->
+                btnResetZoom.setVisibility(isZoomed ? View.VISIBLE : View.GONE));
 
-        findViewById(R.id.btn_reset_zoom).setOnClickListener(v -> mapView.resetZoom());
+        btnResetZoom.setOnClickListener(v -> mapView.resetZoom());
         btnModeExplore.setOnClickListener(v -> setMode(false));
         btnModePlay.setOnClickListener(v -> setMode(true));
+        btnBackTopics.setOnClickListener(v -> setMode(false));
+        btnHint.setOnClickListener(v -> {
+            if (playMode && currentTarget != null) {
+                mapView.flashHint(currentTarget.id);
+                tvPromptSub.setText("💡 Mira el brillo dorado en el mapa.");
+            }
+        });
 
         btnCatCcaa.setOnClickListener(v -> setCategory(0));
         btnCatProvinces.setOnClickListener(v -> setCategory(1));
@@ -156,17 +177,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshCategoryMedals() {
-        btnCatCcaa.setText("Comunidades" + medalSuffix(0));
-        btnCatProvinces.setText("Provincias" + medalSuffix(1));
-        btnCatRivers.setText("Ríos" + medalSuffix(2));
-        btnCatMountains.setText("Cordilleras" + medalSuffix(3));
+        btnCatCcaa.setText("🗺️" + medalSuffix(0) + "\nComunidades");
+        btnCatProvinces.setText("📍" + medalSuffix(1) + "\nProvincias");
+        btnCatRivers.setText("🌊" + medalSuffix(2) + "\nRíos");
+        btnCatMountains.setText("⛰️" + medalSuffix(3) + "\nCordilleras");
     }
 
     private String medalSuffix(int cat) {
         float best = prefs.getFloat("best_grade_" + cat, -1f);
-        if (best >= 9.0f) return "  🥇";
-        if (best >= 7.0f) return "  🥈";
-        if (best >= 5.0f) return "  🥉";
+        if (best >= 9.0f) return " 🥇";
+        if (best >= 7.0f) return " 🥈";
+        if (best >= 5.0f) return " 🥉";
         return "";
     }
 
@@ -313,10 +334,12 @@ public class MainActivity extends AppCompatActivity {
         btnModePlay.setBackgroundTintList(ColorStateList.valueOf(
                 Color.parseColor(isPlay ? "#16A34A" : "#1E293B")));
 
+        containerModeSwitch.setVisibility(isPlay ? View.GONE : View.VISIBLE);
+        containerExploreTopics.setVisibility(isPlay ? View.GONE : View.VISIBLE);
+        containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
+
         if (!isPlay) {
             currentTarget = null;
-            tvScore.setVisibility(View.GONE);
-            pbProgress.setVisibility(View.GONE);
             tvPromptLabel.setText("MODO EXPLORAR");
             if (categoryMode == 2) {
                 tvPromptMain.setText("Toca cualquier Río");
@@ -326,7 +349,7 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Pulsa sobre un sistema montañoso para ver su nombre y pico más alto.");
             } else {
                 tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
-                tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital. Pellizca para hacer zoom.");
+                tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
             }
         } else {
             score = 0;
@@ -336,8 +359,6 @@ public class MainActivity extends AppCompatActivity {
             quizQueue.clear();
             quizQueue.addAll(activeRegions);
             Collections.shuffle(quizQueue);
-            tvScore.setVisibility(View.VISIBLE);
-            pbProgress.setVisibility(View.VISIBLE);
             pbProgress.setMax(activeRegions.size());
             pbProgress.setProgress(0);
             nextQuestion();

@@ -35,6 +35,10 @@ public class SpainMapView extends View {
         void onRegionTapped(RegionItem region);
     }
 
+    public interface OnZoomStateListener {
+        void onZoomStateChanged(boolean isZoomed);
+    }
+
     private final List<RegionItem> regions = new ArrayList<>();
     private final List<List<Path>> regionPaths = new ArrayList<>();
     private List<RegionItem> riverItems = new ArrayList<>();
@@ -48,8 +52,13 @@ public class SpainMapView extends View {
     private long lastAnimMs = 0L;
     private String selectedId = null;
     private String wrongId = null;
+    private String hintId = null;
+    private long hintEndMs = 0L;
     private String activeCcaaFilter = null;
     private boolean showLabels = true;
+    private boolean lastReportedZoomed = false;
+    private OnZoomStateListener zoomStateListener;
+    private final Paint hintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private static final class BurstParticle {
         float x, y, vx, vy, life, size;
@@ -275,7 +284,19 @@ public class SpainMapView extends View {
         solvedIds.clear();
         selectedId = null;
         wrongId = null;
+        hintId = null;
+        hintEndMs = 0L;
         invalidate();
+    }
+
+    public void setOnZoomStateListener(OnZoomStateListener listener) {
+        this.zoomStateListener = listener;
+    }
+
+    public void flashHint(String id) {
+        this.hintId = id;
+        this.hintEndMs = System.currentTimeMillis() + 1800L;
+        postInvalidateOnAnimation();
     }
 
     public void flashWrong(String id) {
@@ -687,6 +708,49 @@ public class SpainMapView extends View {
             }
             if (!particles.isEmpty()) {
                 postInvalidateOnAnimation();
+            }
+        }
+
+        // Baliza pulsante de Pista (💡) sobre el objetivo
+        if (hintId != null) {
+            long now = System.currentTimeMillis();
+            if (now < hintEndMs) {
+                RegionItem hintTarget = null;
+                List<RegionItem> source = mountainMode ? mountainItems : (riverMode ? riverItems : regions);
+                for (RegionItem r : source) {
+                    if (hintId.equals(r.id)) {
+                        hintTarget = r;
+                        break;
+                    }
+                }
+                if (hintTarget != null) {
+                    float t = ((hintEndMs - now) % 600L) / 600f;
+                    float radius = 14f + (1f - t) * 34f;
+                    int alpha = Math.max(40, Math.min(255, Math.round(t * 240f)));
+                    hintPaint.setStyle(Paint.Style.STROKE);
+                    hintPaint.setStrokeWidth(5f);
+                    hintPaint.setColor(Color.argb(alpha, 250, 204, 21));
+                    canvas.drawCircle(hintTarget.labelX, hintTarget.labelY, radius, hintPaint);
+                    hintPaint.setStyle(Paint.Style.FILL);
+                    hintPaint.setColor(Color.argb(Math.min(180, alpha), 250, 204, 21));
+                    canvas.drawCircle(hintTarget.labelX, hintTarget.labelY, 9f, hintPaint);
+                    postInvalidateOnAnimation();
+                }
+            } else {
+                hintId = null;
+            }
+        }
+
+        boolean zoomedNow = userScale > 1.05f || Math.abs(panX) > 8f || Math.abs(panY) > 8f;
+        if (zoomedNow != lastReportedZoomed) {
+            lastReportedZoomed = zoomedNow;
+            if (zoomStateListener != null) {
+                final boolean z = zoomedNow;
+                post(() -> {
+                    if (zoomStateListener != null) {
+                        zoomStateListener.onZoomStateChanged(z);
+                    }
+                });
             }
         }
 

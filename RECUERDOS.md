@@ -101,3 +101,9 @@
 
 ## Hito v0.9.2 (build 20 · 2026-12-03) — Icono Profesional Adaptativo + Icono 512×512 para Google Play
 - **Identidad visual (`mipmap-*`, `mipmap-anydpi-v26`, `drawable-nodpi/ic_launcher_foreground.png`, `play_store_icon_512.png`):** sustituido el icono por defecto de Android por un icono profesional de atlas infantil (España con Baleares y Canarias sobre azul océano `#054B87` y estrella dorada), generado en todas las densidades (`mdpi` a `xxxhdpi`), adaptativo sin recorte en zona segura y copia `512 × 512 px` lista para Google Play Console.
+
+## Hito v0.9.3 (build 21 · 2026-12-03) — Interfaz Intuitiva Adaptativa (Cuadrícula 2×2 sin Scroll, HUD Limpio y Pista 💡)
+- **Panel adaptativo de 2 estados (`activity_main.xml`, `MainActivity.java`):**
+  - **Modo Explorar:** cabecera compacta, selector `🔍 Explorar` / `🎮 Jugar` y cuadrícula **2×2 con iconos y medallas** (`🗺️ Comunidades`, `📍 Provincias`, `🌊 Ríos`, `⛰️ Cordilleras`) que cabe completa en móviles horizontales (`360 dp`) sin scroll oculto.
+  - **Modo Jugar:** los botones de temas se ocultan automáticamente para evitar toques accidentales y dejar un **HUD limpio de partida** con la pregunta, vidas/racha, barra de progreso, botón **`💡 Pista`** y botón **`← Temas`**.
+- **Baliza de Pista y botón Centrar inteligente (`SpainMapView.java`):** `flashHint(id)` dibuja una onda dorada pulsante sobre el objetivo en el mapa y `OnZoomStateListener` muestra **`🎯 Centrar`** solo cuando el mapa está con zoom o desplazado.

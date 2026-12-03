@@ -35,15 +35,16 @@
             android:insetBottom="0dp"
             android:minWidth="0dp"
             android:paddingHorizontal="12dp"
-            android:text="Centrar"
+            android:text="🎯 Centrar"
             android:textColor="#0F172A"
             android:textSize="11.5sp"
             android:textStyle="bold"
+            android:visibility="gone"
             app:backgroundTint="#E6FFFFFF"
             app:cornerRadius="18dp" />
     </FrameLayout>
 
-    <!-- Panel lateral derecho: controles y pregunta (~28 %) -->
+    <!-- Panel lateral derecho: adaptativo (Explorar sin scroll / HUD limpio en Jugar) -->
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -55,11 +56,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp">
 
+            <!-- Cabecera compacta -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -67,16 +71,18 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="Mapa de España"
                     android:textColor="#F8FAFC"
-                    android:textSize="17sp"
+                    android:textSize="15.5sp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_sound_toggle"
                     style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="34dp"
-                    android:layout_height="30dp"
+                    android:layout_width="32dp"
+                    android:layout_height="28dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
@@ -87,34 +93,27 @@
                     app:cornerRadius="8dp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tv_version"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:text="Primaria · v0.1.0"
-                android:textColor="#94A3B8"
-                android:textSize="11sp" />
-
-            <!-- Modo Explorar / Jugar -->
+            <!-- Selector principal: Explorar / Jugar (oculto durante la partida) -->
             <LinearLayout
+                android:id="@+id/container_mode_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="8dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_mode_explore"
                     android:layout_width="0dp"
                     android:layout_height="36dp"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginEnd="3dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
                     android:minWidth="0dp"
-                    android:paddingHorizontal="6dp"
-                    android:text="Explorar"
-                    android:textSize="11.5sp"
+                    android:paddingHorizontal="4dp"
+                    android:text="🔍 Explorar"
+                    android:textSize="11sp"
                     android:textStyle="bold"
                     app:cornerRadius="10dp" />
 
@@ -122,32 +121,175 @@
                     android:id="@+id/btn_mode_play"
                     android:layout_width="0dp"
                     android:layout_height="36dp"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="3dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
                     android:minWidth="0dp"
-                    android:paddingHorizontal="6dp"
-                    android:text="Jugar"
-                    android:textSize="11.5sp"
+                    android:paddingHorizontal="4dp"
+                    android:text="🎮 Jugar"
+                    android:textSize="11sp"
                     android:textStyle="bold"
                     app:cornerRadius="10dp" />
+            </LinearLayout>
+
+            <!-- Cuadrícula 2x2 de Temas (visible en Explorar, oculta en Jugar) -->
+            <LinearLayout
+                android:id="@+id/container_explore_topics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_cat_ccaa"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:lineSpacingExtra="-2dp"
+                        android:maxLines="2"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="🗺️\nComunidades"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#0284C7"
+                        app:cornerRadius="11dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_cat_provinces"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:lineSpacingExtra="-2dp"
+                        android:maxLines="2"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="📍\nProvincias"
+                        android:textColor="#CBD5E1"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="11dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_cat_rivers"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:lineSpacingExtra="-2dp"
+                        android:maxLines="2"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="🌊\nRíos"
+                        android:textColor="#CBD5E1"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="11dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_cat_mountains"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:lineSpacingExtra="-2dp"
+                        android:maxLines="2"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="⛰️\nCordilleras"
+                        android:textColor="#CBD5E1"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="11dp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_province_zone"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Zona: Toda España (50) ▾"
+                    android:textColor="#38BDF8"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="9dp"
+                    app:strokeColor="#38BDF8" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_river_watershed"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Vertiente: Todas (24) ▾"
+                    android:textColor="#38BDF8"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="9dp"
+                    app:strokeColor="#38BDF8" />
             </LinearLayout>
 
             <!-- Tarjeta de pregunta o información -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_panel_card"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="10dp">
 
                 <TextView
                     android:id="@+id/tv_prompt_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="TOCA EL MAPA"
+                    android:text="MODO EXPLORAR"
                     android:textColor="#38BDF8"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -156,8 +298,8 @@
                     android:id="@+id/tv_prompt_main"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Elige una Comunidad"
+                    android:layout_marginTop="3dp"
+                    android:text="Toca el mapa"
                     android:textColor="#F8FAFC"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -166,148 +308,95 @@
                     android:id="@+id/tv_prompt_sub"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Toca cualquier zona para ver su nombre y capital."
+                    android:layout_marginTop="3dp"
+                    android:text="Pulsa cualquier zona para ver su nombre y capital."
                     android:textColor="#CBD5E1"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
-            <!-- Marcador y barra de progreso en modo Jugar -->
-            <TextView
-                android:id="@+id/tv_score"
+            <!-- HUD limpio de partida (solo visible en Modo Jugar) -->
+            <LinearLayout
+                android:id="@+id/container_play_hud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="★ 0 / 18  ·  🔥 0"
-                android:textColor="#4ADE80"
-                android:textSize="12.5sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <ProgressBar
-                android:id="@+id/pb_game_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginBottom="10dp"
-                android:max="18"
-                android:progress="0"
-                android:progressTint="#4ADE80"
-                android:progressBackgroundTint="#334155"
-                android:visibility="gone" />
+                <TextView
+                    android:id="@+id/tv_score"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="★ 0 / 19  ·  ❤️ 9  ·  🔥 0"
+                    android:textColor="#4ADE80"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
 
-            <!-- Categorías -->
+                <ProgressBar
+                    android:id="@+id/pb_game_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginBottom="10dp"
+                    android:max="19"
+                    android:progress="0"
+                    android:progressBackgroundTint="#334155"
+                    android:progressTint="#4ADE80" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_hint"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="6dp"
+                        android:text="💡 Pista"
+                        android:textColor="#0F172A"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#FACC15"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_back_topics"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="6dp"
+                        android:text="← Temas"
+                        android:textColor="#E2E8F0"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#334155"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <TextView
+                android:id="@+id/tv_version"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="TEMAS"
-                android:textColor="#94A3B8"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_cat_ccaa"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginBottom="4dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Comunidades"
-                android:textColor="#FFFFFF"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                app:backgroundTint="#0284C7"
-                app:cornerRadius="10dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_cat_provinces"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginBottom="4dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Provincias"
-                android:textColor="#CBD5E1"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                app:backgroundTint="#1E293B"
-                app:cornerRadius="10dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_province_zone"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="32dp"
-                android:layout_marginBottom="6dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Zona: Toda España (50) ▾"
-                android:textColor="#38BDF8"
-                android:textSize="10.5sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:cornerRadius="10dp"
-                app:strokeColor="#38BDF8" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_cat_rivers"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginBottom="4dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Ríos"
-                android:textColor="#CBD5E1"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                app:backgroundTint="#1E293B"
-                app:cornerRadius="10dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_river_watershed"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="32dp"
-                android:layout_marginBottom="6dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Vertiente: Todas (24) ▾"
-                android:textColor="#38BDF8"
-                android:textSize="10.5sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:cornerRadius="10dp"
-                app:strokeColor="#38BDF8" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_cat_mountains"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:paddingHorizontal="8dp"
-                android:text="Cordilleras"
-                android:textColor="#CBD5E1"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                app:backgroundTint="#1E293B"
-                app:cornerRadius="10dp" />
+                android:layout_marginTop="6dp"
+                android:gravity="end"
+                android:text="Primaria · v0.9.3"
+                android:textColor="#64748B"
+                android:textSize="9.5sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
