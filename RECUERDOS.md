@@ -98,3 +98,6 @@
 
 ## Hito v0.9.1 (build 19 · 2026-12-03) — Rediseño Atlas Hipsométrico de Cordilleras (Relieve en 3 Capas + Cumbre Única)
 - **Estética Atlas Físico real (`SpainMapView.java`):** eliminada la repetición de triangulitos; cada cordillera se dibuja con curva suave (`quadTo`) en **3 capas hipsométricas concéntricas** (ocre base `#D4A373`, terracota media `#B4652E`, cresta alpina `#78350F` + sombra sutil), un **único marcador de cumbre** por cordillera y etiquetas cortas limpias sin solapes.
+
+## Hito v0.9.2 (build 20 · 2026-12-03) — Icono Profesional Adaptativo + Icono 512×512 para Google Play
+- **Identidad visual (`mipmap-*`, `mipmap-anydpi-v26`, `drawable-nodpi/ic_launcher_foreground.png`, `play_store_icon_512.png`):** sustituido el icono por defecto de Android por un icono profesional de atlas infantil (España con Baleares y Canarias sobre azul océano `#054B87` y estrella dorada), generado en todas las densidades (`mdpi` a `xxxhdpi`), adaptativo sin recorte en zona segura y copia `512 × 512 px` lista para Google Play Console.
