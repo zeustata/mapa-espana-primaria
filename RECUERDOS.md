@@ -83,3 +83,7 @@
   - **Cantábrica (7):** + **Eo**, **Sella** y **Deva**.
   - **Atlántica (8):** + **Tambre**, **Odiel** y **Guadalete**.
   - **Mediterránea (9):** + **Guadalhorce**, **Almanzora** y **Mijares**.
+
+## Hito v0.8.0 (build 16 · 2026-12-03) — Modo Cordilleras / Relieve de España (12 Sistemas Montañosos)
+- **Cartografía de relieve (`assets/spain_mountains.json`, `SpainMapData.java`):** 12 sistemas montañosos de Primaria con su pico más alto (*Pirineos, Cordillera Cantábrica, Macizo Galaico, Montes de León, Montes Vascos, Sistema Ibérico, Cordillera Costero-Catalana, Sistema Central, Montes de Toledo, Sierra Morena, Sistemas Béticos y Teide en Canarias*).
+- **Estética Atlas Físico (`SpainMapView.java`, `MainActivity.java`, `activity_main.xml`):** trazado de cordilleras con banda de relieve y picos triangulares con cumbre nevada, detección táctil por cercanía (`radio 26`) y botón **Cordilleras** activo en **Explorar** y **Jugar**.

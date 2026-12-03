@@ -38,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCatCcaa;
     private MaterialButton btnCatProvinces;
     private MaterialButton btnCatRivers;
+    private MaterialButton btnCatMountains;
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private TextView tvPromptLabel;
@@ -84,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
         btnCatProvinces = findViewById(R.id.btn_cat_provinces);
         btnCatRivers = findViewById(R.id.btn_cat_rivers);
+        btnCatMountains = findViewById(R.id.btn_cat_mountains);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
@@ -119,12 +121,9 @@ public class MainActivity extends AppCompatActivity {
         btnCatCcaa.setOnClickListener(v -> setCategory(0));
         btnCatProvinces.setOnClickListener(v -> setCategory(1));
         btnCatRivers.setOnClickListener(v -> setCategory(2));
+        btnCatMountains.setOnClickListener(v -> setCategory(3));
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
         btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
-
-        View.OnClickListener soonClick = v ->
-                Toast.makeText(this, "Próximamente en siguientes versiones", Toast.LENGTH_SHORT).show();
-        findViewById(R.id.btn_cat_mountains).setOnClickListener(soonClick);
 
         setCategory(0);
     }
@@ -153,6 +152,8 @@ public class MainActivity extends AppCompatActivity {
         btnCatProvinces.setTextColor(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1"));
         btnCatRivers.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#0284C7" : "#1E293B")));
         btnCatRivers.setTextColor(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatMountains.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 3 ? "#0284C7" : "#1E293B")));
+        btnCatMountains.setTextColor(Color.parseColor(mode == 3 ? "#FFFFFF" : "#CBD5E1"));
 
         if (mode == 2) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
@@ -161,12 +162,20 @@ public class MainActivity extends AppCompatActivity {
             mapView.setRegions(baseSpain);
             mapView.setRivers(allRegions);
             mapView.setRiverMode(true);
+        } else if (mode == 3) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadMountains(this);
+            activeRegions = new ArrayList<>(allRegions);
+            mapView.setRegions(baseSpain);
+            mapView.setMountains(allRegions);
+            mapView.setMountainMode(true);
         } else {
             allRegions = (mode == 1)
                     ? SpainMapData.loadProvinces(this)
                     : SpainMapData.loadAutonomousCommunities(this);
             activeRegions = new ArrayList<>(allRegions);
             mapView.setRiverMode(false);
+            mapView.setMountainMode(false);
             mapView.setRegions(allRegions);
         }
         mapView.setActiveCcaaFilter(null);
@@ -270,6 +279,9 @@ public class MainActivity extends AppCompatActivity {
             if (categoryMode == 2) {
                 tvPromptMain.setText("Toca cualquier Río");
                 tvPromptSub.setText("Pulsa sobre un río azul para ver su nombre y vertiente.");
+            } else if (categoryMode == 3) {
+                tvPromptMain.setText("Toca cualquier Cordillera");
+                tvPromptSub.setText("Pulsa sobre un sistema montañoso para ver su nombre y pico más alto.");
             } else {
                 tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital. Pellizca para hacer zoom.");
@@ -305,7 +317,7 @@ public class MainActivity extends AppCompatActivity {
         currentTarget = quizQueue.remove(0);
         tvPromptLabel.setText("¿DÓNDE ESTÁ...?");
         tvPromptMain.setText(currentTarget.name);
-        tvPromptSub.setText(categoryMode == 2 ? currentTarget.capital : "Capital: " + currentTarget.capital);
+        tvPromptSub.setText((categoryMode == 2 || categoryMode == 3) ? currentTarget.capital : "Capital: " + currentTarget.capital);
     }
 
     private void onRegionTapped(RegionItem tapped) {
@@ -313,6 +325,10 @@ public class MainActivity extends AppCompatActivity {
             mapView.setSelectedId(tapped.id);
             if (categoryMode == 2) {
                 tvPromptLabel.setText("RÍO DE ESPAÑA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
+            } else if (categoryMode == 3) {
+                tvPromptLabel.setText("CORDILLERA / RELIEVE");
                 tvPromptMain.setText(tapped.name);
                 tvPromptSub.setText(tapped.capital);
             } else {

@@ -40,6 +40,9 @@ public class SpainMapView extends View {
     private List<RegionItem> riverItems = new ArrayList<>();
     private final List<Path> riverPaths = new ArrayList<>();
     private boolean riverMode = false;
+    private List<RegionItem> mountainItems = new ArrayList<>();
+    private final List<Path> mountainPaths = new ArrayList<>();
+    private boolean mountainMode = false;
     private final Set<String> solvedIds = new HashSet<>();
     private final List<BurstParticle> particles = new ArrayList<>();
     private long lastAnimMs = 0L;
@@ -67,6 +70,9 @@ public class SpainMapView extends View {
     private final Paint riverHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint physicalBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mountainBandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mountainPeakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mountainSnowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path africaPath = new Path();
     private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -242,7 +248,8 @@ public class SpainMapView extends View {
 
     private void spawnCelebration(String id) {
         RegionItem target = null;
-        for (RegionItem r : regions) {
+        List<RegionItem> source = mountainMode ? mountainItems : (riverMode ? riverItems : regions);
+        for (RegionItem r : source) {
             if (r.id.equals(id)) { target = r; break; }
         }
         if (target == null) return;
@@ -313,6 +320,33 @@ public class SpainMapView extends View {
 
     public void setRiverMode(boolean enabled) {
         this.riverMode = enabled;
+        if (enabled) this.mountainMode = false;
+        invalidate();
+    }
+
+    public void setMountains(List<RegionItem> mountains) {
+        this.mountainItems = mountains != null ? mountains : new ArrayList<>();
+        this.mountainPaths.clear();
+        for (RegionItem item : this.mountainItems) {
+            Path p = new Path();
+            if (!item.polygons.isEmpty()) {
+                float[] pts = item.polygons.get(0);
+                int count = pts.length / 2;
+                if (count >= 2) {
+                    p.moveTo(pts[0], pts[1]);
+                    for (int k = 1; k < count; k++) {
+                        p.lineTo(pts[k * 2], pts[k * 2 + 1]);
+                    }
+                }
+            }
+            this.mountainPaths.add(p);
+        }
+        invalidate();
+    }
+
+    public void setMountainMode(boolean enabled) {
+        this.mountainMode = enabled;
+        if (enabled) this.riverMode = false;
         invalidate();
     }
 
@@ -441,7 +475,7 @@ public class SpainMapView extends View {
         for (int i = 0; i < regions.size(); i++) {
             RegionItem item = regions.get(i);
             int baseColor;
-            if (riverMode) {
+            if (riverMode || mountainMode) {
                 baseColor = Color.parseColor("#DCEFD9");
             } else {
                 boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
@@ -465,9 +499,9 @@ public class SpainMapView extends View {
             ));
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
-                canvas.drawPath(p, riverMode ? physicalBorderPaint : strokePaint);
+                canvas.drawPath(p, (riverMode || mountainMode) ? physicalBorderPaint : strokePaint);
             }
-            if (!riverMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
+            if (!riverMode && !mountainMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
                 fillPaint.setColor(baseColor);
                 canvas.drawCircle(item.labelX, item.labelY, 11f, fillPaint);
@@ -524,6 +558,59 @@ public class SpainMapView extends View {
             if (selectedRiver != null) {
                 drawFloatingBubble(canvas, selectedRiver);
             }
+        } else if (mountainMode) {
+            mountainBandPaint.setStyle(Paint.Style.STROKE);
+            mountainBandPaint.setStrokeCap(Paint.Cap.ROUND);
+            mountainBandPaint.setStrokeJoin(Paint.Join.ROUND);
+            mountainPeakPaint.setStyle(Paint.Style.FILL);
+            mountainSnowPaint.setStyle(Paint.Style.FILL);
+            mountainSnowPaint.setColor(Color.parseColor("#F8FAFC"));
+
+            RegionItem selectedMountain = null;
+            for (int i = 0; i < mountainItems.size(); i++) {
+                RegionItem item = mountainItems.get(i);
+                Path mp = mountainPaths.get(i);
+                int bandColor = Color.parseColor("#6692400E");
+                int peakColor = Color.parseColor("#92400E");
+                if (item.id.equals(wrongId)) {
+                    bandColor = Color.parseColor("#88EF4444");
+                    peakColor = Color.parseColor("#B91C1C");
+                } else if (solvedIds.contains(item.id)) {
+                    bandColor = Color.parseColor("#8822C55E");
+                    peakColor = Color.parseColor("#15803D");
+                } else if (item.id.equals(selectedId)) {
+                    bandColor = Color.parseColor("#99F59E0B");
+                    peakColor = Color.parseColor("#D97706");
+                    selectedMountain = item;
+                }
+                mountainBandPaint.setStrokeWidth(14f);
+                mountainBandPaint.setColor(bandColor);
+                canvas.drawPath(mp, mountainBandPaint);
+
+                mountainPeakPaint.setColor(peakColor);
+                if (!item.polygons.isEmpty()) {
+                    float[] pts = item.polygons.get(0);
+                    int count = pts.length / 2;
+                    for (int k = 0; k < count; k++) {
+                        drawMountainPeak(canvas, pts[k * 2], pts[k * 2 + 1], 9.5f);
+                        if (k + 1 < count) {
+                            float mx = (pts[k * 2] + pts[(k + 1) * 2]) * 0.5f;
+                            float my = (pts[k * 2 + 1] + pts[(k + 1) * 2 + 1]) * 0.5f;
+                            drawMountainPeak(canvas, mx, my, 8.0f);
+                        }
+                    }
+                }
+            }
+            for (RegionItem item : mountainItems) {
+                if (item.id.equals(selectedId)) continue;
+                if (showLabels || solvedIds.contains(item.id)) {
+                    canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
+                    canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
+                }
+            }
+            if (selectedMountain != null) {
+                drawFloatingBubble(canvas, selectedMountain);
+            }
         } else {
             // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
             RegionItem selectedRegion = null;
@@ -574,6 +661,22 @@ public class SpainMapView extends View {
         }
 
         canvas.restore();
+    }
+
+    private void drawMountainPeak(Canvas canvas, float cx, float cy, float size) {
+        Path tri = new Path();
+        tri.moveTo(cx, cy - size);
+        tri.lineTo(cx - size * 0.85f, cy + size * 0.55f);
+        tri.lineTo(cx + size * 0.85f, cy + size * 0.55f);
+        tri.close();
+        canvas.drawPath(tri, mountainPeakPaint);
+
+        Path snow = new Path();
+        snow.moveTo(cx, cy - size);
+        snow.lineTo(cx - size * 0.34f, cy - size * 0.32f);
+        snow.lineTo(cx + size * 0.34f, cy - size * 0.32f);
+        snow.close();
+        canvas.drawPath(snow, mountainSnowPaint);
     }
 
     private void drawFloatingBubble(Canvas canvas, RegionItem item) {
@@ -648,6 +751,29 @@ public class SpainMapView extends View {
         inverseMatrix.mapPoints(pt);
         float mx = pt[0];
         float my = pt[1];
+
+        if (mountainMode) {
+            RegionItem closest = null;
+            double bestDist = 26.0;
+            for (RegionItem item : mountainItems) {
+                if (item.polygons.isEmpty()) continue;
+                float[] pts = item.polygons.get(0);
+                for (int k = 0; k < pts.length - 2; k += 2) {
+                    double d = distToSegment(mx, my, pts[k], pts[k + 1], pts[k + 2], pts[k + 3]);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        closest = item;
+                    }
+                }
+            }
+            if (closest != null) {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (tapListener != null) {
+                    tapListener.onRegionTapped(closest);
+                }
+            }
+            return;
+        }
 
         if (riverMode) {
             RegionItem closest = null;

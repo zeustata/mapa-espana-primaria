@@ -273,16 +273,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cat_mountains"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Cordilleras (próx.)"
-                android:textColor="#94A3B8"
-                android:textSize="11sp"
-                app:cornerRadius="10dp"
-                app:strokeColor="#334155" />
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:text="Cordilleras"
+                android:textColor="#CBD5E1"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1E293B"
+                app:cornerRadius="10dp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
