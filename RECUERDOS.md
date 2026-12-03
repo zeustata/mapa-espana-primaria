@@ -66,3 +66,6 @@
 ## Hito v0.7.0 (build 12 · 2026-12-03) — Modo Ríos de España (15 Ríos de Primaria + Filtro por Vertiente)
 - **Cartografía fluvial real (`assets/spain_rivers.json`, `SpainMapData.java`):** los 15 ríos principales de Primaria proyectados sobre la Península (`Navia`, `Nalón`, `Nervión`, `Bidasoa`, `Miño`, `Duero`, `Tajo`, `Guadiana`, `Guadalquivir`, `Ter`, `Llobregat`, `Ebro`, `Turia`, `Júcar` y `Segura`) con su vertiente oficial.
 - **Mapa físico y toque cómodo (`SpainMapView.java`, `MainActivity.java`, `activity_main.xml`):** fondo físico suave en modo Ríos, cauces en azul brillante con halo blanco, detección táctil por distancia al cauce (`radio 22`) y filtro por **Vertiente** (*Todas 15*, *Cantábrica 4*, *Atlántica 5*, *Mediterránea 6*) en **Explorar** y **Jugar**.
+
+## Hito v0.7.1 (build 13 · 2026-12-03) — Rediseño Atlas Profesional de los Ríos (Curvas Suaves y Doble Trazo de Agua)
+- **Estética fluvial realista (`SpainMapView.java`):** sustituidas las polilíneas rectas por curvas cuadráticas orgánicas (`quadTo`), eliminado el halo blanco grueso por doble trazo de agua (orilla azul océano `#0369A1` + corriente interior `#38BDF8` + punto de nacimiento) y atenuadas las fronteras internas en modo mapa físico (`physicalBorderPaint`).

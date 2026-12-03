@@ -66,6 +66,7 @@ public class SpainMapView extends View {
     private final Paint africaStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint physicalBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path africaPath = new Path();
     private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -136,16 +137,20 @@ public class SpainMapView extends View {
         africaStrokePaint.setStrokeWidth(1.4f);
 
         riverHaloPaint.setStyle(Paint.Style.STROKE);
-        riverHaloPaint.setColor(Color.parseColor("#E6FFFFFF"));
-        riverHaloPaint.setStrokeWidth(9.5f);
+        riverHaloPaint.setColor(Color.parseColor("#0369A1"));
+        riverHaloPaint.setStrokeWidth(6.8f);
         riverHaloPaint.setStrokeCap(Paint.Cap.ROUND);
         riverHaloPaint.setStrokeJoin(Paint.Join.ROUND);
 
         riverLinePaint.setStyle(Paint.Style.STROKE);
-        riverLinePaint.setColor(Color.parseColor("#0284C7"));
-        riverLinePaint.setStrokeWidth(5.2f);
+        riverLinePaint.setColor(Color.parseColor("#38BDF8"));
+        riverLinePaint.setStrokeWidth(3.0f);
         riverLinePaint.setStrokeCap(Paint.Cap.ROUND);
         riverLinePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        physicalBorderPaint.setStyle(Paint.Style.STROKE);
+        physicalBorderPaint.setColor(Color.parseColor("#4D64748B"));
+        physicalBorderPaint.setStrokeWidth(0.9f);
         africaPath.moveTo(272f, 760f);
         africaPath.lineTo(276f, 676f);
         africaPath.lineTo(282f, 642f);
@@ -284,10 +289,20 @@ public class SpainMapView extends View {
             Path p = new Path();
             if (!item.polygons.isEmpty()) {
                 float[] pts = item.polygons.get(0);
-                if (pts.length >= 4) {
+                int count = pts.length / 2;
+                if (count >= 2) {
                     p.moveTo(pts[0], pts[1]);
-                    for (int k = 2; k < pts.length; k += 2) {
-                        p.lineTo(pts[k], pts[k + 1]);
+                    if (count == 2) {
+                        p.lineTo(pts[2], pts[3]);
+                    } else {
+                        for (int k = 1; k < count - 1; k++) {
+                            float cx = pts[k * 2];
+                            float cy = pts[k * 2 + 1];
+                            float nx = pts[(k + 1) * 2];
+                            float ny = pts[(k + 1) * 2 + 1];
+                            p.quadTo(cx, cy, (cx + nx) * 0.5f, (cy + ny) * 0.5f);
+                        }
+                        p.lineTo(pts[(count - 1) * 2], pts[(count - 1) * 2 + 1]);
                     }
                 }
             }
@@ -450,7 +465,7 @@ public class SpainMapView extends View {
             ));
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
-                canvas.drawPath(p, strokePaint);
+                canvas.drawPath(p, riverMode ? physicalBorderPaint : strokePaint);
             }
             if (!riverMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
@@ -467,22 +482,35 @@ public class SpainMapView extends View {
                 RegionItem item = riverItems.get(i);
                 Path rp = riverPaths.get(i);
                 boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
-                int rColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0284C7");
+                int outerColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0369A1");
+                int innerColor = muted ? Color.parseColor("#CBD5E1") : Color.parseColor("#38BDF8");
                 if (!muted) {
                     if (item.id.equals(wrongId)) {
-                        rColor = Color.parseColor("#EF4444");
+                        outerColor = Color.parseColor("#B91C1C");
+                        innerColor = Color.parseColor("#FCA5A5");
                     } else if (solvedIds.contains(item.id)) {
-                        rColor = Color.parseColor("#16A34A");
+                        outerColor = Color.parseColor("#15803D");
+                        innerColor = Color.parseColor("#4ADE80");
                     } else if (item.id.equals(selectedId)) {
-                        rColor = Color.parseColor("#F59E0B");
+                        outerColor = Color.parseColor("#B45309");
+                        innerColor = Color.parseColor("#FDE047");
                         selectedRiver = item;
                     }
                 }
-                riverHaloPaint.setStrokeWidth(muted ? 6f : 9.5f);
-                riverLinePaint.setStrokeWidth(muted ? 3.2f : 5.2f);
-                riverLinePaint.setColor(rColor);
+                riverHaloPaint.setStrokeWidth(muted ? 3.6f : 6.8f);
+                riverHaloPaint.setColor(outerColor);
+                riverLinePaint.setStrokeWidth(muted ? 1.6f : 3.0f);
+                riverLinePaint.setColor(innerColor);
                 canvas.drawPath(rp, riverHaloPaint);
                 canvas.drawPath(rp, riverLinePaint);
+                if (!muted && !item.polygons.isEmpty() && item.polygons.get(0).length >= 2) {
+                    float[] pts = item.polygons.get(0);
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(outerColor);
+                    canvas.drawCircle(pts[0], pts[1], 3.8f, fillPaint);
+                    fillPaint.setColor(innerColor);
+                    canvas.drawCircle(pts[0], pts[1], 2.0f, fillPaint);
+                }
             }
             for (RegionItem item : riverItems) {
                 if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) continue;
