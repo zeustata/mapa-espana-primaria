@@ -53,3 +53,7 @@
 
 ## Hito v0.4.4 (build 9 · 2026-12-03) — Toque Infalible en Todo el Recuadro de Islas Canarias
 - **Respaldo táctil inteligente (`SpainMapView.java` → `handleTap`):** cualquier toque en el agua dentro del recuadro de Canarias (`8..248, 624..750`) selecciona al instante **Islas Canarias** (en modo Comunidades) o la provincia canaria más cercana (**Santa Cruz de Tenerife** / **Las Palmas**, en modo Provincias).
+
+## Hito v0.5.0 (build 10 · 2026-12-03) — Sistema de Vidas, Suspense y Banners Arcade de Nota Final
+- **Vidas y corte automático (`MainActivity.java`):** contador de vidas (`❤️`) en el marcador con alerta de color al quedar pocas vidas (`<= 4` ámbar, `<= 2` rojo) y corte instantáneo de partida con banner **«¡PERDISTE!»** cuando los fallos impiden matemáticamente llegar al aprobado (`5,0`).
+- **Banners de calificación escolar (`activity_main.xml`, `MainActivity.java`):** superposición arcade animada al completar el mapa con nota sobre 10 y medalla (**¡APROBADO!**, **¡BIEN!**, **¡NOTABLE!** o **¡SOBRESALIENTE!**) más botones **«Reintentar»** y **«Explorar»**.

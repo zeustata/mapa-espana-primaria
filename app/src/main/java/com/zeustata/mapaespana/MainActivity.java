@@ -15,6 +15,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.zeustata.mapaespana.data.SpainMapData;
 import com.zeustata.mapaespana.data.SpainMapData.RegionItem;
 import com.zeustata.mapaespana.ui.SpainMapView;
@@ -22,6 +23,7 @@ import com.zeustata.mapaespana.ui.SpainMapView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Pantalla principal horizontal (móvil y tablet) del Juego Mapa de España para Primaria.
@@ -39,6 +41,12 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPromptSub;
     private TextView tvScore;
     private ProgressBar pbProgress;
+    private View resultOverlay;
+    private MaterialCardView cardResultBanner;
+    private TextView tvResultEmoji;
+    private TextView tvResultTitle;
+    private TextView tvResultGrade;
+    private TextView tvResultDetail;
 
     private List<RegionItem> allRegions;
     private final List<RegionItem> quizQueue = new ArrayList<>();
@@ -47,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isProvincesCategory = false;
     private int score = 0;
     private int mistakes = 0;
+    private int maxAllowedMistakes = 9;
     private int streak = 0;
 
     @Override
@@ -72,6 +81,21 @@ public class MainActivity extends AppCompatActivity {
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
         tvScore = findViewById(R.id.tv_score);
         pbProgress = findViewById(R.id.pb_game_progress);
+        resultOverlay = findViewById(R.id.result_overlay);
+        cardResultBanner = findViewById(R.id.card_result_banner);
+        tvResultEmoji = findViewById(R.id.tv_result_emoji);
+        tvResultTitle = findViewById(R.id.tv_result_title);
+        tvResultGrade = findViewById(R.id.tv_result_grade);
+        tvResultDetail = findViewById(R.id.tv_result_detail);
+
+        findViewById(R.id.btn_result_retry).setOnClickListener(v -> {
+            resultOverlay.setVisibility(View.GONE);
+            setMode(true);
+        });
+        findViewById(R.id.btn_result_explore).setOnClickListener(v -> {
+            resultOverlay.setVisibility(View.GONE);
+            setMode(false);
+        });
 
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText("Primaria · v" + BuildConfig.VERSION_NAME);
@@ -112,6 +136,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void setMode(boolean isPlay) {
         this.playMode = isPlay;
+        if (resultOverlay != null) {
+            resultOverlay.setVisibility(View.GONE);
+        }
         mapView.clearSolved();
         mapView.setShowLabels(!isPlay);
 
@@ -130,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             score = 0;
             mistakes = 0;
+            maxAllowedMistakes = allRegions.size() / 2;
             streak = 0;
             quizQueue.clear();
             quizQueue.addAll(allRegions);
@@ -146,9 +174,12 @@ public class MainActivity extends AppCompatActivity {
         updateScoreLabel();
         if (quizQueue.isEmpty()) {
             currentTarget = null;
-            tvPromptLabel.setText("¡COMPLETADO!");
-            tvPromptMain.setText("¡Genial! Has terminado");
-            tvPromptSub.setText("Aciertos: " + score + " · Fallos: " + mistakes + ". Pulsa «Jugar» para repetir.");
+            int total = Math.max(1, allRegions.size());
+            double grade = Math.max(0.0, 10.0 * (total - mistakes) / total);
+            tvPromptLabel.setText("¡PARTIDA TERMINADA!");
+            tvPromptMain.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
+            tvPromptSub.setText("Aciertos: " + score + " · Fallos: " + mistakes);
+            showResultBanner(false, grade);
             return;
         }
         currentTarget = quizQueue.remove(0);
@@ -175,13 +206,78 @@ public class MainActivity extends AppCompatActivity {
             mistakes++;
             streak = 0;
             mapView.flashWrong(tapped.id);
-            tvPromptSub.setText("Esa es " + tapped.name + ". ¡Inténtalo otra vez!");
             updateScoreLabel();
+            if (mistakes > maxAllowedMistakes) {
+                currentTarget = null;
+                int total = Math.max(1, allRegions.size());
+                double grade = Math.max(0.0, 10.0 * (total - mistakes) / total);
+                tvPromptLabel.setText("FIN DE LA PARTIDA");
+                tvPromptMain.setText("¡PERDISTE!");
+                tvPromptSub.setText("Has superado el límite de fallos para aprobar.");
+                showResultBanner(true, grade);
+            } else {
+                tvPromptSub.setText("Esa es " + tapped.name + ". ¡Inténtalo otra vez!");
+            }
         }
     }
 
+    private void showResultBanner(boolean lost, double grade) {
+        String emoji;
+        String title;
+        int accent;
+        String extra;
+        if (lost || grade < 5.0) {
+            emoji = "💥";
+            title = "¡PERDISTE!";
+            accent = Color.parseColor("#EF4444");
+            extra = "Ya no podías llegar al 5. ¡Repasa en Explorar y vuelve a intentarlo!";
+        } else if (grade < 6.0) {
+            emoji = "👍";
+            title = "¡APROBADO!";
+            accent = Color.parseColor("#4ADE80");
+            extra = "¡Bien luchado! Has superado el mapa.";
+        } else if (grade < 7.0) {
+            emoji = "🎉";
+            title = "¡BIEN!";
+            accent = Color.parseColor("#38BDF8");
+            extra = "¡Buen trabajo! Cada vez te lo sabes mejor.";
+        } else if (grade < 9.0) {
+            emoji = "🌟";
+            title = "¡NOTABLE!";
+            accent = Color.parseColor("#A78BFA");
+            extra = "¡Genial! Dominas casi todo el mapa de España.";
+        } else {
+            emoji = "🏆";
+            title = "¡SOBRESALIENTE!";
+            accent = Color.parseColor("#FACC15");
+            extra = "¡Eres un auténtico crack de la geografía!";
+        }
+
+        tvResultEmoji.setText(emoji);
+        tvResultTitle.setText(title);
+        tvResultTitle.setTextColor(accent);
+        cardResultBanner.setStrokeColor(accent);
+        tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
+        tvResultDetail.setText("Aciertos: " + score + " / " + allRegions.size() + " · Fallos: " + mistakes + "\n" + extra);
+
+        resultOverlay.setAlpha(0f);
+        cardResultBanner.setScaleX(0.82f);
+        cardResultBanner.setScaleY(0.82f);
+        resultOverlay.setVisibility(View.VISIBLE);
+        resultOverlay.animate().alpha(1f).setDuration(220).start();
+        cardResultBanner.animate().scaleX(1f).scaleY(1f).setDuration(280).start();
+    }
+
     private void updateScoreLabel() {
-        tvScore.setText("★ " + score + " / " + allRegions.size() + "  ·  🔥 " + streak + "  ·  ✕ " + mistakes);
+        int livesLeft = Math.max(0, (maxAllowedMistakes + 1) - mistakes);
+        tvScore.setText("★ " + score + "/" + allRegions.size() + " · ❤️ " + livesLeft + " · 🔥 " + streak);
+        if (livesLeft <= 2) {
+            tvScore.setTextColor(Color.parseColor("#EF4444"));
+        } else if (livesLeft <= 4) {
+            tvScore.setTextColor(Color.parseColor("#F59E0B"));
+        } else {
+            tvScore.setTextColor(Color.parseColor("#4ADE80"));
+        }
         pbProgress.setProgress(score);
     }
 }
