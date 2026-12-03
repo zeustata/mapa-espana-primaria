@@ -42,6 +42,7 @@ public class SpainMapView extends View {
     private long lastAnimMs = 0L;
     private String selectedId = null;
     private String wrongId = null;
+    private String activeCcaaFilter = null;
     private boolean showLabels = true;
 
     private static final class BurstParticle {
@@ -259,6 +260,57 @@ public class SpainMapView extends View {
         }, 550);
     }
 
+    public void setActiveCcaaFilter(String ccaaId) {
+        this.activeCcaaFilter = ccaaId;
+        invalidate();
+    }
+
+    public void focusOnCcaa(String ccaaId) {
+        if (ccaaId == null || ccaaId.isEmpty()) {
+            resetZoom();
+            return;
+        }
+        Runnable task = () -> {
+            float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
+            float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+            for (RegionItem item : regions) {
+                if (!ccaaId.equals(item.ccaa)) continue;
+                for (float[] poly : item.polygons) {
+                    for (int i = 0; i < poly.length; i += 2) {
+                        if (poly[i] < minX) minX = poly[i];
+                        if (poly[i] > maxX) maxX = poly[i];
+                        if (poly[i + 1] < minY) minY = poly[i + 1];
+                        if (poly[i + 1] > maxY) maxY = poly[i + 1];
+                    }
+                }
+            }
+            if (minX >= maxX || minY >= maxY) {
+                resetZoom();
+                return;
+            }
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float pad = 14f;
+            float bs = Math.min((w - pad * 2f) / SpainMapData.MAP_WIDTH, (h - pad * 2f) / SpainMapData.MAP_HEIGHT);
+            float bw = Math.max(80f, maxX - minX);
+            float bh = Math.max(60f, maxY - minY);
+            float scaleX = SpainMapData.MAP_WIDTH / (bw * 1.45f);
+            float scaleY = SpainMapData.MAP_HEIGHT / (bh * 1.45f);
+            userScale = Math.max(1.35f, Math.min(3.2f, Math.min(scaleX, scaleY)));
+            float cx = (minX + maxX) * 0.5f;
+            float cy = (minY + maxY) * 0.5f;
+            panX = (SpainMapData.MAP_WIDTH * 0.5f - cx) * bs * userScale;
+            panY = (SpainMapData.MAP_HEIGHT * 0.5f - cy) * bs * userScale;
+            invalidate();
+        };
+        if (getWidth() > 0 && getHeight() > 0) {
+            task.run();
+        } else {
+            post(task);
+        }
+    }
+
     public void resetZoom() {
         userScale = 1f;
         panX = 0f;
@@ -332,13 +384,16 @@ public class SpainMapView extends View {
         // Dibujar polígonos reales con volumen suave
         for (int i = 0; i < regions.size(); i++) {
             RegionItem item = regions.get(i);
-            int baseColor = item.colorHex;
-            if (item.id.equals(wrongId)) {
-                baseColor = Color.parseColor("#EF4444");
-            } else if (solvedIds.contains(item.id)) {
-                baseColor = Color.parseColor("#22C55E");
-            } else if (item.id.equals(selectedId)) {
-                baseColor = Color.parseColor("#F59E0B");
+            boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+            int baseColor = muted ? Color.parseColor("#CBD5E1") : item.colorHex;
+            if (!muted) {
+                if (item.id.equals(wrongId)) {
+                    baseColor = Color.parseColor("#EF4444");
+                } else if (solvedIds.contains(item.id)) {
+                    baseColor = Color.parseColor("#22C55E");
+                } else if (item.id.equals(selectedId)) {
+                    baseColor = Color.parseColor("#F59E0B");
+                }
             }
             int light = blendWithWhite(baseColor, 0.22f);
             int dark = blendWithBlack(baseColor, 0.12f);
@@ -363,6 +418,9 @@ public class SpainMapView extends View {
         // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
         RegionItem selectedRegion = null;
         for (RegionItem item : regions) {
+            if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
+                continue;
+            }
             if (item.id.equals(selectedId)) {
                 selectedRegion = item;
                 continue;
@@ -496,6 +554,9 @@ public class SpainMapView extends View {
 
         for (int i = regions.size() - 1; i >= 0; i--) {
             RegionItem item = regions.get(i);
+            if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
+                continue;
+            }
             for (float[] poly : item.polygons) {
                 if (pointInPolygon(mx, my, poly)) {
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);

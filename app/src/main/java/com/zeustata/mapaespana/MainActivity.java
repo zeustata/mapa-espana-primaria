@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.zeustata.mapaespana.data.SpainMapData;
 import com.zeustata.mapaespana.data.SpainMapData.RegionItem;
 import com.zeustata.mapaespana.ui.SpainMapView;
@@ -36,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnModePlay;
     private MaterialButton btnCatCcaa;
     private MaterialButton btnCatProvinces;
+    private MaterialButton btnProvinceZone;
     private TextView tvPromptLabel;
     private TextView tvPromptMain;
     private TextView tvPromptSub;
@@ -49,10 +51,13 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvResultDetail;
 
     private List<RegionItem> allRegions;
+    private List<RegionItem> activeRegions = new ArrayList<>();
     private final List<RegionItem> quizQueue = new ArrayList<>();
     private RegionItem currentTarget = null;
     private boolean playMode = false;
     private boolean isProvincesCategory = false;
+    private String selectedCcaaFilter = null;
+    private String selectedCcaaLabel = "Toda España (50)";
     private int score = 0;
     private int mistakes = 0;
     private int maxAllowedMistakes = 9;
@@ -76,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
         btnCatProvinces = findViewById(R.id.btn_cat_provinces);
+        btnProvinceZone = findViewById(R.id.btn_province_zone);
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
@@ -108,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnCatCcaa.setOnClickListener(v -> setCategory(false));
         btnCatProvinces.setOnClickListener(v -> setCategory(true));
+        btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
 
         View.OnClickListener soonClick = v ->
                 Toast.makeText(this, "Próximamente en siguientes versiones", Toast.LENGTH_SHORT).show();
@@ -119,6 +126,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void setCategory(boolean provinces) {
         this.isProvincesCategory = provinces;
+        this.selectedCcaaFilter = null;
+        this.selectedCcaaLabel = "Toda España (50)";
+        btnProvinceZone.setVisibility(provinces ? View.VISIBLE : View.GONE);
+        btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
+
         btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(
                 Color.parseColor(provinces ? "#1E293B" : "#0284C7")));
         btnCatCcaa.setTextColor(Color.parseColor(provinces ? "#CBD5E1" : "#FFFFFF"));
@@ -129,9 +141,54 @@ public class MainActivity extends AppCompatActivity {
         allRegions = provinces
                 ? SpainMapData.loadProvinces(this)
                 : SpainMapData.loadAutonomousCommunities(this);
+        activeRegions = new ArrayList<>(allRegions);
         mapView.setRegions(allRegions);
+        mapView.setActiveCcaaFilter(null);
         mapView.resetZoom();
         setMode(playMode);
+    }
+
+    private void showProvinceZonePicker() {
+        final String[] labels = {
+                "Toda España (50)",
+                "Andalucía (8)",
+                "Castilla y León (9)",
+                "Castilla-La Mancha (5)",
+                "Galicia (4)",
+                "Cataluña (4)",
+                "Aragón (3)",
+                "C. Valenciana (3)",
+                "País Vasco (3)",
+                "Extremadura (2)",
+                "Islas Canarias (2)"
+        };
+        final String[] ids = {
+                null, "andalucia", "castilla_leon", "castilla_mancha",
+                "galicia", "cataluna", "aragon", "valencia",
+                "pais_vasco", "extremadura", "canarias"
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Elige zona de Provincias")
+                .setItems(labels, (dialog, which) -> {
+                    selectedCcaaFilter = ids[which];
+                    selectedCcaaLabel = labels[which];
+                    btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
+                    if (selectedCcaaFilter == null) {
+                        activeRegions = new ArrayList<>(allRegions);
+                    } else {
+                        List<RegionItem> filtered = new ArrayList<>();
+                        for (RegionItem r : allRegions) {
+                            if (selectedCcaaFilter.equals(r.ccaa)) {
+                                filtered.add(r);
+                            }
+                        }
+                        activeRegions = filtered;
+                    }
+                    mapView.setActiveCcaaFilter(selectedCcaaFilter);
+                    mapView.focusOnCcaa(selectedCcaaFilter);
+                    setMode(playMode);
+                })
+                .show();
     }
 
     private void setMode(boolean isPlay) {
@@ -157,14 +214,14 @@ public class MainActivity extends AppCompatActivity {
         } else {
             score = 0;
             mistakes = 0;
-            maxAllowedMistakes = allRegions.size() / 2;
+            maxAllowedMistakes = activeRegions.size() / 2;
             streak = 0;
             quizQueue.clear();
-            quizQueue.addAll(allRegions);
+            quizQueue.addAll(activeRegions);
             Collections.shuffle(quizQueue);
             tvScore.setVisibility(View.VISIBLE);
             pbProgress.setVisibility(View.VISIBLE);
-            pbProgress.setMax(allRegions.size());
+            pbProgress.setMax(activeRegions.size());
             pbProgress.setProgress(0);
             nextQuestion();
         }
@@ -174,7 +231,7 @@ public class MainActivity extends AppCompatActivity {
         updateScoreLabel();
         if (quizQueue.isEmpty()) {
             currentTarget = null;
-            int total = Math.max(1, allRegions.size());
+            int total = Math.max(1, activeRegions.size());
             double grade = Math.max(0.0, 10.0 * (total - mistakes) / total);
             tvPromptLabel.setText("¡PARTIDA TERMINADA!");
             tvPromptMain.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
@@ -209,7 +266,7 @@ public class MainActivity extends AppCompatActivity {
             updateScoreLabel();
             if (mistakes > maxAllowedMistakes) {
                 currentTarget = null;
-                int total = Math.max(1, allRegions.size());
+                int total = Math.max(1, activeRegions.size());
                 double grade = Math.max(0.0, 10.0 * (total - mistakes) / total);
                 tvPromptLabel.setText("FIN DE LA PARTIDA");
                 tvPromptMain.setText("¡PERDISTE!");
@@ -258,7 +315,7 @@ public class MainActivity extends AppCompatActivity {
         tvResultTitle.setTextColor(accent);
         cardResultBanner.setStrokeColor(accent);
         tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
-        tvResultDetail.setText("Aciertos: " + score + " / " + allRegions.size() + " · Fallos: " + mistakes + "\n" + extra);
+        tvResultDetail.setText("Aciertos: " + score + " / " + activeRegions.size() + " · Fallos: " + mistakes + "\n" + extra);
 
         resultOverlay.setAlpha(0f);
         cardResultBanner.setScaleX(0.82f);
@@ -270,7 +327,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateScoreLabel() {
         int livesLeft = Math.max(0, (maxAllowedMistakes + 1) - mistakes);
-        tvScore.setText("★ " + score + "/" + allRegions.size() + " · ❤️ " + livesLeft + " · 🔥 " + streak);
+        tvScore.setText("★ " + score + "/" + activeRegions.size() + " · ❤️ " + livesLeft + " · 🔥 " + streak);
         if (livesLeft <= 2) {
             tvScore.setTextColor(Color.parseColor("#EF4444"));
         } else if (livesLeft <= 4) {

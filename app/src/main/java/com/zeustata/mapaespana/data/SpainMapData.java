@@ -26,16 +26,18 @@ public final class SpainMapData {
         public final String id;
         public final String name;
         public final String capital;
+        public final String ccaa;
         public final int colorHex;
         public final float labelX;
         public final float labelY;
         public final List<float[]> polygons;
 
-        public RegionItem(String id, String name, String capital, int colorHex,
+        public RegionItem(String id, String name, String capital, String ccaa, int colorHex,
                           float labelX, float labelY, List<float[]> polygons) {
             this.id = id;
             this.name = name;
             this.capital = capital;
+            this.ccaa = ccaa;
             this.colorHex = colorHex;
             this.labelX = labelX;
             this.labelY = labelY;
@@ -68,6 +70,7 @@ public final class SpainMapData {
                 String id = obj.getString("id");
                 String name = obj.getString("name");
                 String capital = obj.optString("capital", "");
+                String ccaa = obj.optString("ccaa", "");
                 int color = Color.parseColor(obj.optString("color", "#60A5FA"));
                 float lx = (float) obj.getDouble("lx");
                 float ly = (float) obj.getDouble("ly");
@@ -81,7 +84,7 @@ public final class SpainMapData {
                     }
                     polys.add(pts);
                 }
-                list.add(new RegionItem(id, name, capital, color, lx, ly, polys));
+                list.add(new RegionItem(id, name, capital, ccaa, color, lx, ly, polys));
             }
         } catch (Exception ignored) {
         }

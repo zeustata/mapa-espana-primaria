@@ -57,3 +57,8 @@
 ## Hito v0.5.0 (build 10 · 2026-12-03) — Sistema de Vidas, Suspense y Banners Arcade de Nota Final
 - **Vidas y corte automático (`MainActivity.java`):** contador de vidas (`❤️`) en el marcador con alerta de color al quedar pocas vidas (`<= 4` ámbar, `<= 2` rojo) y corte instantáneo de partida con banner **«¡PERDISTE!»** cuando los fallos impiden matemáticamente llegar al aprobado (`5,0`).
 - **Banners de calificación escolar (`activity_main.xml`, `MainActivity.java`):** superposición arcade animada al completar el mapa con nota sobre 10 y medalla (**¡APROBADO!**, **¡BIEN!**, **¡NOTABLE!** o **¡SOBRESALIENTE!**) más botones **«Reintentar»** y **«Explorar»**.
+
+## Hito v0.6.0 (build 11 · 2026-12-03) — Provincias por Comunidad Autónoma con Auto-Zoom
+- **Filtro inteligente por CCAA (`spain_provinces.json`, `SpainMapData.java`, `SpainMapView.java`, `MainActivity.java`):**
+  - Añadido selector **`Zona: Toda España (50) ▾`** en modo Provincias con acceso directo a **Toda España (50)** y a las **10 Comunidades pluriprovinciales** (*Andalucía 8, Castilla y León 9, Castilla-La Mancha 5, Galicia 4, Cataluña 4, Aragón 3, C. Valenciana 3, País Vasco 3, Extremadura 2 e Islas Canarias 2*).
+  - Al elegir una Comunidad, el resto de España se atenúa en gris de contexto, las provincias de esa Comunidad se iluminan a todo color y el mapa hace **auto-zoom automático** encuadrándolas para explorar y jugar cómodamente.
