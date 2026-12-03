@@ -1,0 +1,31 @@
+# RECUERDOS.md — Juego Mapa de España (Primaria) (zeustata)
+
+## 📌 Idea Inicial y Especificación de Lendo (2026-12-01) — Estado: En espera (sin iniciar desarrollo)
+- **Objetivo:** Juego educativo sencillo y limpio para niños de Primaria para aprender de forma visual e interactiva:
+  - **Comunidades Autónomas (CCAA)**
+  - **Provincias**
+  - **Ríos**
+  - **Cordilleras / Sistemas montañosos**
+- **Destino:** Publicación en **Google Play Store** (cuenta `zeustata`, cumpliendo Política de Familias).
+- **Requisitos confirmados por Lendo:**
+  - **Cero publicidad** (sin anuncios, sin registro y sin recogida de datos de menores; 100 % offline).
+  - **Diseño limpio:** centrado simplemente en un **mapa de España** claro y manejable (con recuadro para Canarias).
+  - **Orientación horizontal (`landscape`)** y adaptado tanto a **móviles** como a **tablets** (esencial para que los dedos de los peques no tapen provincias pequeñas).
+- **Estado actual:** Arrancado en local (`v0.1.0`, build 1).
+
+## Hito v0.1.0 (build 1 · 2026-12-03) — Arranque del Proyecto Android Nativo Horizontal (Móvil + Tablet)
+- **Carpeta:** `C:\Users\NUC\Downloads\IA\Mapa_Espana_Primaria` (`com.zeustata.mapaespana`, `minSdk 24`, `targetSdk 36`, `0` permisos, `100 %` offline, sin anuncios, apta para Política de Familias de Google Play).
+- **Mapa vectorial interactivo (`SpainMapData.java` + `SpainMapView.java`):**
+  - 17 Comunidades Autónomas + Ceuta y Melilla con recuadro inferior izquierdo para Islas Canarias.
+  - Escalado proporcional automático en horizontal (`sensorLandscape`) para móvil y tablet, zoom con pellizco + arrastre + botón «Centrar».
+- **Interfaz horizontal (`activity_main.xml` + `MainActivity.java`):**
+  - Mapa a la izquierda (~72 %) y panel lateral a la derecha (~28 %) con **Modo Explorar** (nombre y capital al tocar) y **Modo Jugar** (preguntas aleatorias con marcador de aciertos y fallos), más botones preparados para **Provincias**, **Ríos** y **Cordilleras**.
+  - Compilado y verificado en local (`assembleDebug` OK).
+
+## Hito v0.2.0 (build 2 · 2026-12-03) — Cartografía Real de España y Acabado Atlas Moderno
+- **Siluetas reales (`assets/spain_ccaa.json`, 19 KB, 100 % offline):** generadas a partir de GeoJSON abierto oficial de las Comunidades Autónomas de España con proyección corregida (`cos(40°)`) y simplificación Douglas-Peucker para 60 FPS fluidos con costas, islas Baleares y Canarias reales.
+- **Acabado Atlas interactivo (`SpainMapView.java`):** mar con degradado oceánico, cuadrícula sutil de meridianos/paralelos, sombra proyectada 3D bajo la costa y recuadro cristal para Canarias.
+
+## Hito v0.3.0 (build 3 · 2026-12-03) — Salto Visual 2026: Volumen, Confeti de Estrellas, Burbuja Flotante y Panel Cristal
+- **Mapa vivo (`SpainMapView.java`):** degradado volumétrico en cada comunidad, explosión animada de partículas/estrellas al acertar, ocultación inteligente de etiquetas en comunidades pequeñas hasta hacer zoom y burbuja flotante cristal con nombre + capital al tocar.
+- **Panel lateral moderno (`activity_main.xml`, `bg_panel_root.xml`, `bg_panel_card.xml`, `MainActivity.java`):** degradado nocturno *Liquid Glass*, tarjeta redondeada `16dp`, barra de progreso visual y racha de aciertos (`🔥`).

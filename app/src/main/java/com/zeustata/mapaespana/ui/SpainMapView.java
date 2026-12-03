@@ -1,0 +1,476 @@
+package com.zeustata.mapaespana.ui;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
+import android.view.View;
+
+import androidx.annotation.Nullable;
+
+import com.zeustata.mapaespana.data.SpainMapData;
+import com.zeustata.mapaespana.data.SpainMapData.RegionItem;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Mapa vectorial interactivo de España adaptado a móvil y tablet en horizontal.
+ * Soporta zoom con pellizco, desplazamiento suave y detección precisa por polígono.
+ */
+public class SpainMapView extends View {
+
+    public interface OnRegionTapListener {
+        void onRegionTapped(RegionItem region);
+    }
+
+    private final List<RegionItem> regions = new ArrayList<>();
+    private final List<List<Path>> regionPaths = new ArrayList<>();
+    private final Set<String> solvedIds = new HashSet<>();
+    private final List<BurstParticle> particles = new ArrayList<>();
+    private long lastAnimMs = 0L;
+    private String selectedId = null;
+    private String wrongId = null;
+    private boolean showLabels = true;
+
+    private static final class BurstParticle {
+        float x, y, vx, vy, life, size;
+        int color;
+    }
+
+    private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint seaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint boxStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleTitlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleSubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint particlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private final Matrix viewMatrix = new Matrix();
+    private final Matrix inverseMatrix = new Matrix();
+    private float baseScale = 1f;
+    private float userScale = 1f;
+    private float panX = 0f;
+    private float panY = 0f;
+
+    private ScaleGestureDetector scaleDetector;
+    private float downX, downY, lastX, lastY;
+    private boolean isDragging = false;
+    private OnRegionTapListener tapListener;
+
+    public SpainMapView(Context context) {
+        super(context);
+        init(context);
+    }
+
+    public SpainMapView(Context context, @Nullable AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+    }
+
+    private void init(Context context) {
+        fillPaint.setStyle(Paint.Style.FILL);
+
+        shadowPaint.setStyle(Paint.Style.FILL);
+        shadowPaint.setColor(Color.parseColor("#380F172A"));
+
+        gridPaint.setStyle(Paint.Style.STROKE);
+        gridPaint.setColor(Color.parseColor("#260284C7"));
+        gridPaint.setStrokeWidth(1.0f);
+
+        strokePaint.setStyle(Paint.Style.STROKE);
+        strokePaint.setColor(Color.parseColor("#FFFFFF"));
+        strokePaint.setStrokeWidth(1.6f);
+        strokePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        labelPaint.setColor(Color.parseColor("#0F172A"));
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+        labelPaint.setTextSize(13f);
+        labelPaint.setFakeBoldText(true);
+
+        labelHaloPaint.setStyle(Paint.Style.STROKE);
+        labelHaloPaint.setColor(Color.parseColor("#F0FFFFFF"));
+        labelHaloPaint.setStrokeWidth(4.0f);
+        labelHaloPaint.setTextAlign(Paint.Align.CENTER);
+        labelHaloPaint.setTextSize(13f);
+        labelHaloPaint.setFakeBoldText(true);
+
+        boxPaint.setStyle(Paint.Style.FILL);
+        boxPaint.setColor(Color.parseColor("#99E0F2FE"));
+
+        boxStrokePaint.setStyle(Paint.Style.STROKE);
+        boxStrokePaint.setColor(Color.parseColor("#800284C7"));
+        boxStrokePaint.setStrokeWidth(1.8f);
+
+        bubbleBgPaint.setStyle(Paint.Style.FILL);
+        bubbleBgPaint.setColor(Color.parseColor("#EB0F172A"));
+
+        bubbleStrokePaint.setStyle(Paint.Style.STROKE);
+        bubbleStrokePaint.setColor(Color.parseColor("#38BDF8"));
+        bubbleStrokePaint.setStrokeWidth(2.2f);
+
+        bubbleTitlePaint.setColor(Color.parseColor("#F8FAFC"));
+        bubbleTitlePaint.setTextAlign(Paint.Align.CENTER);
+        bubbleTitlePaint.setTextSize(16f);
+        bubbleTitlePaint.setFakeBoldText(true);
+
+        bubbleSubPaint.setColor(Color.parseColor("#7DD3FC"));
+        bubbleSubPaint.setTextAlign(Paint.Align.CENTER);
+        bubbleSubPaint.setTextSize(12f);
+
+        scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScale(ScaleGestureDetector detector) {
+                userScale = Math.max(1.0f, Math.min(2.6f, userScale * detector.getScaleFactor()));
+                if (userScale <= 1.02f) {
+                    panX = 0f;
+                    panY = 0f;
+                }
+                invalidate();
+                return true;
+            }
+        });
+    }
+
+    public void setRegions(List<RegionItem> items) {
+        regions.clear();
+        regionPaths.clear();
+        if (items != null) {
+            regions.addAll(items);
+            for (RegionItem item : items) {
+                List<Path> paths = new ArrayList<>();
+                for (float[] poly : item.polygons) {
+                    Path p = new Path();
+                    if (poly.length >= 4) {
+                        p.moveTo(poly[0], poly[1]);
+                        for (int i = 2; i + 1 < poly.length; i += 2) {
+                            p.lineTo(poly[i], poly[i + 1]);
+                        }
+                        p.close();
+                    }
+                    paths.add(p);
+                }
+                regionPaths.add(paths);
+            }
+        }
+        invalidate();
+    }
+
+    public void setOnRegionTapListener(OnRegionTapListener listener) {
+        this.tapListener = listener;
+    }
+
+    public void setShowLabels(boolean show) {
+        this.showLabels = show;
+        invalidate();
+    }
+
+    public void setSelectedId(String id) {
+        this.selectedId = id;
+        invalidate();
+    }
+
+    public void markSolved(String id) {
+        solvedIds.add(id);
+        spawnCelebration(id);
+        invalidate();
+    }
+
+    private void spawnCelebration(String id) {
+        RegionItem target = null;
+        for (RegionItem r : regions) {
+            if (r.id.equals(id)) { target = r; break; }
+        }
+        if (target == null) return;
+        int[] cols = {0xFFFACC15, 0xFF4ADE80, 0xFF38BDF8, 0xFFF472B6, 0xFFFFFFFF};
+        for (int i = 0; i < 18; i++) {
+            double ang = (Math.PI * 2.0 * i) / 18.0 + (i % 3) * 0.12;
+            float spd = 55f + (i % 4) * 28f;
+            BurstParticle p = new BurstParticle();
+            p.x = target.labelX;
+            p.y = target.labelY;
+            p.vx = (float) Math.cos(ang) * spd;
+            p.vy = (float) Math.sin(ang) * spd - 20f;
+            p.life = 1.0f;
+            p.size = 4.5f + (i % 3) * 2.2f;
+            p.color = cols[i % cols.length];
+            particles.add(p);
+        }
+        lastAnimMs = System.currentTimeMillis();
+        postInvalidateOnAnimation();
+    }
+
+    public void clearSolved() {
+        solvedIds.clear();
+        selectedId = null;
+        wrongId = null;
+        invalidate();
+    }
+
+    public void flashWrong(String id) {
+        this.wrongId = id;
+        invalidate();
+        postDelayed(() -> {
+            if (id.equals(wrongId)) {
+                wrongId = null;
+                invalidate();
+            }
+        }, 550);
+    }
+
+    public void resetZoom() {
+        userScale = 1f;
+        panX = 0f;
+        panY = 0f;
+        invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        int w = getWidth();
+        int h = getHeight();
+        if (w <= 0 || h <= 0) return;
+
+        // Fondo mar con degradado oceánico moderno
+        seaPaint.setShader(new LinearGradient(
+                0f, 0f, w, h,
+                new int[]{Color.parseColor("#E0F2FE"), Color.parseColor("#BAE6FD"), Color.parseColor("#7DD3FC")},
+                null,
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawRect(0f, 0f, w, h, seaPaint);
+
+        // Cuadrícula sutil de atlas (meridianos y paralelos)
+        float step = Math.max(48f, Math.min(w, h) / 7f);
+        for (float gx = step; gx < w; gx += step) {
+            canvas.drawLine(gx, 0f, gx, h, gridPaint);
+        }
+        for (float gy = step; gy < h; gy += step) {
+            canvas.drawLine(0f, gy, w, gy, gridPaint);
+        }
+
+        float pad = 14f;
+        float sx = (w - pad * 2) / SpainMapData.MAP_WIDTH;
+        float sy = (h - pad * 2) / SpainMapData.MAP_HEIGHT;
+        baseScale = Math.min(sx, sy);
+
+        float totalScale = baseScale * userScale;
+        float mapW = SpainMapData.MAP_WIDTH * totalScale;
+        float mapH = SpainMapData.MAP_HEIGHT * totalScale;
+        float tx = (w - mapW) / 2f + panX;
+        float ty = (h - mapH) / 2f + panY;
+
+        viewMatrix.reset();
+        viewMatrix.postScale(totalScale, totalScale);
+        viewMatrix.postTranslate(tx, ty);
+        viewMatrix.invert(inverseMatrix);
+
+        canvas.save();
+        canvas.concat(viewMatrix);
+
+        // Recuadro oficial de Islas Canarias
+        RectF canariasBox = new RectF(22f, 588f, 282f, 738f);
+        canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
+        canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
+
+        // Sombra proyectada 3D bajo la costa
+        canvas.save();
+        canvas.translate(4.5f, 5.5f);
+        for (int i = 0; i < regions.size(); i++) {
+            for (Path p : regionPaths.get(i)) {
+                canvas.drawPath(p, shadowPaint);
+            }
+        }
+        canvas.restore();
+
+        // Dibujar polígonos reales con volumen suave
+        for (int i = 0; i < regions.size(); i++) {
+            RegionItem item = regions.get(i);
+            int baseColor = item.colorHex;
+            if (item.id.equals(wrongId)) {
+                baseColor = Color.parseColor("#EF4444");
+            } else if (solvedIds.contains(item.id)) {
+                baseColor = Color.parseColor("#22C55E");
+            } else if (item.id.equals(selectedId)) {
+                baseColor = Color.parseColor("#F59E0B");
+            }
+            int light = blendWithWhite(baseColor, 0.22f);
+            int dark = blendWithBlack(baseColor, 0.12f);
+            fillPaint.setShader(new LinearGradient(
+                    item.labelX - 80f, item.labelY - 80f,
+                    item.labelX + 80f, item.labelY + 80f,
+                    light, dark, Shader.TileMode.CLAMP
+            ));
+            for (Path p : regionPaths.get(i)) {
+                canvas.drawPath(p, fillPaint);
+                canvas.drawPath(p, strokePaint);
+            }
+        }
+        fillPaint.setShader(null);
+
+        // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
+        RegionItem selectedRegion = null;
+        for (RegionItem item : regions) {
+            if (item.id.equals(selectedId)) {
+                selectedRegion = item;
+                continue;
+            }
+            boolean isSmall = "rioja".equals(item.id) || "cantabria".equals(item.id)
+                    || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
+                    || "ceuta".equals(item.id) || "melilla".equals(item.id);
+            if ((showLabels && (!isSmall || userScale >= 1.35f)) || solvedIds.contains(item.id)) {
+                canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
+                canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
+            }
+        }
+
+        if (selectedRegion != null) {
+            drawFloatingBubble(canvas, selectedRegion);
+        }
+
+        // Partículas de celebración al acertar
+        if (!particles.isEmpty()) {
+            long now = System.currentTimeMillis();
+            float dt = Math.min(0.05f, Math.max(0.01f, (now - lastAnimMs) / 1000f));
+            lastAnimMs = now;
+            for (int i = particles.size() - 1; i >= 0; i--) {
+                BurstParticle p = particles.get(i);
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 90f * dt;
+                p.life -= dt * 1.45f;
+                if (p.life <= 0f) {
+                    particles.remove(i);
+                } else {
+                    particlePaint.setColor(p.color);
+                    particlePaint.setAlpha(Math.round(255 * p.life));
+                    canvas.drawCircle(p.x, p.y, p.size * p.life, particlePaint);
+                }
+            }
+            if (!particles.isEmpty()) {
+                postInvalidateOnAnimation();
+            }
+        }
+
+        canvas.restore();
+    }
+
+    private void drawFloatingBubble(Canvas canvas, RegionItem item) {
+        String title = item.name;
+        String sub = item.capital != null && !item.capital.isEmpty() ? item.capital : "";
+        float tw = Math.max(bubbleTitlePaint.measureText(title), bubbleSubPaint.measureText(sub));
+        float bw = tw + 34f;
+        float bh = sub.isEmpty() ? 32f : 48f;
+        float cx = Math.max(bw / 2f + 12f, Math.min(SpainMapData.MAP_WIDTH - bw / 2f - 12f, item.labelX));
+        float cy = Math.max(bh + 12f, item.labelY - 26f);
+        RectF rect = new RectF(cx - bw / 2f, cy - bh, cx + bw / 2f, cy);
+        canvas.drawRoundRect(rect, 12f, 12f, bubbleBgPaint);
+        canvas.drawRoundRect(rect, 12f, 12f, bubbleStrokePaint);
+        if (sub.isEmpty()) {
+            canvas.drawText(title, cx, cy - 11f, bubbleTitlePaint);
+        } else {
+            canvas.drawText(title, cx, cy - 26f, bubbleTitlePaint);
+            canvas.drawText(sub, cx, cy - 10f, bubbleSubPaint);
+        }
+    }
+
+    private static int blendWithWhite(int color, float ratio) {
+        int r = Math.min(255, Math.round(Color.red(color) + (255 - Color.red(color)) * ratio));
+        int g = Math.min(255, Math.round(Color.green(color) + (255 - Color.green(color)) * ratio));
+        int b = Math.min(255, Math.round(Color.blue(color) + (255 - Color.blue(color)) * ratio));
+        return Color.rgb(r, g, b);
+    }
+
+    private static int blendWithBlack(int color, float ratio) {
+        int r = Math.max(0, Math.round(Color.red(color) * (1f - ratio)));
+        int g = Math.max(0, Math.round(Color.green(color) * (1f - ratio)));
+        int b = Math.max(0, Math.round(Color.blue(color) * (1f - ratio)));
+        return Color.rgb(r, g, b);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        scaleDetector.onTouchEvent(event);
+        int action = event.getActionMasked();
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+                downX = lastX = event.getX();
+                downY = lastY = event.getY();
+                isDragging = false;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (!scaleDetector.isInProgress() && userScale > 1.02f) {
+                    float dx = event.getX() - lastX;
+                    float dy = event.getY() - lastY;
+                    if (Math.hypot(event.getX() - downX, event.getY() - downY) > 10f) {
+                        isDragging = true;
+                        panX += dx;
+                        panY += dy;
+                        invalidate();
+                    }
+                }
+                lastX = event.getX();
+                lastY = event.getY();
+                return true;
+            case MotionEvent.ACTION_UP:
+                if (!isDragging && !scaleDetector.isInProgress()) {
+                    handleTap(event.getX(), event.getY());
+                }
+                return true;
+            default:
+                return super.onTouchEvent(event);
+        }
+    }
+
+    private void handleTap(float screenX, float screenY) {
+        float[] pt = new float[]{screenX, screenY};
+        inverseMatrix.mapPoints(pt);
+        float mx = pt[0];
+        float my = pt[1];
+
+        for (int i = regions.size() - 1; i >= 0; i--) {
+            RegionItem item = regions.get(i);
+            for (float[] poly : item.polygons) {
+                if (pointInPolygon(mx, my, poly)) {
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    if (tapListener != null) {
+                        tapListener.onRegionTapped(item);
+                    }
+                    return;
+                }
+            }
+        }
+    }
+
+    private static boolean pointInPolygon(float x, float y, float[] poly) {
+        boolean inside = false;
+        int n = poly.length / 2;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            float xi = poly[i * 2], yi = poly[i * 2 + 1];
+            float xj = poly[j * 2], yj = poly[j * 2 + 1];
+            boolean intersect = ((yi > y) != (yj > y))
+                    && (x < (xj - xi) * (y - yi) / (yj - yi + 0.00001f) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+}
