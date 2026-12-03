@@ -95,3 +95,6 @@
 ## Hito v0.9.0 (build 18 · 2026-12-03) — Sonidos Arcade Offline y Medallas/Récords Guardados por Tema
 - **Audio sintetizado 100 % offline (`audio/SoundEffects.java`):** efectos suaves y alegres al acertar, fallar, aprobar/Sobresaliente y perder, con botón de silencio persistente (`🔊` / `🔇`) en la cabecera del panel lateral.
 - **Progreso y medallas locales (`MainActivity.java`):** guardado en `SharedPreferences` (100 % local, sin datos personales) de la mejor nota por tema con medallas visibles en cada botón (`🥉` aprobado, `🥈` notable, `🥇` sobresaliente) y aviso de nuevo récord.
+
+## Hito v0.9.1 (build 19 · 2026-12-03) — Rediseño Atlas Hipsométrico de Cordilleras (Relieve en 3 Capas + Cumbre Única)
+- **Estética Atlas Físico real (`SpainMapView.java`):** eliminada la repetición de triangulitos; cada cordillera se dibuja con curva suave (`quadTo`) en **3 capas hipsométricas concéntricas** (ocre base `#D4A373`, terracota media `#B4652E`, cresta alpina `#78350F` + sombra sutil), un **único marcador de cumbre** por cordillera y etiquetas cortas limpias sin solapes.
