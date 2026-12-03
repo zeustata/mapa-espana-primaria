@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCatProvinces;
     private MaterialButton btnCatRivers;
     private MaterialButton btnProvinceZone;
+    private MaterialButton btnRiverWatershed;
     private TextView tvPromptLabel;
     private TextView tvPromptMain;
     private TextView tvPromptSub;
@@ -84,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         btnCatProvinces = findViewById(R.id.btn_cat_provinces);
         btnCatRivers = findViewById(R.id.btn_cat_rivers);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
+        btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
@@ -117,10 +119,8 @@ public class MainActivity extends AppCompatActivity {
         btnCatCcaa.setOnClickListener(v -> setCategory(0));
         btnCatProvinces.setOnClickListener(v -> setCategory(1));
         btnCatRivers.setOnClickListener(v -> setCategory(2));
-        btnProvinceZone.setOnClickListener(v -> {
-            if (categoryMode == 2) showRiverVertientePicker();
-            else showProvinceZonePicker();
-        });
+        btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
+        btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
 
         View.OnClickListener soonClick = v ->
                 Toast.makeText(this, "Próximamente en siguientes versiones", Toast.LENGTH_SHORT).show();
@@ -136,12 +136,15 @@ public class MainActivity extends AppCompatActivity {
             this.selectedCcaaLabel = "Toda España (50)";
             btnProvinceZone.setVisibility(View.VISIBLE);
             btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
+            btnRiverWatershed.setVisibility(View.GONE);
         } else if (mode == 2) {
             this.selectedCcaaLabel = "Todas (15)";
-            btnProvinceZone.setVisibility(View.VISIBLE);
-            btnProvinceZone.setText("Vertiente: " + selectedCcaaLabel + " ▾");
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.VISIBLE);
+            btnRiverWatershed.setText("Vertiente: " + selectedCcaaLabel + " ▾");
         } else {
             btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
         }
 
         btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#0284C7" : "#1E293B")));
@@ -184,7 +187,7 @@ public class MainActivity extends AppCompatActivity {
                 .setItems(labels, (dialog, which) -> {
                     selectedCcaaFilter = ids[which];
                     selectedCcaaLabel = labels[which];
-                    btnProvinceZone.setText("Vertiente: " + selectedCcaaLabel + " ▾");
+                    btnRiverWatershed.setText("Vertiente: " + selectedCcaaLabel + " ▾");
                     if (selectedCcaaFilter == null) {
                         activeRegions = new ArrayList<>(allRegions);
                     } else {

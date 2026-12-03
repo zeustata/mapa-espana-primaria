@@ -1,5 +1,10 @@
 # RECUERDOS.md — Juego Mapa de España (Primaria) (zeustata)
 
+## 🔔 Flujo Obligatorio de Entrega (GitHub + Buzón de Telegram)
+- Tras compilar y verificar una nueva versión en local (y recibir el visto bueno de Lendo):
+  1. Hacer `git commit` + `git push origin main` (incluyendo siempre `RECUERDOS.md` actualizado).
+  2. Enviar el APK compilado (`app/build/outputs/apk/debug/app-debug.apk`, renombrado como `MapaEspana_Primaria_vX.Y.Z.apk`) al buzón de Telegram de Lendo usando la configuración de `C:\Users\NUC\Downloads\IA\Buzon_Telegram\notificar_lendo.py` (`sendDocument`, sin imprimir nunca el token).
+
 ## 📌 Idea Inicial y Especificación de Lendo (2026-12-01) — Estado: En espera (sin iniciar desarrollo)
 - **Objetivo:** Juego educativo sencillo y limpio para niños de Primaria para aprender de forma visual e interactiva:
   - **Comunidades Autónomas (CCAA)**
@@ -69,3 +74,6 @@
 
 ## Hito v0.7.1 (build 13 · 2026-12-03) — Rediseño Atlas Profesional de los Ríos (Curvas Suaves y Doble Trazo de Agua)
 - **Estética fluvial realista (`SpainMapView.java`):** sustituidas las polilíneas rectas por curvas cuadráticas orgánicas (`quadTo`), eliminado el halo blanco grueso por doble trazo de agua (orilla azul océano `#0369A1` + corriente interior `#38BDF8` + punto de nacimiento) y atenuadas las fronteras internas en modo mapa físico (`physicalBorderPaint`).
+
+## Hito v0.7.2 (build 14 · 2026-12-03) — Submenú de Vertientes Debajo del Botón «Ríos»
+- **Ergonomía de menú (`activity_main.xml`, `MainActivity.java`):** separado el selector de vertientes en su propio botón dedicado (`btn_river_watershed`) situado justo debajo de **Ríos**, dejando `btn_province_zone` exclusivamente debajo de **Provincias** para que cada submenú se despliegue siempre bajo su categoría.
