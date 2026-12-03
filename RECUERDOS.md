@@ -29,3 +29,9 @@
 ## Hito v0.3.0 (build 3 · 2026-12-03) — Salto Visual 2026: Volumen, Confeti de Estrellas, Burbuja Flotante y Panel Cristal
 - **Mapa vivo (`SpainMapView.java`):** degradado volumétrico en cada comunidad, explosión animada de partículas/estrellas al acertar, ocultación inteligente de etiquetas en comunidades pequeñas hasta hacer zoom y burbuja flotante cristal con nombre + capital al tocar.
 - **Panel lateral moderno (`activity_main.xml`, `bg_panel_root.xml`, `bg_panel_card.xml`, `MainActivity.java`):** degradado nocturno *Liquid Glass*, tarjeta redondeada `16dp`, barra de progreso visual y racha de aciertos (`🔥`).
+
+## Hito v0.3.1 (build 4 · 2026-12-03) — Corrección de Capitales, Colores y Melilla (`spain_ccaa.json`)
+- **Datos corregidos (`assets/spain_ccaa.json`):**
+  - **Andalucía:** corregida tilde, asignada capital **`Sevilla`** y color propio verde (`#22C55E`, antes gris `#94A3B8`).
+  - **Aragón:** corregida tilde, asignada capital **`Zaragoza`** y color propio ámbar (`#F59E0B`, antes gris `#94A3B8`).
+  - **Melilla:** añadida la 19.ª entidad territorial (`id: melilla`, capital **`Melilla`**, color `#F472B6`) en su posición proyectada real al sureste de Ceuta.
