@@ -46,3 +46,7 @@
 ## Hito v0.4.2 (build 7 · 2026-12-03) — Separación de Canarias, Costa de África en Gris y Marcadores Ceuta/Melilla
 - **Espaciado del Atlas (`spain_ccaa.json`, `spain_provinces.json`, `SpainMapView.java`):** desplazada la Península hacia arriba (`-24`) y el recuadro de Islas Canarias hacia abajo-izquierda para dejar un canal de mar limpio entre Andalucía y Canarias.
 - **Norte de África + Ceuta y Melilla (`SpainMapView.java`):** añadida silueta gris suave del norte de África (Marruecos / Estrecho de Gibraltar) y marcadores circulares con borde blanco sobre Ceuta y Melilla para que destaquen a simple vista y sean fáciles de tocar.
+
+## Hito v0.4.3 (build 8 · 2026-12-03) — Cero Solape Canarias–África y Zona Táctil Amplia para Ceuta/Melilla
+- **Separación limpia (`SpainMapView.java`, `spain_ccaa.json`, `spain_provinces.json`):** recuadro de Canarias desplazado a `x = 8..248` y costa africana iniciada en `x = 272` (`24 px` de mar limpio sin superposición).
+- **Toque fiable en Ceuta y Melilla (`SpainMapView.java` → `handleTap`):** comprobación prioritaria con radio táctil amplio (`26` unidades de mapa) y marcador visual de radio `11`.

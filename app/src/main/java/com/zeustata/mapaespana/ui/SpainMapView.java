@@ -128,9 +128,9 @@ public class SpainMapView extends View {
         africaStrokePaint.setStyle(Paint.Style.STROKE);
         africaStrokePaint.setColor(Color.parseColor("#94A3B8"));
         africaStrokePaint.setStrokeWidth(1.4f);
-        africaPath.moveTo(246f, 760f);
-        africaPath.lineTo(258f, 676f);
-        africaPath.lineTo(272f, 642f);
+        africaPath.moveTo(272f, 760f);
+        africaPath.lineTo(276f, 676f);
+        africaPath.lineTo(282f, 642f);
         africaPath.lineTo(296f, 624f);
         africaPath.lineTo(318f, 644f);
         africaPath.lineTo(356f, 665f);
@@ -314,8 +314,8 @@ public class SpainMapView extends View {
         canvas.drawPath(africaPath, africaFillPaint);
         canvas.drawPath(africaPath, africaStrokePaint);
 
-        // Recuadro oficial de Islas Canarias separado de la Península
-        RectF canariasBox = new RectF(16f, 624f, 264f, 750f);
+        // Recuadro oficial de Islas Canarias separado de la Península y de África
+        RectF canariasBox = new RectF(8f, 624f, 248f, 750f);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
 
@@ -354,8 +354,8 @@ public class SpainMapView extends View {
             if ("ceuta".equals(item.id) || "melilla".equals(item.id)) {
                 fillPaint.setShader(null);
                 fillPaint.setColor(baseColor);
-                canvas.drawCircle(item.labelX, item.labelY, 9.5f, fillPaint);
-                canvas.drawCircle(item.labelX, item.labelY, 9.5f, strokePaint);
+                canvas.drawCircle(item.labelX, item.labelY, 11f, fillPaint);
+                canvas.drawCircle(item.labelX, item.labelY, 11f, strokePaint);
             }
         }
         fillPaint.setShader(null);
@@ -479,6 +479,20 @@ public class SpainMapView extends View {
         inverseMatrix.mapPoints(pt);
         float mx = pt[0];
         float my = pt[1];
+
+        // Prioridad táctil amplia para Ceuta y Melilla (dedos pequeños sin fallar)
+        for (int i = regions.size() - 1; i >= 0; i--) {
+            RegionItem item = regions.get(i);
+            if ("ceuta".equals(item.id) || "melilla".equals(item.id)) {
+                if (Math.hypot(mx - item.labelX, my - item.labelY) <= 26f) {
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    if (tapListener != null) {
+                        tapListener.onRegionTapped(item);
+                    }
+                    return;
+                }
+            }
+        }
 
         for (int i = regions.size() - 1; i >= 0; i--) {
             RegionItem item = regions.get(i);
