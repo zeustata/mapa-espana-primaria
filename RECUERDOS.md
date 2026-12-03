@@ -87,3 +87,7 @@
 ## Hito v0.8.0 (build 16 · 2026-12-03) — Modo Cordilleras / Relieve de España (12 Sistemas Montañosos)
 - **Cartografía de relieve (`assets/spain_mountains.json`, `SpainMapData.java`):** 12 sistemas montañosos de Primaria con su pico más alto (*Pirineos, Cordillera Cantábrica, Macizo Galaico, Montes de León, Montes Vascos, Sistema Ibérico, Cordillera Costero-Catalana, Sistema Central, Montes de Toledo, Sierra Morena, Sistemas Béticos y Teide en Canarias*).
 - **Estética Atlas Físico (`SpainMapView.java`, `MainActivity.java`, `activity_main.xml`):** trazado de cordilleras con banda de relieve y picos triangulares con cumbre nevada, detección táctil por cercanía (`radio 26`) y botón **Cordilleras** activo en **Explorar** y **Jugar**.
+
+## Hito v0.8.1 (build 17 · 2026-12-03) — Rediseño Atlas 3D de Cordilleras (14 Unidades Oficiales Sin Línea Gruesa)
+- **Estética profesional (`SpainMapView.java`):** eliminada la banda marrón gruesa y sustituida por cadenas de picos 3D con doble ladera (cara iluminada + sombra lateral + sombra suave en base), alturas variadas en arco y cumbre nevada solo en alta montaña (> 2.000 m).
+- **Catálogo completo de Primaria (`assets/spain_mountains.json`):** ampliado a las **14 unidades oficiales de relieve** separando **Cordillera Subbética** y **Cordillera Penibética** y añadiendo la **Serra de Tramuntana** en Islas Baleares.

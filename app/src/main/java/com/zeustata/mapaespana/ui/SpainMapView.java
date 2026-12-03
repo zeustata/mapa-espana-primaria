@@ -559,9 +559,6 @@ public class SpainMapView extends View {
                 drawFloatingBubble(canvas, selectedRiver);
             }
         } else if (mountainMode) {
-            mountainBandPaint.setStyle(Paint.Style.STROKE);
-            mountainBandPaint.setStrokeCap(Paint.Cap.ROUND);
-            mountainBandPaint.setStrokeJoin(Paint.Join.ROUND);
             mountainPeakPaint.setStyle(Paint.Style.FILL);
             mountainSnowPaint.setStyle(Paint.Style.FILL);
             mountainSnowPaint.setColor(Color.parseColor("#F8FAFC"));
@@ -569,34 +566,32 @@ public class SpainMapView extends View {
             RegionItem selectedMountain = null;
             for (int i = 0; i < mountainItems.size(); i++) {
                 RegionItem item = mountainItems.get(i);
-                Path mp = mountainPaths.get(i);
-                int bandColor = Color.parseColor("#6692400E");
-                int peakColor = Color.parseColor("#92400E");
+                int litColor = Color.parseColor("#C26D2D");
+                int shadeColor = Color.parseColor("#7C2D12");
                 if (item.id.equals(wrongId)) {
-                    bandColor = Color.parseColor("#88EF4444");
-                    peakColor = Color.parseColor("#B91C1C");
+                    litColor = Color.parseColor("#EF4444");
+                    shadeColor = Color.parseColor("#991B1B");
                 } else if (solvedIds.contains(item.id)) {
-                    bandColor = Color.parseColor("#8822C55E");
-                    peakColor = Color.parseColor("#15803D");
+                    litColor = Color.parseColor("#22C55E");
+                    shadeColor = Color.parseColor("#166534");
                 } else if (item.id.equals(selectedId)) {
-                    bandColor = Color.parseColor("#99F59E0B");
-                    peakColor = Color.parseColor("#D97706");
+                    litColor = Color.parseColor("#F59E0B");
+                    shadeColor = Color.parseColor("#B45309");
                     selectedMountain = item;
                 }
-                mountainBandPaint.setStrokeWidth(14f);
-                mountainBandPaint.setColor(bandColor);
-                canvas.drawPath(mp, mountainBandPaint);
-
-                mountainPeakPaint.setColor(peakColor);
+                boolean hasSnow = "high".equals(item.ccaa);
                 if (!item.polygons.isEmpty()) {
                     float[] pts = item.polygons.get(0);
                     int count = pts.length / 2;
                     for (int k = 0; k < count; k++) {
-                        drawMountainPeak(canvas, pts[k * 2], pts[k * 2 + 1], 9.5f);
+                        float t = count <= 1 ? 0.5f : (float) k / (count - 1);
+                        float arch = 1.0f - Math.abs(t - 0.5f) * 0.45f;
+                        float baseSize = (hasSnow ? 12.0f : 9.8f) * arch;
+                        drawMountainPeak3D(canvas, pts[k * 2], pts[k * 2 + 1], baseSize, litColor, shadeColor, hasSnow);
                         if (k + 1 < count) {
                             float mx = (pts[k * 2] + pts[(k + 1) * 2]) * 0.5f;
                             float my = (pts[k * 2 + 1] + pts[(k + 1) * 2 + 1]) * 0.5f;
-                            drawMountainPeak(canvas, mx, my, 8.0f);
+                            drawMountainPeak3D(canvas, mx, my + 1.5f, baseSize * 0.82f, litColor, shadeColor, hasSnow);
                         }
                     }
                 }
@@ -663,20 +658,41 @@ public class SpainMapView extends View {
         canvas.restore();
     }
 
-    private void drawMountainPeak(Canvas canvas, float cx, float cy, float size) {
-        Path tri = new Path();
-        tri.moveTo(cx, cy - size);
-        tri.lineTo(cx - size * 0.85f, cy + size * 0.55f);
-        tri.lineTo(cx + size * 0.85f, cy + size * 0.55f);
-        tri.close();
-        canvas.drawPath(tri, mountainPeakPaint);
+    private void drawMountainPeak3D(Canvas canvas, float cx, float cy, float size,
+                                    int litColor, int shadeColor, boolean hasSnow) {
+        // Sombra suave en la base del pico
+        mountainPeakPaint.setColor(Color.parseColor("#30451A03"));
+        canvas.drawOval(cx - size * 0.92f, cy + size * 0.30f, cx + size * 0.92f, cy + size * 0.72f, mountainPeakPaint);
 
-        Path snow = new Path();
-        snow.moveTo(cx, cy - size);
-        snow.lineTo(cx - size * 0.34f, cy - size * 0.32f);
-        snow.lineTo(cx + size * 0.34f, cy - size * 0.32f);
-        snow.close();
-        canvas.drawPath(snow, mountainSnowPaint);
+        // Ladera izquierda iluminada
+        Path leftSlope = new Path();
+        leftSlope.moveTo(cx, cy - size);
+        leftSlope.lineTo(cx - size * 0.92f, cy + size * 0.55f);
+        leftSlope.lineTo(cx + size * 0.08f, cy + size * 0.55f);
+        leftSlope.close();
+        mountainPeakPaint.setColor(litColor);
+        canvas.drawPath(leftSlope, mountainPeakPaint);
+
+        // Ladera derecha en sombra 3D
+        Path rightSlope = new Path();
+        rightSlope.moveTo(cx, cy - size);
+        rightSlope.lineTo(cx + size * 0.08f, cy + size * 0.55f);
+        rightSlope.lineTo(cx + size * 0.92f, cy + size * 0.55f);
+        rightSlope.close();
+        mountainPeakPaint.setColor(shadeColor);
+        canvas.drawPath(rightSlope, mountainPeakPaint);
+
+        // Cumbre nevada solo en cordilleras de alta montaña (> 2.000 m)
+        if (hasSnow) {
+            Path snow = new Path();
+            snow.moveTo(cx, cy - size);
+            snow.lineTo(cx - size * 0.34f, cy - size * 0.38f);
+            snow.lineTo(cx - size * 0.08f, cy - size * 0.48f);
+            snow.lineTo(cx + size * 0.08f, cy - size * 0.34f);
+            snow.lineTo(cx + size * 0.34f, cy - size * 0.38f);
+            snow.close();
+            canvas.drawPath(snow, mountainSnowPaint);
+        }
     }
 
     private void drawFloatingBubble(Canvas canvas, RegionItem item) {
