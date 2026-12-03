@@ -37,6 +37,9 @@ public class SpainMapView extends View {
 
     private final List<RegionItem> regions = new ArrayList<>();
     private final List<List<Path>> regionPaths = new ArrayList<>();
+    private List<RegionItem> riverItems = new ArrayList<>();
+    private final List<Path> riverPaths = new ArrayList<>();
+    private boolean riverMode = false;
     private final Set<String> solvedIds = new HashSet<>();
     private final List<BurstParticle> particles = new ArrayList<>();
     private long lastAnimMs = 0L;
@@ -61,6 +64,8 @@ public class SpainMapView extends View {
     private final Paint boxStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint africaFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint africaStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint riverHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint riverLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path africaPath = new Path();
     private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -129,6 +134,18 @@ public class SpainMapView extends View {
         africaStrokePaint.setStyle(Paint.Style.STROKE);
         africaStrokePaint.setColor(Color.parseColor("#94A3B8"));
         africaStrokePaint.setStrokeWidth(1.4f);
+
+        riverHaloPaint.setStyle(Paint.Style.STROKE);
+        riverHaloPaint.setColor(Color.parseColor("#E6FFFFFF"));
+        riverHaloPaint.setStrokeWidth(9.5f);
+        riverHaloPaint.setStrokeCap(Paint.Cap.ROUND);
+        riverHaloPaint.setStrokeJoin(Paint.Join.ROUND);
+
+        riverLinePaint.setStyle(Paint.Style.STROKE);
+        riverLinePaint.setColor(Color.parseColor("#0284C7"));
+        riverLinePaint.setStrokeWidth(5.2f);
+        riverLinePaint.setStrokeCap(Paint.Cap.ROUND);
+        riverLinePaint.setStrokeJoin(Paint.Join.ROUND);
         africaPath.moveTo(272f, 760f);
         africaPath.lineTo(276f, 676f);
         africaPath.lineTo(282f, 642f);
@@ -260,6 +277,30 @@ public class SpainMapView extends View {
         }, 550);
     }
 
+    public void setRivers(List<RegionItem> rivers) {
+        this.riverItems = rivers != null ? rivers : new ArrayList<>();
+        this.riverPaths.clear();
+        for (RegionItem item : this.riverItems) {
+            Path p = new Path();
+            if (!item.polygons.isEmpty()) {
+                float[] pts = item.polygons.get(0);
+                if (pts.length >= 4) {
+                    p.moveTo(pts[0], pts[1]);
+                    for (int k = 2; k < pts.length; k += 2) {
+                        p.lineTo(pts[k], pts[k + 1]);
+                    }
+                }
+            }
+            this.riverPaths.add(p);
+        }
+        invalidate();
+    }
+
+    public void setRiverMode(boolean enabled) {
+        this.riverMode = enabled;
+        invalidate();
+    }
+
     public void setActiveCcaaFilter(String ccaaId) {
         this.activeCcaaFilter = ccaaId;
         invalidate();
@@ -384,15 +425,20 @@ public class SpainMapView extends View {
         // Dibujar polígonos reales con volumen suave
         for (int i = 0; i < regions.size(); i++) {
             RegionItem item = regions.get(i);
-            boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
-            int baseColor = muted ? Color.parseColor("#CBD5E1") : item.colorHex;
-            if (!muted) {
-                if (item.id.equals(wrongId)) {
-                    baseColor = Color.parseColor("#EF4444");
-                } else if (solvedIds.contains(item.id)) {
-                    baseColor = Color.parseColor("#22C55E");
-                } else if (item.id.equals(selectedId)) {
-                    baseColor = Color.parseColor("#F59E0B");
+            int baseColor;
+            if (riverMode) {
+                baseColor = Color.parseColor("#DCEFD9");
+            } else {
+                boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+                baseColor = muted ? Color.parseColor("#CBD5E1") : item.colorHex;
+                if (!muted) {
+                    if (item.id.equals(wrongId)) {
+                        baseColor = Color.parseColor("#EF4444");
+                    } else if (solvedIds.contains(item.id)) {
+                        baseColor = Color.parseColor("#22C55E");
+                    } else if (item.id.equals(selectedId)) {
+                        baseColor = Color.parseColor("#F59E0B");
+                    }
                 }
             }
             int light = blendWithWhite(baseColor, 0.22f);
@@ -406,7 +452,7 @@ public class SpainMapView extends View {
                 canvas.drawPath(p, fillPaint);
                 canvas.drawPath(p, strokePaint);
             }
-            if ("ceuta".equals(item.id) || "melilla".equals(item.id)) {
+            if (!riverMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
                 fillPaint.setColor(baseColor);
                 canvas.drawCircle(item.labelX, item.labelY, 11f, fillPaint);
@@ -415,27 +461,64 @@ public class SpainMapView extends View {
         }
         fillPaint.setShader(null);
 
-        // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
-        RegionItem selectedRegion = null;
-        for (RegionItem item : regions) {
-            if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
-                continue;
+        if (riverMode) {
+            RegionItem selectedRiver = null;
+            for (int i = 0; i < riverItems.size(); i++) {
+                RegionItem item = riverItems.get(i);
+                Path rp = riverPaths.get(i);
+                boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+                int rColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0284C7");
+                if (!muted) {
+                    if (item.id.equals(wrongId)) {
+                        rColor = Color.parseColor("#EF4444");
+                    } else if (solvedIds.contains(item.id)) {
+                        rColor = Color.parseColor("#16A34A");
+                    } else if (item.id.equals(selectedId)) {
+                        rColor = Color.parseColor("#F59E0B");
+                        selectedRiver = item;
+                    }
+                }
+                riverHaloPaint.setStrokeWidth(muted ? 6f : 9.5f);
+                riverLinePaint.setStrokeWidth(muted ? 3.2f : 5.2f);
+                riverLinePaint.setColor(rColor);
+                canvas.drawPath(rp, riverHaloPaint);
+                canvas.drawPath(rp, riverLinePaint);
             }
-            if (item.id.equals(selectedId)) {
-                selectedRegion = item;
-                continue;
+            for (RegionItem item : riverItems) {
+                if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) continue;
+                if (item.id.equals(selectedId)) continue;
+                if (showLabels || solvedIds.contains(item.id)) {
+                    String shortName = item.name.replace("Río ", "");
+                    canvas.drawText(shortName, item.labelX, item.labelY, labelHaloPaint);
+                    canvas.drawText(shortName, item.labelX, item.labelY, labelPaint);
+                }
             }
-            boolean isSmall = "rioja".equals(item.id) || "cantabria".equals(item.id)
-                    || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
-                    || "ceuta".equals(item.id) || "melilla".equals(item.id);
-            if ((showLabels && (!isSmall || userScale >= 1.35f)) || solvedIds.contains(item.id)) {
-                canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
-                canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
+            if (selectedRiver != null) {
+                drawFloatingBubble(canvas, selectedRiver);
             }
-        }
+        } else {
+            // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
+            RegionItem selectedRegion = null;
+            for (RegionItem item : regions) {
+                if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
+                    continue;
+                }
+                if (item.id.equals(selectedId)) {
+                    selectedRegion = item;
+                    continue;
+                }
+                boolean isSmall = "rioja".equals(item.id) || "cantabria".equals(item.id)
+                        || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
+                        || "ceuta".equals(item.id) || "melilla".equals(item.id);
+                if ((showLabels && (!isSmall || userScale >= 1.35f)) || solvedIds.contains(item.id)) {
+                    canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
+                    canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
+                }
+            }
 
-        if (selectedRegion != null) {
-            drawFloatingBubble(canvas, selectedRegion);
+            if (selectedRegion != null) {
+                drawFloatingBubble(canvas, selectedRegion);
+            }
         }
 
         // Partículas de celebración al acertar
@@ -538,6 +621,30 @@ public class SpainMapView extends View {
         float mx = pt[0];
         float my = pt[1];
 
+        if (riverMode) {
+            RegionItem closest = null;
+            double bestDist = 22.0;
+            for (RegionItem item : riverItems) {
+                if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) continue;
+                if (item.polygons.isEmpty()) continue;
+                float[] pts = item.polygons.get(0);
+                for (int k = 0; k < pts.length - 2; k += 2) {
+                    double d = distToSegment(mx, my, pts[k], pts[k + 1], pts[k + 2], pts[k + 3]);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        closest = item;
+                    }
+                }
+            }
+            if (closest != null) {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (tapListener != null) {
+                    tapListener.onRegionTapped(closest);
+                }
+            }
+            return;
+        }
+
         // Prioridad táctil amplia para Ceuta y Melilla (dedos pequeños sin fallar)
         for (int i = regions.size() - 1; i >= 0; i--) {
             RegionItem item = regions.get(i);
@@ -592,6 +699,15 @@ public class SpainMapView extends View {
                 }
             }
         }
+    }
+
+    private static double distToSegment(float px, float py, float x1, float y1, float x2, float y2) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        if (dx == 0f && dy == 0f) return Math.hypot(px - x1, py - y1);
+        float t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy);
+        t = Math.max(0f, Math.min(1f, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
     private static boolean pointInPolygon(float x, float y, float[] poly) {

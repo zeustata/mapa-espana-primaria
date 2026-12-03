@@ -37,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnModePlay;
     private MaterialButton btnCatCcaa;
     private MaterialButton btnCatProvinces;
+    private MaterialButton btnCatRivers;
     private MaterialButton btnProvinceZone;
     private TextView tvPromptLabel;
     private TextView tvPromptMain;
@@ -55,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private final List<RegionItem> quizQueue = new ArrayList<>();
     private RegionItem currentTarget = null;
     private boolean playMode = false;
-    private boolean isProvincesCategory = false;
+    private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
     private String selectedCcaaFilter = null;
     private String selectedCcaaLabel = "Toda España (50)";
     private int score = 0;
@@ -81,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
         btnCatProvinces = findViewById(R.id.btn_cat_provinces);
+        btnCatRivers = findViewById(R.id.btn_cat_rivers);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
@@ -112,40 +114,93 @@ public class MainActivity extends AppCompatActivity {
         btnModeExplore.setOnClickListener(v -> setMode(false));
         btnModePlay.setOnClickListener(v -> setMode(true));
 
-        btnCatCcaa.setOnClickListener(v -> setCategory(false));
-        btnCatProvinces.setOnClickListener(v -> setCategory(true));
-        btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
+        btnCatCcaa.setOnClickListener(v -> setCategory(0));
+        btnCatProvinces.setOnClickListener(v -> setCategory(1));
+        btnCatRivers.setOnClickListener(v -> setCategory(2));
+        btnProvinceZone.setOnClickListener(v -> {
+            if (categoryMode == 2) showRiverVertientePicker();
+            else showProvinceZonePicker();
+        });
 
         View.OnClickListener soonClick = v ->
                 Toast.makeText(this, "Próximamente en siguientes versiones", Toast.LENGTH_SHORT).show();
-        findViewById(R.id.btn_cat_rivers).setOnClickListener(soonClick);
         findViewById(R.id.btn_cat_mountains).setOnClickListener(soonClick);
 
-        setCategory(false);
+        setCategory(0);
     }
 
-    private void setCategory(boolean provinces) {
-        this.isProvincesCategory = provinces;
+    private void setCategory(int mode) {
+        this.categoryMode = mode;
         this.selectedCcaaFilter = null;
-        this.selectedCcaaLabel = "Toda España (50)";
-        btnProvinceZone.setVisibility(provinces ? View.VISIBLE : View.GONE);
-        btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
+        if (mode == 1) {
+            this.selectedCcaaLabel = "Toda España (50)";
+            btnProvinceZone.setVisibility(View.VISIBLE);
+            btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
+        } else if (mode == 2) {
+            this.selectedCcaaLabel = "Todas (15)";
+            btnProvinceZone.setVisibility(View.VISIBLE);
+            btnProvinceZone.setText("Vertiente: " + selectedCcaaLabel + " ▾");
+        } else {
+            btnProvinceZone.setVisibility(View.GONE);
+        }
 
-        btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(
-                Color.parseColor(provinces ? "#1E293B" : "#0284C7")));
-        btnCatCcaa.setTextColor(Color.parseColor(provinces ? "#CBD5E1" : "#FFFFFF"));
-        btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(
-                Color.parseColor(provinces ? "#0284C7" : "#1E293B")));
-        btnCatProvinces.setTextColor(Color.parseColor(provinces ? "#FFFFFF" : "#CBD5E1"));
+        btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#0284C7" : "#1E293B")));
+        btnCatCcaa.setTextColor(Color.parseColor(mode == 0 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 1 ? "#0284C7" : "#1E293B")));
+        btnCatProvinces.setTextColor(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatRivers.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#0284C7" : "#1E293B")));
+        btnCatRivers.setTextColor(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1"));
 
-        allRegions = provinces
-                ? SpainMapData.loadProvinces(this)
-                : SpainMapData.loadAutonomousCommunities(this);
-        activeRegions = new ArrayList<>(allRegions);
-        mapView.setRegions(allRegions);
+        if (mode == 2) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadRivers(this);
+            activeRegions = new ArrayList<>(allRegions);
+            mapView.setRegions(baseSpain);
+            mapView.setRivers(allRegions);
+            mapView.setRiverMode(true);
+        } else {
+            allRegions = (mode == 1)
+                    ? SpainMapData.loadProvinces(this)
+                    : SpainMapData.loadAutonomousCommunities(this);
+            activeRegions = new ArrayList<>(allRegions);
+            mapView.setRiverMode(false);
+            mapView.setRegions(allRegions);
+        }
         mapView.setActiveCcaaFilter(null);
         mapView.resetZoom();
         setMode(playMode);
+    }
+
+    private void showRiverVertientePicker() {
+        final String[] labels = {
+                "Todas (15)",
+                "Cantábrica (4)",
+                "Atlántica (5)",
+                "Mediterránea (6)"
+        };
+        final String[] ids = { null, "cantabrica", "atlantica", "mediterranea" };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Elige Vertiente")
+                .setItems(labels, (dialog, which) -> {
+                    selectedCcaaFilter = ids[which];
+                    selectedCcaaLabel = labels[which];
+                    btnProvinceZone.setText("Vertiente: " + selectedCcaaLabel + " ▾");
+                    if (selectedCcaaFilter == null) {
+                        activeRegions = new ArrayList<>(allRegions);
+                    } else {
+                        List<RegionItem> filtered = new ArrayList<>();
+                        for (RegionItem r : allRegions) {
+                            if (selectedCcaaFilter.equals(r.ccaa)) {
+                                filtered.add(r);
+                            }
+                        }
+                        activeRegions = filtered;
+                    }
+                    mapView.setActiveCcaaFilter(selectedCcaaFilter);
+                    mapView.resetZoom();
+                    setMode(playMode);
+                })
+                .show();
     }
 
     private void showProvinceZonePicker() {
@@ -209,8 +264,13 @@ public class MainActivity extends AppCompatActivity {
             tvScore.setVisibility(View.GONE);
             pbProgress.setVisibility(View.GONE);
             tvPromptLabel.setText("MODO EXPLORAR");
-            tvPromptMain.setText(isProvincesCategory ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
-            tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital. Pellizca para hacer zoom.");
+            if (categoryMode == 2) {
+                tvPromptMain.setText("Toca cualquier Río");
+                tvPromptSub.setText("Pulsa sobre un río azul para ver su nombre y vertiente.");
+            } else {
+                tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
+                tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital. Pellizca para hacer zoom.");
+            }
         } else {
             score = 0;
             mistakes = 0;
@@ -242,15 +302,21 @@ public class MainActivity extends AppCompatActivity {
         currentTarget = quizQueue.remove(0);
         tvPromptLabel.setText("¿DÓNDE ESTÁ...?");
         tvPromptMain.setText(currentTarget.name);
-        tvPromptSub.setText("Capital: " + currentTarget.capital);
+        tvPromptSub.setText(categoryMode == 2 ? currentTarget.capital : "Capital: " + currentTarget.capital);
     }
 
     private void onRegionTapped(RegionItem tapped) {
         if (!playMode) {
             mapView.setSelectedId(tapped.id);
-            tvPromptLabel.setText(isProvincesCategory ? "PROVINCIA" : "COMUNIDAD AUTÓNOMA");
-            tvPromptMain.setText(tapped.name);
-            tvPromptSub.setText("Capital: " + tapped.capital);
+            if (categoryMode == 2) {
+                tvPromptLabel.setText("RÍO DE ESPAÑA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
+            } else {
+                tvPromptLabel.setText(categoryMode == 1 ? "PROVINCIA" : "COMUNIDAD AUTÓNOMA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText("Capital: " + tapped.capital);
+            }
             return;
         }
         if (currentTarget == null) return;

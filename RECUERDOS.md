@@ -62,3 +62,7 @@
 - **Filtro inteligente por CCAA (`spain_provinces.json`, `SpainMapData.java`, `SpainMapView.java`, `MainActivity.java`):**
   - Añadido selector **`Zona: Toda España (50) ▾`** en modo Provincias con acceso directo a **Toda España (50)** y a las **10 Comunidades pluriprovinciales** (*Andalucía 8, Castilla y León 9, Castilla-La Mancha 5, Galicia 4, Cataluña 4, Aragón 3, C. Valenciana 3, País Vasco 3, Extremadura 2 e Islas Canarias 2*).
   - Al elegir una Comunidad, el resto de España se atenúa en gris de contexto, las provincias de esa Comunidad se iluminan a todo color y el mapa hace **auto-zoom automático** encuadrándolas para explorar y jugar cómodamente.
+
+## Hito v0.7.0 (build 12 · 2026-12-03) — Modo Ríos de España (15 Ríos de Primaria + Filtro por Vertiente)
+- **Cartografía fluvial real (`assets/spain_rivers.json`, `SpainMapData.java`):** los 15 ríos principales de Primaria proyectados sobre la Península (`Navia`, `Nalón`, `Nervión`, `Bidasoa`, `Miño`, `Duero`, `Tajo`, `Guadiana`, `Guadalquivir`, `Ter`, `Llobregat`, `Ebro`, `Turia`, `Júcar` y `Segura`) con su vertiente oficial.
+- **Mapa físico y toque cómodo (`SpainMapView.java`, `MainActivity.java`, `activity_main.xml`):** fondo físico suave en modo Ríos, cauces en azul brillante con halo blanco, detección táctil por distancia al cauce (`radio 22`) y filtro por **Vertiente** (*Todas 15*, *Cantábrica 4*, *Atlántica 5*, *Mediterránea 6*) en **Explorar** y **Jugar**.
