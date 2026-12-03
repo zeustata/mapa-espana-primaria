@@ -50,3 +50,6 @@
 ## Hito v0.4.3 (build 8 · 2026-12-03) — Cero Solape Canarias–África y Zona Táctil Amplia para Ceuta/Melilla
 - **Separación limpia (`SpainMapView.java`, `spain_ccaa.json`, `spain_provinces.json`):** recuadro de Canarias desplazado a `x = 8..248` y costa africana iniciada en `x = 272` (`24 px` de mar limpio sin superposición).
 - **Toque fiable en Ceuta y Melilla (`SpainMapView.java` → `handleTap`):** comprobación prioritaria con radio táctil amplio (`26` unidades de mapa) y marcador visual de radio `11`.
+
+## Hito v0.4.4 (build 9 · 2026-12-03) — Toque Infalible en Todo el Recuadro de Islas Canarias
+- **Respaldo táctil inteligente (`SpainMapView.java` → `handleTap`):** cualquier toque en el agua dentro del recuadro de Canarias (`8..248, 624..750`) selecciona al instante **Islas Canarias** (en modo Comunidades) o la provincia canaria más cercana (**Santa Cruz de Tenerife** / **Las Palmas**, en modo Provincias).

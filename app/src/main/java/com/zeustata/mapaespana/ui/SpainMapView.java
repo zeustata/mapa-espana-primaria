@@ -506,6 +506,31 @@ public class SpainMapView extends View {
                 }
             }
         }
+
+        // Respaldo inteligente para todo el recuadro de Islas Canarias (agua entre islas)
+        if (mx >= 8f && mx <= 248f && my >= 624f && my <= 750f) {
+            RegionItem bestCanarias = null;
+            double bestDist = Double.MAX_VALUE;
+            for (RegionItem item : regions) {
+                if ("canarias".equals(item.id)) {
+                    bestCanarias = item;
+                    break;
+                }
+                if ("sc_tenerife".equals(item.id) || "las_palmas".equals(item.id)) {
+                    double d = Math.hypot(mx - item.labelX, my - item.labelY);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestCanarias = item;
+                    }
+                }
+            }
+            if (bestCanarias != null) {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (tapListener != null) {
+                    tapListener.onRegionTapped(bestCanarias);
+                }
+            }
+        }
     }
 
     private static boolean pointInPolygon(float x, float y, float[] poly) {
