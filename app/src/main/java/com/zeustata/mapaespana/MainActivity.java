@@ -1,5 +1,6 @@
 package com.zeustata.mapaespana;
 
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -17,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.zeustata.mapaespana.audio.SoundEffects;
 import com.zeustata.mapaespana.data.SpainMapData;
 import com.zeustata.mapaespana.data.SpainMapData.RegionItem;
 import com.zeustata.mapaespana.ui.SpainMapView;
@@ -41,6 +43,9 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCatMountains;
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
+    private MaterialButton btnSoundToggle;
+    private SoundEffects soundEffects;
+    private SharedPreferences prefs;
     private TextView tvPromptLabel;
     private TextView tvPromptMain;
     private TextView tvPromptSub;
@@ -88,6 +93,19 @@ public class MainActivity extends AppCompatActivity {
         btnCatMountains = findViewById(R.id.btn_cat_mountains);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
+        btnSoundToggle = findViewById(R.id.btn_sound_toggle);
+        prefs = getSharedPreferences("mapa_espana_prefs", MODE_PRIVATE);
+        soundEffects = new SoundEffects();
+        boolean isMuted = prefs.getBoolean("sound_muted", false);
+        soundEffects.setMuted(isMuted);
+        btnSoundToggle.setText(isMuted ? "🔇" : "🔊");
+        btnSoundToggle.setOnClickListener(v -> {
+            boolean nextMuted = !soundEffects.isMuted();
+            soundEffects.setMuted(nextMuted);
+            prefs.edit().putBoolean("sound_muted", nextMuted).apply();
+            btnSoundToggle.setText(nextMuted ? "🔇" : "🔊");
+            if (!nextMuted) soundEffects.playCorrect();
+        });
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
@@ -125,7 +143,31 @@ public class MainActivity extends AppCompatActivity {
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
         btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
 
+        refreshCategoryMedals();
         setCategory(0);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (soundEffects != null) {
+            soundEffects.release();
+        }
+    }
+
+    private void refreshCategoryMedals() {
+        btnCatCcaa.setText("Comunidades" + medalSuffix(0));
+        btnCatProvinces.setText("Provincias" + medalSuffix(1));
+        btnCatRivers.setText("Ríos" + medalSuffix(2));
+        btnCatMountains.setText("Cordilleras" + medalSuffix(3));
+    }
+
+    private String medalSuffix(int cat) {
+        float best = prefs.getFloat("best_grade_" + cat, -1f);
+        if (best >= 9.0f) return "  🥇";
+        if (best >= 7.0f) return "  🥈";
+        if (best >= 5.0f) return "  🥉";
+        return "";
     }
 
     private void setCategory(int mode) {
@@ -342,11 +384,13 @@ public class MainActivity extends AppCompatActivity {
         if (tapped.id.equals(currentTarget.id)) {
             score++;
             streak++;
+            soundEffects.playCorrect();
             mapView.markSolved(tapped.id);
             nextQuestion();
         } else {
             mistakes++;
             streak = 0;
+            soundEffects.playWrong();
             mapView.flashWrong(tapped.id);
             updateScoreLabel();
             if (mistakes > maxAllowedMistakes) {
@@ -369,30 +413,43 @@ public class MainActivity extends AppCompatActivity {
         int accent;
         String extra;
         if (lost || grade < 5.0) {
+            soundEffects.playGameOver();
             emoji = "💥";
             title = "¡PERDISTE!";
             accent = Color.parseColor("#EF4444");
             extra = "Ya no podías llegar al 5. ¡Repasa en Explorar y vuelve a intentarlo!";
-        } else if (grade < 6.0) {
-            emoji = "👍";
-            title = "¡APROBADO!";
-            accent = Color.parseColor("#4ADE80");
-            extra = "¡Bien luchado! Has superado el mapa.";
-        } else if (grade < 7.0) {
-            emoji = "🎉";
-            title = "¡BIEN!";
-            accent = Color.parseColor("#38BDF8");
-            extra = "¡Buen trabajo! Cada vez te lo sabes mejor.";
-        } else if (grade < 9.0) {
-            emoji = "🌟";
-            title = "¡NOTABLE!";
-            accent = Color.parseColor("#A78BFA");
-            extra = "¡Genial! Dominas casi todo el mapa de España.";
         } else {
-            emoji = "🏆";
-            title = "¡SOBRESALIENTE!";
-            accent = Color.parseColor("#FACC15");
-            extra = "¡Eres un auténtico crack de la geografía!";
+            soundEffects.playVictory();
+            float prevBest = prefs.getFloat("best_grade_" + categoryMode, -1f);
+            boolean isNewRecord = grade > prevBest;
+            if (isNewRecord) {
+                prefs.edit().putFloat("best_grade_" + categoryMode, (float) grade).apply();
+                refreshCategoryMedals();
+            }
+            if (grade < 6.0) {
+                emoji = "👍";
+                title = "¡APROBADO!";
+                accent = Color.parseColor("#4ADE80");
+                extra = "¡Bien luchado! Has superado el mapa.";
+            } else if (grade < 7.0) {
+                emoji = "🎉";
+                title = "¡BIEN!";
+                accent = Color.parseColor("#38BDF8");
+                extra = "¡Buen trabajo! Cada vez te lo sabes mejor.";
+            } else if (grade < 9.0) {
+                emoji = "🌟";
+                title = "¡NOTABLE!";
+                accent = Color.parseColor("#A78BFA");
+                extra = "¡Genial! Dominas casi todo el mapa de España.";
+            } else {
+                emoji = "🏆";
+                title = "¡SOBRESALIENTE!";
+                accent = Color.parseColor("#FACC15");
+                extra = "¡Eres un auténtico crack de la geografía!";
+            }
+            if (isNewRecord) {
+                extra = "⭐ ¡NUEVO RÉCORD GUARDADO!\n" + extra;
+            }
         }
 
         tvResultEmoji.setText(emoji);

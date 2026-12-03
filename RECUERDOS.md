@@ -91,3 +91,7 @@
 ## Hito v0.8.1 (build 17 · 2026-12-03) — Rediseño Atlas 3D de Cordilleras (14 Unidades Oficiales Sin Línea Gruesa)
 - **Estética profesional (`SpainMapView.java`):** eliminada la banda marrón gruesa y sustituida por cadenas de picos 3D con doble ladera (cara iluminada + sombra lateral + sombra suave en base), alturas variadas en arco y cumbre nevada solo en alta montaña (> 2.000 m).
 - **Catálogo completo de Primaria (`assets/spain_mountains.json`):** ampliado a las **14 unidades oficiales de relieve** separando **Cordillera Subbética** y **Cordillera Penibética** y añadiendo la **Serra de Tramuntana** en Islas Baleares.
+
+## Hito v0.9.0 (build 18 · 2026-12-03) — Sonidos Arcade Offline y Medallas/Récords Guardados por Tema
+- **Audio sintetizado 100 % offline (`audio/SoundEffects.java`):** efectos suaves y alegres al acertar, fallar, aprobar/Sobresaliente y perder, con botón de silencio persistente (`🔊` / `🔇`) en la cabecera del panel lateral.
+- **Progreso y medallas locales (`MainActivity.java`):** guardado en `SharedPreferences` (100 % local, sin datos personales) de la mejor nota por tema con medallas visibles en cada botón (`🥉` aprobado, `🥈` notable, `🥇` sobresaliente) y aviso de nuevo récord.
