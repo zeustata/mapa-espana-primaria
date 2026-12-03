@@ -77,3 +77,9 @@
 
 ## Hito v0.7.2 (build 14 · 2026-12-03) — Submenú de Vertientes Debajo del Botón «Ríos»
 - **Ergonomía de menú (`activity_main.xml`, `MainActivity.java`):** separado el selector de vertientes en su propio botón dedicado (`btn_river_watershed`) situado justo debajo de **Ríos**, dejando `btn_province_zone` exclusivamente debajo de **Provincias** para que cada submenú se despliegue siempre bajo su categoría.
+
+## Hito v0.7.3 (build 15 · 2026-12-03) — Ampliación a 24 Ríos de España (3 Más por Vertiente)
+- **Cartografía fluvial ampliada (`assets/spain_rivers.json`, `MainActivity.java`, `activity_main.xml`):** ampliado el catálogo de 15 a **24 ríos** proyectados con coordenadas reales:
+  - **Cantábrica (7):** + **Eo**, **Sella** y **Deva**.
+  - **Atlántica (8):** + **Tambre**, **Odiel** y **Guadalete**.
+  - **Mediterránea (9):** + **Guadalhorce**, **Almanzora** y **Mijares**.

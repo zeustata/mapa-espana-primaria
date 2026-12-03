@@ -138,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
             btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
             btnRiverWatershed.setVisibility(View.GONE);
         } else if (mode == 2) {
-            this.selectedCcaaLabel = "Todas (15)";
+            this.selectedCcaaLabel = "Todas (24)";
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.VISIBLE);
             btnRiverWatershed.setText("Vertiente: " + selectedCcaaLabel + " ▾");
@@ -176,10 +176,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void showRiverVertientePicker() {
         final String[] labels = {
-                "Todas (15)",
-                "Cantábrica (4)",
-                "Atlántica (5)",
-                "Mediterránea (6)"
+                "Todas (24)",
+                "Cantábrica (7)",
+                "Atlántica (8)",
+                "Mediterránea (9)"
         };
         final String[] ids = { null, "cantabrica", "atlantica", "mediterranea" };
         new MaterialAlertDialogBuilder(this)

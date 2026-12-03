@@ -263,7 +263,7 @@
                 android:insetBottom="0dp"
                 android:maxLines="1"
                 android:paddingHorizontal="8dp"
-                android:text="Vertiente: Todas (15) ▾"
+                android:text="Vertiente: Todas (24) ▾"
                 android:textColor="#38BDF8"
                 android:textSize="10.5sp"
                 android:textStyle="bold"
