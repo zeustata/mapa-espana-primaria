@@ -863,15 +863,23 @@ public class SpainMapView extends View {
                 boolean isSmall = "rioja".equals(item.id) || "cantabria".equals(item.id)
                         || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
                         || "ceuta".equals(item.id) || "melilla".equals(item.id);
-                if ((showLabels && (!isSmall || userScale >= 1.35f)) || solvedIds.contains(item.id)) {
+                if (showLabels || solvedIds.contains(item.id)) {
                     if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         capitalDotPaint.setColor(Color.parseColor("#FFFFFF"));
-                        canvas.drawCircle(item.labelX, item.labelY - 14f, 3.2f, capitalDotPaint);
+                        canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f, capitalDotPaint);
                         capitalDotPaint.setColor(Color.parseColor("#0F172A"));
-                        canvas.drawCircle(item.labelX, item.labelY - 14f, 1.7f, capitalDotPaint);
+                        canvas.drawCircle(item.labelX, item.labelY - 13f, 1.6f, capitalDotPaint);
+                    }
+                    if (isSmall) {
+                        labelPaint.setTextSize(10.5f);
+                        labelHaloPaint.setTextSize(10.5f);
                     }
                     canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
                     canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
+                    if (isSmall) {
+                        labelPaint.setTextSize(13f);
+                        labelHaloPaint.setTextSize(13f);
+                    }
                 }
             }
 
