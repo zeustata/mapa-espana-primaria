@@ -126,3 +126,7 @@
 - **Marca escalable e icono real (`AndroidManifest.xml`, `activity_main.xml`):** enlazados `android:icon="@mipmap/ic_launcher"` y `android:roundIcon="@mipmap/ic_launcher_round"` con nombre corto **`Atlas Vivo`** (listo para crecer a Europa/Mundo sin cortarse bajo el icono).
 - **Niveles de dificultad en Ríos y Cordilleras (`activity_main.xml`, `MainActivity.java`):** selector compacto **`Nivel: Básico / Normal / Experto ▾`** que filtra en vivo mapa y preguntas (**Ríos:** `9 / 16 / 24`; **Cordilleras:** `7 / 11 / 14`), compatible con el filtro de vertientes.
 - **Comodín CCAA (-50 %) en Provincias a nivel nacional (`MainActivity.java`):** en modo Provincias (Toda España), el botón de ayuda pasa a **`🃏 Comodín (-50%)`**, revela a qué Comunidad Autónoma pertenece la provincia buscada y pondera el acierto a `0,5` puntos en la nota final.
+
+## Hito v0.9.8 (build 26 · 2026-12-04) — Nuevo Motor de Sonido `SoundPool` + 6 Efectos Alegres Polifónicos
+- **Fiabilidad total (`audio/SoundEffects.java`):** sustituido `AudioTrack` secuencial con `Thread.sleep` por **`SoundPool` nativo de Android** precargado en RAM (`maxStreams = 6`, latencia cero, sin cortes al tocar rápido).
+- **Efectos musicales alegres (`res/raw/sfx_*.wav`, 44,1 kHz, 100 % offline):** 6 efectos de marimba/campanilla polifónicos con eco cálido (`sfx_tap`, `sfx_correct`, `sfx_streak` con tono ascendente en rachas `>= 3`, `sfx_wrong` suave de madera, `sfx_victory` y `sfx_gameover`).

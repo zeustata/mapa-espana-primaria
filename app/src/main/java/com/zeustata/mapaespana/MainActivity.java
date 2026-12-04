@@ -116,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
         containerExploreTopics = findViewById(R.id.container_explore_topics);
         containerPlayHud = findViewById(R.id.container_play_hud);
         prefs = getSharedPreferences("mapa_espana_prefs", MODE_PRIVATE);
-        soundEffects = new SoundEffects();
+        soundEffects = new SoundEffects(this);
         boolean isMuted = prefs.getBoolean("sound_muted", false);
         soundEffects.setMuted(isMuted);
         btnSoundToggle.setText(isMuted ? "🔇" : "🔊");
@@ -500,6 +500,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void onRegionTapped(RegionItem tapped) {
         if (!playMode) {
+            soundEffects.playTap();
             mapView.setSelectedId(tapped.id);
             if (categoryMode == 2) {
                 tvPromptLabel.setText("RÍO DE ESPAÑA");
@@ -521,7 +522,7 @@ public class MainActivity extends AppCompatActivity {
             score++;
             weightedScore += jokerUsedThisQuestion ? 0.5 : 1.0;
             streak++;
-            soundEffects.playCorrect();
+            soundEffects.playCorrect(streak);
             mapView.markSolved(tapped.id);
             nextQuestion();
         } else {

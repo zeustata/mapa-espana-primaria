@@ -1,21 +1,43 @@
 package com.zeustata.mapaespana.audio;
 
+import android.content.Context;
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
+import android.media.SoundPool;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import com.zeustata.mapaespana.R;
 
 /**
- * Sintetizador ligero 100 % offline de efectos arcade suaves para Primaria.
- * Sin archivos externos ni licencias de terceros.
+ * Motor de sonido nativo basado en SoundPool (latencia cero, 100 % offline).
+ * Precarga efectos polifónicos de marimba/campanilla en RAM para animar a los niños sin cortes.
  */
 public final class SoundEffects {
 
-    private static final int SAMPLE_RATE = 22050;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final SoundPool soundPool;
+    private final int idTap;
+    private final int idCorrect;
+    private final int idStreak;
+    private final int idWrong;
+    private final int idVictory;
+    private final int idGameOver;
     private volatile boolean muted = false;
+
+    public SoundEffects(Context context) {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        soundPool = new SoundPool.Builder()
+                .setMaxStreams(6)
+                .setAudioAttributes(attrs)
+                .build();
+
+        idTap = soundPool.load(context, R.raw.sfx_tap, 1);
+        idCorrect = soundPool.load(context, R.raw.sfx_correct, 1);
+        idStreak = soundPool.load(context, R.raw.sfx_streak, 1);
+        idWrong = soundPool.load(context, R.raw.sfx_wrong, 1);
+        idVictory = soundPool.load(context, R.raw.sfx_victory, 1);
+        idGameOver = soundPool.load(context, R.raw.sfx_gameover, 1);
+    }
 
     public void setMuted(boolean muted) {
         this.muted = muted;
@@ -25,86 +47,41 @@ public final class SoundEffects {
         return muted;
     }
 
+    public void playTap() {
+        if (muted || idTap == 0) return;
+        soundPool.play(idTap, 0.55f, 0.55f, 1, 0, 1.0f);
+    }
+
     public void playCorrect() {
+        playCorrect(1);
+    }
+
+    public void playCorrect(int streak) {
         if (muted) return;
-        playSequence(new double[]{523.25, 659.25, 783.99}, new int[]{65, 65, 110}, 0.28);
+        if (streak >= 3 && idStreak != 0) {
+            float rate = Math.min(1.16f, 1.0f + (streak - 3) * 0.03f);
+            soundPool.play(idStreak, 0.90f, 0.90f, 2, 0, rate);
+        } else if (idCorrect != 0) {
+            soundPool.play(idCorrect, 0.85f, 0.85f, 2, 0, 1.0f);
+        }
     }
 
     public void playWrong() {
-        if (muted) return;
-        playSequence(new double[]{260.0, 195.0}, new int[]{95, 140}, 0.24);
+        if (muted || idWrong == 0) return;
+        soundPool.play(idWrong, 0.80f, 0.80f, 2, 0, 1.0f);
     }
 
     public void playVictory() {
-        if (muted) return;
-        playSequence(new double[]{523.25, 659.25, 783.99, 1046.50}, new int[]{90, 90, 100, 260}, 0.30);
+        if (muted || idVictory == 0) return;
+        soundPool.play(idVictory, 0.95f, 0.95f, 3, 0, 1.0f);
     }
 
     public void playGameOver() {
-        if (muted) return;
-        playSequence(new double[]{392.0, 329.63, 261.63}, new int[]{110, 110, 220}, 0.25);
+        if (muted || idGameOver == 0) return;
+        soundPool.play(idGameOver, 0.85f, 0.85f, 3, 0, 1.0f);
     }
 
     public void release() {
-        executor.shutdownNow();
-    }
-
-    private void playSequence(double[] freqs, int[] durationsMs, double volume) {
-        executor.execute(() -> {
-            if (muted) return;
-            try {
-                int totalSamples = 0;
-                for (int d : durationsMs) {
-                    totalSamples += (SAMPLE_RATE * d) / 1000;
-                }
-                short[] pcm = new short[totalSamples];
-                int offset = 0;
-                for (int n = 0; n < freqs.length; n++) {
-                    int count = (SAMPLE_RATE * durationsMs[n]) / 1000;
-                    double freq = freqs[n];
-                    for (int i = 0; i < count; i++) {
-                        double t = (double) i / SAMPLE_RATE;
-                        double env = 1.0;
-                        int attack = Math.min(200, count / 6);
-                        if (i < attack) {
-                            env = (double) i / attack;
-                        } else {
-                            env = Math.pow(1.0 - (double) (i - attack) / Math.max(1, count - attack), 1.4);
-                        }
-                        double sample = Math.sin(2.0 * Math.PI * freq * t) * 0.85
-                                + Math.sin(4.0 * Math.PI * freq * t) * 0.15;
-                        pcm[offset + i] = (short) (sample * env * volume * Short.MAX_VALUE);
-                    }
-                    offset += count;
-                }
-
-                int minBuf = AudioTrack.getMinBufferSize(
-                        SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-                int bufSize = Math.max(minBuf, pcm.length * 2);
-
-                AudioTrack track = new AudioTrack.Builder()
-                        .setAudioAttributes(new AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_GAME)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .build())
-                        .setAudioFormat(new AudioFormat.Builder()
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(SAMPLE_RATE)
-                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                .build())
-                        .setBufferSizeInBytes(bufSize)
-                        .setTransferMode(AudioTrack.MODE_STATIC)
-                        .build();
-
-                track.write(pcm, 0, pcm.length);
-                track.play();
-                long totalMs = 0;
-                for (int d : durationsMs) totalMs += d;
-                Thread.sleep(totalMs + 40);
-                track.stop();
-                track.release();
-            } catch (Exception ignored) {
-            }
-        });
+        soundPool.release();
     }
 }
