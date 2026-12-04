@@ -4,7 +4,11 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -45,6 +49,9 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnDifficultyLevel;
     private MaterialButton btnSoundToggle;
+    private MaterialButton btnVoiceToggle;
+    private MaterialButton btnPlayerProfile;
+    private MaterialButton btnResultReview;
     private MaterialButton btnResetZoom;
     private MaterialButton btnHint;
     private MaterialButton btnBackTopics;
@@ -69,6 +76,12 @@ public class MainActivity extends AppCompatActivity {
     private List<RegionItem> activeRegions = new ArrayList<>();
     private final List<RegionItem> quizQueue = new ArrayList<>();
     private final java.util.LinkedHashSet<String> missedNames = new java.util.LinkedHashSet<>();
+    private final List<RegionItem> missedItems = new ArrayList<>();
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private boolean voiceEnabled = true;
+    private String playerName = "";
+    private String playerAvatar = "🦊";
     private RegionItem currentTarget = null;
     private boolean playMode = false;
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
@@ -107,6 +120,9 @@ public class MainActivity extends AppCompatActivity {
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
         btnSoundToggle = findViewById(R.id.btn_sound_toggle);
+        btnVoiceToggle = findViewById(R.id.btn_voice_toggle);
+        btnPlayerProfile = findViewById(R.id.btn_player_profile);
+        btnResultReview = findViewById(R.id.btn_result_review);
         MaterialButton btnInfo = findViewById(R.id.btn_info);
         btnInfo.setOnClickListener(v -> showInfoDialog());
         btnResetZoom = findViewById(R.id.btn_reset_zoom);
@@ -125,7 +141,34 @@ public class MainActivity extends AppCompatActivity {
             soundEffects.setMuted(nextMuted);
             prefs.edit().putBoolean("sound_muted", nextMuted).apply();
             btnSoundToggle.setText(nextMuted ? "🔇" : "🔊");
+            if (nextMuted && tts != null) tts.stop();
             if (!nextMuted) soundEffects.playCorrect();
+        });
+
+        voiceEnabled = prefs.getBoolean("voice_enabled", true);
+        btnVoiceToggle.setText(voiceEnabled ? "🗣️" : "🤫");
+        btnVoiceToggle.setOnClickListener(v -> {
+            voiceEnabled = !voiceEnabled;
+            prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
+            btnVoiceToggle.setText(voiceEnabled ? "🗣️" : "🤫");
+            if (!voiceEnabled && tts != null) {
+                tts.stop();
+            } else {
+                speak("¡Hola " + displayName() + "! Voz activada.");
+            }
+        });
+
+        playerName = prefs.getString("player_name", "");
+        playerAvatar = prefs.getString("player_avatar", "🦊");
+        updateProfileButton();
+        btnPlayerProfile.setOnClickListener(v -> showProfileDialog(false));
+
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int res = tts.setLanguage(Locale.forLanguageTag("es-ES"));
+                ttsReady = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
+                tts.setSpeechRate(1.03f);
+            }
         });
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
         tvPromptMain = findViewById(R.id.tv_prompt_main);
@@ -146,6 +189,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_result_explore).setOnClickListener(v -> {
             resultOverlay.setVisibility(View.GONE);
             setMode(false);
+        });
+        btnResultReview.setOnClickListener(v -> {
+            resultOverlay.setVisibility(View.GONE);
+            startMissedReviewGame();
         });
 
         TextView tvVersion = findViewById(R.id.tv_version);
@@ -181,6 +228,9 @@ public class MainActivity extends AppCompatActivity {
 
         refreshCategoryMedals();
         setCategory(0);
+        if (playerName.isEmpty()) {
+            mapView.postDelayed(() -> showProfileDialog(true), 450L);
+        }
     }
 
     @Override
@@ -188,6 +238,10 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy();
         if (soundEffects != null) {
             soundEffects.release();
+        }
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
         }
     }
 
@@ -469,6 +523,7 @@ public class MainActivity extends AppCompatActivity {
             streak = 0;
             jokerUsedThisQuestion = false;
             missedNames.clear();
+            missedItems.clear();
             quizQueue.clear();
             quizQueue.addAll(activeRegions);
             Collections.shuffle(quizQueue);
@@ -524,11 +579,16 @@ public class MainActivity extends AppCompatActivity {
             streak++;
             soundEffects.playCorrect(streak);
             mapView.markSolved(tapped.id);
+            if (streak == 3 || streak == 5 || streak == 8 || streak == 12) {
+                speak("¡Genial, " + displayName() + "! Llevas " + streak + " seguidas.");
+            }
             nextQuestion();
         } else {
             mistakes++;
             streak = 0;
-            missedNames.add(currentTarget.name);
+            if (missedNames.add(currentTarget.name)) {
+                missedItems.add(currentTarget);
+            }
             soundEffects.playWrong();
             mapView.flashWrong(tapped.id);
             updateScoreLabel();
@@ -541,7 +601,9 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Has superado el límite de fallos para aprobar.");
                 showResultBanner(true, grade);
             } else {
-                tvPromptSub.setText("Esa es " + tapped.name + ". ¡Inténtalo otra vez!");
+                String dir = directionHint(tapped, currentTarget);
+                tvPromptSub.setText(playerAvatar + " Esa es " + tapped.name + ". ¡Casi, " + displayName() + "! Busca " + dir + ".");
+                speak("Casi, " + displayName() + ". Busca " + dir + ".");
             }
         }
     }
@@ -553,10 +615,11 @@ public class MainActivity extends AppCompatActivity {
         String extra;
         if (lost || grade < 5.0) {
             soundEffects.playGameOver();
-            emoji = "💥";
-            title = "¡PERDISTE!";
+            emoji = playerAvatar + "  💪";
+            title = "¡ÁNIMO, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
             accent = Color.parseColor("#EF4444");
-            extra = "Ya no podías llegar al 5. ¡Repasa en Explorar y vuelve a intentarlo!";
+            extra = "Casi llegas al 5. ¡Repasa los fallos y verás cómo lo clavas!";
+            speak("Ánimo, " + displayName() + ". Repasa los fallos y lo conseguirás.");
         } else {
             soundEffects.playVictory();
             float prevBest = prefs.getFloat("best_grade_" + categoryMode, -1f);
@@ -566,29 +629,40 @@ public class MainActivity extends AppCompatActivity {
                 refreshCategoryMedals();
             }
             if (grade < 6.0) {
-                emoji = "👍";
-                title = "¡APROBADO!";
+                emoji = playerAvatar + "  ⭐";
+                title = "¡APROBADO, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#4ADE80");
                 extra = "¡Bien luchado! Has superado el mapa.";
+                speak("¡Muy bien, " + displayName() + "! Has aprobado.");
             } else if (grade < 7.0) {
-                emoji = "🎉";
-                title = "¡BIEN!";
+                emoji = playerAvatar + "  ⭐⭐";
+                title = "¡BIEN, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#38BDF8");
                 extra = "¡Buen trabajo! Cada vez te lo sabes mejor.";
+                speak("¡Buen trabajo, " + displayName() + "!");
             } else if (grade < 9.0) {
-                emoji = "🌟";
-                title = "¡NOTABLE!";
+                emoji = playerAvatar + "  ⭐⭐";
+                title = "¡NOTABLE, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#A78BFA");
                 extra = "¡Genial! Dominas casi todo el mapa de España.";
+                speak("¡Notable, " + displayName() + "! Qué crack.");
             } else {
-                emoji = "🏆";
-                title = "¡SOBRESALIENTE!";
+                emoji = playerAvatar + "  ⭐⭐⭐";
+                title = "¡SOBRESALIENTE, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#FACC15");
                 extra = "¡Eres un auténtico crack de la geografía!";
+                speak("¡Sobresaliente, " + displayName() + "! ¡Eres un auténtico crack!");
             }
             if (isNewRecord) {
                 extra = "⭐ ¡NUEVO RÉCORD GUARDADO!\n" + extra;
             }
+        }
+
+        if (!missedItems.isEmpty()) {
+            btnResultReview.setVisibility(View.VISIBLE);
+            btnResultReview.setText("🔁 Repasar solo mis fallos (" + missedItems.size() + ")");
+        } else {
+            btnResultReview.setVisibility(View.GONE);
         }
 
         if (!missedNames.isEmpty()) {
@@ -636,14 +710,140 @@ public class MainActivity extends AppCompatActivity {
 
     private void showInfoDialog() {
         new android.app.AlertDialog.Builder(this)
-                .setTitle("Atlas España · Primaria v" + BuildConfig.VERSION_NAME)
+                .setTitle("Atlas Vivo · Primaria v" + BuildConfig.VERSION_NAME)
                 .setMessage("Aplicación educativa 100 % offline para Primaria.\n\n"
                         + "• Sin anuncios ni compras integradas.\n"
-                        + "• Sin registro ni recogida de datos personales.\n"
+                        + "• Sin registro ni recogida de datos personales (el nombre solo se guarda en tu dispositivo).\n"
                         + "• 0 permisos del dispositivo.\n\n"
                         + "Fuentes cartográficas: datos abiertos de dominio público (Natural Earth / cartografía abierta).\n\n"
                         + "Desarrollo independiente (zeustata).")
                 .setPositiveButton("Entendido", null)
+                .show();
+    }
+
+    private String displayName() {
+        return (playerName == null || playerName.trim().isEmpty()) ? "Explorador" : playerName.trim();
+    }
+
+    private void updateProfileButton() {
+        btnPlayerProfile.setText(playerAvatar + " ¡Hola, " + displayName() + "! ✎");
+    }
+
+    private void speak(String text) {
+        if (ttsReady && tts != null && voiceEnabled && !soundEffects.isMuted()) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "atlas_guide");
+        }
+    }
+
+    private static String directionHint(RegionItem from, RegionItem to) {
+        float dx = to.labelX - from.labelX;
+        float dy = to.labelY - from.labelY;
+        double angle = Math.toDegrees(Math.atan2(dy, dx));
+        if (angle >= -22.5 && angle < 22.5) return "más al este";
+        if (angle >= 22.5 && angle < 67.5) return "hacia el sureste";
+        if (angle >= 67.5 && angle < 112.5) return "más al sur";
+        if (angle >= 112.5 && angle < 157.5) return "hacia el suroeste";
+        if (angle >= 157.5 || angle < -157.5) return "más al oeste";
+        if (angle >= -157.5 && angle < -112.5) return "hacia el noroeste";
+        if (angle >= -112.5 && angle < -67.5) return "más al norte";
+        return "hacia el noreste";
+    }
+
+    private void startMissedReviewGame() {
+        if (missedItems.isEmpty()) {
+            setMode(true);
+            return;
+        }
+        List<RegionItem> toReview = new ArrayList<>(missedItems);
+        this.playMode = true;
+        resultOverlay.setVisibility(View.GONE);
+        mapView.clearSolved();
+        mapView.setShowLabels(false);
+        containerModeSwitch.setVisibility(View.GONE);
+        containerExploreTopics.setVisibility(View.GONE);
+        containerPlayHud.setVisibility(View.VISIBLE);
+
+        activeRegions = toReview;
+        score = 0;
+        weightedScore = 0.0;
+        mistakes = 0;
+        maxAllowedMistakes = Math.max(2, activeRegions.size());
+        streak = 0;
+        jokerUsedThisQuestion = false;
+        missedNames.clear();
+        missedItems.clear();
+        quizQueue.clear();
+        quizQueue.addAll(activeRegions);
+        Collections.shuffle(quizQueue);
+        pbProgress.setMax(activeRegions.size());
+        pbProgress.setProgress(0);
+        speak("¡Vamos a repasar tus fallos, " + displayName() + "!");
+        nextQuestion();
+    }
+
+    private void showProfileDialog(boolean firstTime) {
+        final String[] avatars = {"🦊", "🦉", "🦁", "🚀", "🧭"};
+        final int[] chosenIdx = {0};
+        for (int i = 0; i < avatars.length; i++) {
+            if (avatars[i].equals(playerAvatar)) {
+                chosenIdx[0] = i;
+                break;
+            }
+        }
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(18 * getResources().getDisplayMetrics().density);
+        root.setPadding(pad, pad / 2, pad, pad / 2);
+
+        EditText input = new EditText(this);
+        input.setHint("Tu nombre (ej. Mateo, Lucía...)");
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        input.setText(playerName);
+        root.addView(input);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, pad / 2, 0, 0);
+        final MaterialButton[] avatarBtns = new MaterialButton[avatars.length];
+        for (int i = 0; i < avatars.length; i++) {
+            final int idx = i;
+            MaterialButton b = new MaterialButton(this);
+            b.setText(avatars[i]);
+            b.setTextSize(18f);
+            b.setInsetTop(0);
+            b.setInsetBottom(0);
+            b.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(42 * getResources().getDisplayMetrics().density), 1f);
+            lp.setMargins(4, 0, 4, 0);
+            b.setLayoutParams(lp);
+            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(i == chosenIdx[0] ? "#0284C7" : "#1E293B")));
+            b.setOnClickListener(v -> {
+                chosenIdx[0] = idx;
+                for (int j = 0; j < avatarBtns.length; j++) {
+                    avatarBtns[j].setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(j == idx ? "#0284C7" : "#1E293B")));
+                }
+            });
+            avatarBtns[i] = b;
+            row.addView(b);
+        }
+        root.addView(row);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(firstTime ? "¡Bienvenido a Atlas Vivo!" : "Tu perfil de Explorador")
+                .setMessage("Dime tu nombre y elige tu avatar para que te anime jugando (solo se guarda en tu móvil):")
+                .setView(root)
+                .setPositiveButton("¡A jugar!", (d, w) -> {
+                    playerName = input.getText().toString().trim();
+                    playerAvatar = avatars[chosenIdx[0]];
+                    prefs.edit()
+                            .putString("player_name", playerName)
+                            .putString("player_avatar", playerAvatar)
+                            .apply();
+                    updateProfileButton();
+                    speak("¡Hola " + displayName() + "! Vamos a descubrir España.");
+                })
+                .setNegativeButton(firstTime ? "Más tarde" : "Cancelar", null)
                 .show();
     }
 }

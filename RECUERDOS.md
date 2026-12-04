@@ -130,3 +130,9 @@
 ## Hito v0.9.8 (build 26 · 2026-12-04) — Nuevo Motor de Sonido `SoundPool` + 6 Efectos Alegres Polifónicos
 - **Fiabilidad total (`audio/SoundEffects.java`):** sustituido `AudioTrack` secuencial con `Thread.sleep` por **`SoundPool` nativo de Android** precargado en RAM (`maxStreams = 6`, latencia cero, sin cortes al tocar rápido).
 - **Efectos musicales alegres (`res/raw/sfx_*.wav`, 44,1 kHz, 100 % offline):** 6 efectos de marimba/campanilla polifónicos con eco cálido (`sfx_tap`, `sfx_correct`, `sfx_streak` con tono ascendente en rachas `>= 3`, `sfx_wrong` suave de madera, `sfx_victory` y `sfx_gameover`).
+
+## Hito v0.9.9 (build 27 · 2026-12-04) — Perfil de Explorador (Nombre + Avatar), Guía con Voz Offline (TTS), Pistas de Dirección y «Repasar Fallos»
+- **Perfil local 100 % offline (`activity_main.xml`, `MainActivity.java`):** diálogo de bienvenida y pastilla clickable en el panel (`🦊 ¡Hola, Nombre! ✎`) con 5 avatares (`🦊`, `🦉`, `🦁`, `🚀`, `🧭`), guardado exclusivamente en `SharedPreferences`.
+- **Guía inteligente + Voz `TextToSpeech` en español (`🗣️` / `🤫`):** ánimos personalizados por nombre en rachas y al final de partida, más cálculo geométrico real de dirección al fallar (*«Busca más al sur / noreste...»*), 100 % offline y con 0 permisos.
+- **Botón «🔁 Repasar solo mis fallos» y cartel final renovado:** el banner final muestra avatar + estrellas (`⭐` / `⭐⭐` / `⭐⭐⭐`), márgenes más cómodos en horizontal y botón directo para practicar únicamente los elementos fallados en la partida.
+- **Compromiso de Princesa con Lendo:** avisar siempre con antelación si una conversación se alarga demasiado o conviene compactar (`/compact`) y dejar `RECUERDOS.md` al día antes de perder contexto.
