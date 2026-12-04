@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -165,9 +166,34 @@ public class MainActivity extends AppCompatActivity {
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int res = tts.setLanguage(Locale.forLanguageTag("es-ES"));
+                Locale es = Locale.forLanguageTag("es-ES");
+                int res = tts.setLanguage(es);
                 ttsReady = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
-                tts.setSpeechRate(1.03f);
+                try {
+                    Voice bestVoice = null;
+                    int bestQuality = -1;
+                    if (tts.getVoices() != null) {
+                        for (Voice v : tts.getVoices()) {
+                            if (v == null || v.getLocale() == null) continue;
+                            if (!"es".equalsIgnoreCase(v.getLocale().getLanguage())) continue;
+                            if (v.isNetworkConnectionRequired()) continue;
+                            int score = v.getQuality();
+                            if ("ES".equalsIgnoreCase(v.getLocale().getCountry())) score += 50;
+                            String vn = v.getName() != null ? v.getName().toLowerCase(Locale.ROOT) : "";
+                            if (vn.contains("local") || vn.contains("network") == false) score += 10;
+                            if (score > bestQuality) {
+                                bestQuality = score;
+                                bestVoice = v;
+                            }
+                        }
+                    }
+                    if (bestVoice != null) {
+                        tts.setVoice(bestVoice);
+                    }
+                } catch (Exception ignored) {
+                }
+                tts.setPitch(1.06f);
+                tts.setSpeechRate(0.98f);
             }
         });
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
@@ -322,8 +348,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void showDifficultyPicker() {
         final String[] labels = (categoryMode == 2)
-                ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (24 ríos)"}
-                : new String[]{"Básico (7 cordilleras)", "Normal (11 cordilleras)", "Experto (14 cordilleras)"};
+                ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (32 ríos)"}
+                : new String[]{"Básico (7 relieves)", "Normal (11 relieves)", "Experto (18 relieves)"};
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
