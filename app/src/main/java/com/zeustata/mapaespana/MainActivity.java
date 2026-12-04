@@ -791,24 +791,19 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        float d = getResources().getDisplayMetrics().density;
-        int padH = Math.round(16 * d);
-        int padV = Math.round(6 * d);
-        root.setPadding(padH, padV, padH, padV);
+        View overlay = findViewById(R.id.profile_overlay);
+        TextView tvTitle = findViewById(R.id.tv_profile_title);
+        EditText input = findViewById(R.id.et_profile_name);
+        LinearLayout row = findViewById(R.id.row_profile_avatars);
+        MaterialButton btnCancel = findViewById(R.id.btn_profile_cancel);
+        MaterialButton btnSave = findViewById(R.id.btn_profile_save);
 
-        EditText input = new EditText(this);
-        input.setHint("Tu nombre (ej. Mateo, Lucía...)");
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        input.setSingleLine(true);
+        tvTitle.setText(firstTime ? "Tu perfil · Atlas Vivo" : "Tu perfil");
+        btnCancel.setText(firstTime ? "Más tarde" : "Cancelar");
         input.setText(playerName);
-        root.addView(input);
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, Math.round(6 * d), 0, 0);
+        row.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
         final MaterialButton[] avatarBtns = new MaterialButton[avatars.length];
         for (int i = 0; i < avatars.length; i++) {
             final int idx = i;
@@ -832,23 +827,20 @@ public class MainActivity extends AppCompatActivity {
             avatarBtns[i] = b;
             row.addView(b);
         }
-        root.addView(row);
-        scroll.addView(root);
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(firstTime ? "Tu perfil · Atlas Vivo" : "Tu perfil")
-                .setView(scroll)
-                .setPositiveButton("¡A jugar!", (dlg, w) -> {
-                    playerName = input.getText().toString().trim();
-                    playerAvatar = avatars[chosenIdx[0]];
-                    prefs.edit()
-                            .putString("player_name", playerName)
-                            .putString("player_avatar", playerAvatar)
-                            .apply();
-                    updateProfileButton();
-                    speak("¡Hola " + displayName() + "! Vamos a descubrir España.");
-                })
-                .setNegativeButton(firstTime ? "Más tarde" : "Cancelar", null)
-                .show();
+        btnCancel.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        btnSave.setOnClickListener(v -> {
+            playerName = input.getText().toString().trim();
+            playerAvatar = avatars[chosenIdx[0]];
+            prefs.edit()
+                    .putString("player_name", playerName)
+                    .putString("player_avatar", playerAvatar)
+                    .apply();
+            updateProfileButton();
+            overlay.setVisibility(View.GONE);
+            speak("¡Hola " + displayName() + "! Vamos a descubrir España.");
+        });
+
+        overlay.setVisibility(View.VISIBLE);
     }
 }
