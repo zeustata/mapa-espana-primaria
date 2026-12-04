@@ -73,7 +73,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Atlas España"
+                    android:text="Atlas Vivo"
                     android:textColor="#F8FAFC"
                     android:textSize="15.5sp"
                     android:textStyle="bold" />
@@ -289,6 +289,24 @@
                     android:visibility="gone"
                     app:cornerRadius="9dp"
                     app:strokeColor="#38BDF8" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_difficulty_level"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Nivel: Básico ▾"
+                    android:textColor="#FACC15"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="9dp"
+                    app:strokeColor="#FACC15" />
             </LinearLayout>
 
             <!-- Tarjeta de pregunta o información -->

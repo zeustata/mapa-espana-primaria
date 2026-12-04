@@ -121,3 +121,8 @@
 - **Identidad oficial (`AndroidManifest.xml`, `activity_main.xml`):** renombrada la aplicación a **«Atlas España · Primaria»** (cabecera compacta `Atlas España`).
 - **Resumen pedagógico al final de partida (`MainActivity.java`):** registro sin duplicados de los elementos fallados (`missedNames`) y muestra de **`📚 A repasar: ...`** en el banner de nota final.
 - **Transparencia y blindaje Play Store (`activity_main.xml`, `MainActivity.java`):** añadido botón discreto **`ℹ️`** en la cabecera con diálogo de privacidad (*100 % offline · Sin anuncios · Sin recogida de datos · 0 permisos*) y atribución de datos abiertos (Natural Earth).
+
+## Hito v0.9.7 (build 25 · 2026-12-04) — Marca «Atlas Vivo» + Icono Real + Niveles (Básico/Normal/Experto) + Comodín CCAA (-50 %)
+- **Marca escalable e icono real (`AndroidManifest.xml`, `activity_main.xml`):** enlazados `android:icon="@mipmap/ic_launcher"` y `android:roundIcon="@mipmap/ic_launcher_round"` con nombre corto **`Atlas Vivo`** (listo para crecer a Europa/Mundo sin cortarse bajo el icono).
+- **Niveles de dificultad en Ríos y Cordilleras (`activity_main.xml`, `MainActivity.java`):** selector compacto **`Nivel: Básico / Normal / Experto ▾`** que filtra en vivo mapa y preguntas (**Ríos:** `9 / 16 / 24`; **Cordilleras:** `7 / 11 / 14`), compatible con el filtro de vertientes.
+- **Comodín CCAA (-50 %) en Provincias a nivel nacional (`MainActivity.java`):** en modo Provincias (Toda España), el botón de ayuda pasa a **`🃏 Comodín (-50%)`**, revela a qué Comunidad Autónoma pertenece la provincia buscada y pondera el acierto a `0,5` puntos en la nota final.

@@ -43,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCatMountains;
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
+    private MaterialButton btnDifficultyLevel;
     private MaterialButton btnSoundToggle;
     private MaterialButton btnResetZoom;
     private MaterialButton btnHint;
@@ -74,9 +75,12 @@ public class MainActivity extends AppCompatActivity {
     private String selectedCcaaFilter = null;
     private String selectedCcaaLabel = "Toda España (50)";
     private int score = 0;
+    private double weightedScore = 0.0;
     private int mistakes = 0;
     private int maxAllowedMistakes = 9;
     private int streak = 0;
+    private int difficultyLevel = 0; // 0 = Básico, 1 = Normal, 2 = Experto
+    private boolean jokerUsedThisQuestion = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,6 +105,7 @@ public class MainActivity extends AppCompatActivity {
         btnCatMountains = findViewById(R.id.btn_cat_mountains);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
+        btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
         btnSoundToggle = findViewById(R.id.btn_sound_toggle);
         MaterialButton btnInfo = findViewById(R.id.btn_info);
         btnInfo.setOnClickListener(v -> showInfoDialog());
@@ -156,8 +161,13 @@ public class MainActivity extends AppCompatActivity {
         btnBackTopics.setOnClickListener(v -> setMode(false));
         btnHint.setOnClickListener(v -> {
             if (playMode && currentTarget != null) {
-                mapView.flashHint(currentTarget.id);
-                tvPromptSub.setText("💡 Mira el brillo dorado en el mapa.");
+                if (categoryMode == 1 && selectedCcaaFilter == null) {
+                    jokerUsedThisQuestion = true;
+                    tvPromptSub.setText("🃏 Comodín (-50%): pertenece a " + formatCcaaName(currentTarget.ccaa));
+                } else {
+                    mapView.flashHint(currentTarget.id);
+                    tvPromptSub.setText("💡 Mira el brillo dorado en el mapa.");
+                }
             }
         });
 
@@ -167,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
         btnCatMountains.setOnClickListener(v -> setCategory(3));
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
         btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
+        btnDifficultyLevel.setOnClickListener(v -> showDifficultyPicker());
 
         refreshCategoryMedals();
         setCategory(0);
@@ -203,14 +214,21 @@ public class MainActivity extends AppCompatActivity {
             btnProvinceZone.setVisibility(View.VISIBLE);
             btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
             btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.GONE);
         } else if (mode == 2) {
-            this.selectedCcaaLabel = "Todas (24)";
+            this.selectedCcaaLabel = "Todas";
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.VISIBLE);
-            btnRiverWatershed.setText("Vertiente: " + selectedCcaaLabel + " ▾");
+            btnRiverWatershed.setText("Vertiente: Todas ▾");
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+        } else if (mode == 3) {
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
         } else {
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.GONE);
         }
 
         btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#0284C7" : "#1E293B")));
@@ -225,17 +243,15 @@ public class MainActivity extends AppCompatActivity {
         if (mode == 2) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
             allRegions = SpainMapData.loadRivers(this);
-            activeRegions = new ArrayList<>(allRegions);
             mapView.setRegions(baseSpain);
-            mapView.setRivers(allRegions);
             mapView.setRiverMode(true);
+            applyDifficultyAndWatershedFilter();
         } else if (mode == 3) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
             allRegions = SpainMapData.loadMountains(this);
-            activeRegions = new ArrayList<>(allRegions);
             mapView.setRegions(baseSpain);
-            mapView.setMountains(allRegions);
             mapView.setMountainMode(true);
+            applyDifficultyAndWatershedFilter();
         } else {
             allRegions = (mode == 1)
                     ? SpainMapData.loadProvinces(this)
@@ -250,12 +266,113 @@ public class MainActivity extends AppCompatActivity {
         setMode(playMode);
     }
 
+    private void showDifficultyPicker() {
+        final String[] labels = (categoryMode == 2)
+                ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (24 ríos)"}
+                : new String[]{"Básico (7 cordilleras)", "Normal (11 cordilleras)", "Experto (14 cordilleras)"};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Elige Nivel de Dificultad")
+                .setItems(labels, (dialog, which) -> {
+                    difficultyLevel = which;
+                    applyDifficultyAndWatershedFilter();
+                    mapView.resetZoom();
+                    setMode(playMode);
+                })
+                .show();
+    }
+
+    private void applyDifficultyAndWatershedFilter() {
+        String levelName = difficultyLevel == 0 ? "Básico" : (difficultyLevel == 1 ? "Normal" : "Experto");
+        List<RegionItem> levelList = new ArrayList<>();
+        for (RegionItem r : allRegions) {
+            if (isIncludedInDifficulty(categoryMode, r.id, difficultyLevel)) {
+                levelList.add(r);
+            }
+        }
+        btnDifficultyLevel.setText("Nivel: " + levelName + " (" + levelList.size() + ") ▾");
+
+        if (categoryMode == 2) {
+            mapView.setRivers(levelList);
+            if (selectedCcaaFilter == null) {
+                activeRegions = new ArrayList<>(levelList);
+            } else {
+                List<RegionItem> filtered = new ArrayList<>();
+                for (RegionItem r : levelList) {
+                    if (selectedCcaaFilter.equals(r.ccaa)) {
+                        filtered.add(r);
+                    }
+                }
+                activeRegions = filtered;
+            }
+            mapView.setActiveCcaaFilter(selectedCcaaFilter);
+        } else if (categoryMode == 3) {
+            mapView.setMountains(levelList);
+            activeRegions = new ArrayList<>(levelList);
+        }
+    }
+
+    private static boolean isIncludedInDifficulty(int mode, String id, int level) {
+        if (level >= 2) return true;
+        if (mode == 2) {
+            if ("nalon".equals(id) || "mino".equals(id) || "duero".equals(id)
+                    || "tajo".equals(id) || "guadiana".equals(id) || "guadalquivir".equals(id)
+                    || "ebro".equals(id) || "jucar".equals(id) || "segura".equals(id)) {
+                return true;
+            }
+            if (level == 1) {
+                return "navia".equals(id) || "nervion".equals(id) || "bidasoa".equals(id)
+                        || "ter".equals(id) || "llobregat".equals(id) || "turia".equals(id)
+                        || "sella".equals(id);
+            }
+            return false;
+        }
+        if (mode == 3) {
+            if ("pirineos".equals(id) || "cantabrica".equals(id) || "iberico".equals(id)
+                    || "central".equals(id) || "sierra_morena".equals(id)
+                    || "penibetica".equals(id) || "teide".equals(id)) {
+                return true;
+            }
+            if (level == 1) {
+                return "galaico".equals(id) || "leon".equals(id)
+                        || "vascos".equals(id) || "toledo".equals(id);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static String formatCcaaName(String code) {
+        if (code == null) return "España";
+        switch (code) {
+            case "andalucia": return "Andalucía";
+            case "aragon": return "Aragón";
+            case "asturias": return "Asturias";
+            case "baleares": return "Islas Baleares";
+            case "canarias": return "Islas Canarias";
+            case "cantabria": return "Cantabria";
+            case "castilla_leon": return "Castilla y León";
+            case "castilla_mancha": return "Castilla-La Mancha";
+            case "cataluna": return "Cataluña";
+            case "ceuta": return "Ceuta";
+            case "extremadura": return "Extremadura";
+            case "galicia": return "Galicia";
+            case "madrid": return "Comunidad de Madrid";
+            case "melilla": return "Melilla";
+            case "murcia": return "Región de Murcia";
+            case "navarra": return "Navarra";
+            case "pais_vasco": return "País Vasco";
+            case "rioja": return "La Rioja";
+            case "valencia": return "Comunidad Valenciana";
+            default: return code;
+        }
+    }
+
     private void showRiverVertientePicker() {
         final String[] labels = {
-                "Todas (24)",
-                "Cantábrica (7)",
-                "Atlántica (8)",
-                "Mediterránea (9)"
+                "Todas",
+                "Cantábrica",
+                "Atlántica",
+                "Mediterránea"
         };
         final String[] ids = { null, "cantabrica", "atlantica", "mediterranea" };
         new MaterialAlertDialogBuilder(this)
@@ -264,18 +381,7 @@ public class MainActivity extends AppCompatActivity {
                     selectedCcaaFilter = ids[which];
                     selectedCcaaLabel = labels[which];
                     btnRiverWatershed.setText("Vertiente: " + selectedCcaaLabel + " ▾");
-                    if (selectedCcaaFilter == null) {
-                        activeRegions = new ArrayList<>(allRegions);
-                    } else {
-                        List<RegionItem> filtered = new ArrayList<>();
-                        for (RegionItem r : allRegions) {
-                            if (selectedCcaaFilter.equals(r.ccaa)) {
-                                filtered.add(r);
-                            }
-                        }
-                        activeRegions = filtered;
-                    }
-                    mapView.setActiveCcaaFilter(selectedCcaaFilter);
+                    applyDifficultyAndWatershedFilter();
                     mapView.resetZoom();
                     setMode(playMode);
                 })
@@ -357,9 +463,11 @@ public class MainActivity extends AppCompatActivity {
             }
         } else {
             score = 0;
+            weightedScore = 0.0;
             mistakes = 0;
             maxAllowedMistakes = activeRegions.size() / 2;
             streak = 0;
+            jokerUsedThisQuestion = false;
             missedNames.clear();
             quizQueue.clear();
             quizQueue.addAll(activeRegions);
@@ -375,7 +483,7 @@ public class MainActivity extends AppCompatActivity {
         if (quizQueue.isEmpty()) {
             currentTarget = null;
             int total = Math.max(1, activeRegions.size());
-            double grade = Math.max(0.0, 10.0 * (total - mistakes) / total);
+            double grade = Math.max(0.0, 10.0 * Math.max(0.0, weightedScore - mistakes) / total);
             tvPromptLabel.setText("¡PARTIDA TERMINADA!");
             tvPromptMain.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
             tvPromptSub.setText("Aciertos: " + score + " · Fallos: " + mistakes);
@@ -383,6 +491,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         currentTarget = quizQueue.remove(0);
+        jokerUsedThisQuestion = false;
+        btnHint.setText((categoryMode == 1 && selectedCcaaFilter == null) ? "🃏 Comodín (-50%)" : "💡 Pista");
         tvPromptLabel.setText("¿DÓNDE ESTÁ...?");
         tvPromptMain.setText(currentTarget.name);
         tvPromptSub.setText((categoryMode == 2 || categoryMode == 3) ? currentTarget.capital : "Capital: " + currentTarget.capital);
@@ -409,6 +519,7 @@ public class MainActivity extends AppCompatActivity {
         if (currentTarget == null) return;
         if (tapped.id.equals(currentTarget.id)) {
             score++;
+            weightedScore += jokerUsedThisQuestion ? 0.5 : 1.0;
             streak++;
             soundEffects.playCorrect();
             mapView.markSolved(tapped.id);

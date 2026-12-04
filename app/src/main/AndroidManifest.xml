@@ -4,7 +4,9 @@
     <!-- 100 % offline, 0 permisos, apta para Política de Familias de Google Play -->
     <application
         android:allowBackup="true"
-        android:label="Atlas España · Primaria"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Atlas Vivo"
         android:supportsRtl="true"
         android:theme="@style/Theme.MapaEspana">
 
