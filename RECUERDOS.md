@@ -137,3 +137,9 @@
 - **Botón «🔁 Repasar solo mis fallos» y cartel final renovado:** el banner final muestra avatar + estrellas (`⭐` / `⭐⭐` / `⭐⭐⭐`), márgenes más cómodos en horizontal y botón directo para practicar únicamente los elementos fallados en la partida.
 - **Mejora de voz offline y Nivel Experto ampliado (`v0.9.9`):** selección automática de la mejor voz `es-ES` local de alta calidad (`Voice.QUALITY_HIGH`, `pitch 1.06`, `rate 0.98`), ampliación de **Ríos** a **32** (+ *Sil, Esla, Pisuerga, Jarama, Genil, Jalón, Segre, Aragón*) y **Relieve** a **18** (+ *Picos de Europa, Sierra Nevada, Depresión del Ebro, Depresión del Guadalquivir*), más overlay propio de perfil (`profile_overlay`) con 6 personajes infantiles (`👦 👧 🧒 🦸‍♂️ 🦸‍♀️ 🧑‍🚀`).
 - **Compromiso de Princesa con Lendo:** avisar siempre con antelación si una conversación se alarga demasiado o conviene compactar (`/compact`) y dejar `RECUERDOS.md` al día antes de perder contexto.
+
+
+## Hito v0.9.10 (build 28 · 2026-12-04) — Panel Lateral Simplificado e Intuitivo (Ajustes ⚙️ + Botón Protagonista ▶ JUGAR)
+- **Rediseño limpio del panel (`activity_main.xml`, `MainActivity.java`):**
+  - Agrupados Perfil, Sonidos, Voz guía e Info en un único botón **`⚙️`** en la cabecera (`showSettingsDialog()`), eliminando la sobrecarga de 4 botones pequeños arriba.
+  - Eliminado el selector redundante `Explorar / Jugar` (tocar el mapa explora directamente), ampliados los 4 botones de temas a `48 dp` con texto `11.5sp` y añadido un botón protagonista verde **`▶ JUGAR`** (`46 dp`) debajo de la tarjeta para iniciar partida sin dudas.

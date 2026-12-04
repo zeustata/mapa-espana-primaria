@@ -40,7 +40,6 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity {
 
     private SpainMapView mapView;
-    private MaterialButton btnModeExplore;
     private MaterialButton btnModePlay;
     private MaterialButton btnCatCcaa;
     private MaterialButton btnCatProvinces;
@@ -49,14 +48,11 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnDifficultyLevel;
-    private MaterialButton btnSoundToggle;
-    private MaterialButton btnVoiceToggle;
-    private MaterialButton btnPlayerProfile;
+    private MaterialButton btnSettings;
     private MaterialButton btnResultReview;
     private MaterialButton btnResetZoom;
     private MaterialButton btnHint;
     private MaterialButton btnBackTopics;
-    private View containerModeSwitch;
     private View containerExploreTopics;
     private View containerPlayHud;
     private SoundEffects soundEffects;
@@ -111,7 +107,6 @@ public class MainActivity extends AppCompatActivity {
 
         mapView = findViewById(R.id.spain_map_view);
         mapView.setNeighbors(SpainMapData.loadNeighbors(this));
-        btnModeExplore = findViewById(R.id.btn_mode_explore);
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
         btnCatProvinces = findViewById(R.id.btn_cat_provinces);
@@ -120,49 +115,21 @@ public class MainActivity extends AppCompatActivity {
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
-        btnSoundToggle = findViewById(R.id.btn_sound_toggle);
-        btnVoiceToggle = findViewById(R.id.btn_voice_toggle);
-        btnPlayerProfile = findViewById(R.id.btn_player_profile);
+        btnSettings = findViewById(R.id.btn_settings);
         btnResultReview = findViewById(R.id.btn_result_review);
-        MaterialButton btnInfo = findViewById(R.id.btn_info);
-        btnInfo.setOnClickListener(v -> showInfoDialog());
         btnResetZoom = findViewById(R.id.btn_reset_zoom);
         btnHint = findViewById(R.id.btn_hint);
         btnBackTopics = findViewById(R.id.btn_back_topics);
-        containerModeSwitch = findViewById(R.id.container_mode_switch);
         containerExploreTopics = findViewById(R.id.container_explore_topics);
         containerPlayHud = findViewById(R.id.container_play_hud);
         prefs = getSharedPreferences("mapa_espana_prefs", MODE_PRIVATE);
         soundEffects = new SoundEffects(this);
         boolean isMuted = prefs.getBoolean("sound_muted", false);
         soundEffects.setMuted(isMuted);
-        btnSoundToggle.setText(isMuted ? "🔇" : "🔊");
-        btnSoundToggle.setOnClickListener(v -> {
-            boolean nextMuted = !soundEffects.isMuted();
-            soundEffects.setMuted(nextMuted);
-            prefs.edit().putBoolean("sound_muted", nextMuted).apply();
-            btnSoundToggle.setText(nextMuted ? "🔇" : "🔊");
-            if (nextMuted && tts != null) tts.stop();
-            if (!nextMuted) soundEffects.playCorrect();
-        });
-
         voiceEnabled = prefs.getBoolean("voice_enabled", true);
-        btnVoiceToggle.setText(voiceEnabled ? "🗣️" : "🤫");
-        btnVoiceToggle.setOnClickListener(v -> {
-            voiceEnabled = !voiceEnabled;
-            prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
-            btnVoiceToggle.setText(voiceEnabled ? "🗣️" : "🤫");
-            if (!voiceEnabled && tts != null) {
-                tts.stop();
-            } else {
-                speak("¡Hola " + displayName() + "! Voz activada.");
-            }
-        });
-
         playerName = prefs.getString("player_name", "");
         playerAvatar = prefs.getString("player_avatar", "👦");
-        updateProfileButton();
-        btnPlayerProfile.setOnClickListener(v -> showProfileDialog(false));
+        btnSettings.setOnClickListener(v -> showSettingsDialog());
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
@@ -229,7 +196,6 @@ public class MainActivity extends AppCompatActivity {
                 btnResetZoom.setVisibility(isZoomed ? View.VISIBLE : View.GONE));
 
         btnResetZoom.setOnClickListener(v -> mapView.resetZoom());
-        btnModeExplore.setOnClickListener(v -> setMode(false));
         btnModePlay.setOnClickListener(v -> setMode(true));
         btnBackTopics.setOnClickListener(v -> setMode(false));
         btnHint.setOnClickListener(v -> {
@@ -519,12 +485,7 @@ public class MainActivity extends AppCompatActivity {
         mapView.clearSolved();
         mapView.setShowLabels(!isPlay);
 
-        btnModeExplore.setBackgroundTintList(ColorStateList.valueOf(
-                Color.parseColor(isPlay ? "#1E293B" : "#0284C7")));
-        btnModePlay.setBackgroundTintList(ColorStateList.valueOf(
-                Color.parseColor(isPlay ? "#16A34A" : "#1E293B")));
-
-        containerModeSwitch.setVisibility(isPlay ? View.GONE : View.VISIBLE);
+        btnModePlay.setVisibility(isPlay ? View.GONE : View.VISIBLE);
         containerExploreTopics.setVisibility(isPlay ? View.GONE : View.VISIBLE);
         containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
 
@@ -752,7 +713,43 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateProfileButton() {
-        btnPlayerProfile.setText(playerAvatar + " ¡Hola, " + displayName() + "! ✎");
+        // Perfil accesible desde el menú ⚙️ Ajustes
+    }
+
+    private void showSettingsDialog() {
+        String soundLabel = soundEffects.isMuted() ? "🔇 Sonidos: Silenciados (activar)" : "🔊 Sonidos: Activados (silenciar)";
+        String voiceLabel = voiceEnabled ? "🗣️ Voz guía: Activada (desactivar)" : "🤫 Voz guía: Desactivada (activar)";
+        String[] options = new String[] {
+                playerAvatar + " Perfil: " + displayName() + " (cambiar)",
+                soundLabel,
+                voiceLabel,
+                "ℹ️ Acerca de Atlas Vivo y Privacidad"
+        };
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("⚙️ Ajustes")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        showProfileDialog(false);
+                    } else if (which == 1) {
+                        boolean nextMuted = !soundEffects.isMuted();
+                        soundEffects.setMuted(nextMuted);
+                        prefs.edit().putBoolean("sound_muted", nextMuted).apply();
+                        if (nextMuted && tts != null) tts.stop();
+                        if (!nextMuted) soundEffects.playCorrect();
+                    } else if (which == 2) {
+                        voiceEnabled = !voiceEnabled;
+                        prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
+                        if (!voiceEnabled && tts != null) {
+                            tts.stop();
+                        } else {
+                            speak("¡Hola " + displayName() + "! Voz activada.");
+                        }
+                    } else if (which == 3) {
+                        showInfoDialog();
+                    }
+                })
+                .setNegativeButton("Cerrar", null)
+                .show();
     }
 
     private void speak(String text) {
@@ -785,7 +782,7 @@ public class MainActivity extends AppCompatActivity {
         resultOverlay.setVisibility(View.GONE);
         mapView.clearSolved();
         mapView.setShowLabels(false);
-        containerModeSwitch.setVisibility(View.GONE);
+        btnModePlay.setVisibility(View.GONE);
         containerExploreTopics.setVisibility(View.GONE);
         containerPlayHud.setVisibility(View.VISIBLE);
 
