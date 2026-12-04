@@ -4,7 +4,7 @@
     <!-- 100 % offline, 0 permisos, apta para Política de Familias de Google Play -->
     <application
         android:allowBackup="true"
-        android:label="Mapa de España"
+        android:label="Atlas España · Primaria"
         android:supportsRtl="true"
         android:theme="@style/Theme.MapaEspana">
 

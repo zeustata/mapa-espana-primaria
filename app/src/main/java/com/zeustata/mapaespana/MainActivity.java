@@ -67,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
     private List<RegionItem> allRegions;
     private List<RegionItem> activeRegions = new ArrayList<>();
     private final List<RegionItem> quizQueue = new ArrayList<>();
+    private final java.util.LinkedHashSet<String> missedNames = new java.util.LinkedHashSet<>();
     private RegionItem currentTarget = null;
     private boolean playMode = false;
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
@@ -101,6 +102,8 @@ public class MainActivity extends AppCompatActivity {
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnSoundToggle = findViewById(R.id.btn_sound_toggle);
+        MaterialButton btnInfo = findViewById(R.id.btn_info);
+        btnInfo.setOnClickListener(v -> showInfoDialog());
         btnResetZoom = findViewById(R.id.btn_reset_zoom);
         btnHint = findViewById(R.id.btn_hint);
         btnBackTopics = findViewById(R.id.btn_back_topics);
@@ -357,6 +360,7 @@ public class MainActivity extends AppCompatActivity {
             mistakes = 0;
             maxAllowedMistakes = activeRegions.size() / 2;
             streak = 0;
+            missedNames.clear();
             quizQueue.clear();
             quizQueue.addAll(activeRegions);
             Collections.shuffle(quizQueue);
@@ -412,6 +416,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             mistakes++;
             streak = 0;
+            missedNames.add(currentTarget.name);
             soundEffects.playWrong();
             mapView.flashWrong(tapped.id);
             updateScoreLabel();
@@ -474,6 +479,21 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        if (!missedNames.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            int shown = 0;
+            for (String m : missedNames) {
+                if (shown >= 5) break;
+                if (shown > 0) sb.append(", ");
+                sb.append(m);
+                shown++;
+            }
+            if (missedNames.size() > 5) {
+                sb.append(" (+").append(missedNames.size() - 5).append(")");
+            }
+            extra = extra + "\n\n📚 A repasar: " + sb;
+        }
+
         tvResultEmoji.setText(emoji);
         tvResultTitle.setText(title);
         tvResultTitle.setTextColor(accent);
@@ -500,5 +520,18 @@ public class MainActivity extends AppCompatActivity {
             tvScore.setTextColor(Color.parseColor("#4ADE80"));
         }
         pbProgress.setProgress(score);
+    }
+
+    private void showInfoDialog() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Atlas España · Primaria v" + BuildConfig.VERSION_NAME)
+                .setMessage("Aplicación educativa 100 % offline para Primaria.\n\n"
+                        + "• Sin anuncios ni compras integradas.\n"
+                        + "• Sin registro ni recogida de datos personales.\n"
+                        + "• 0 permisos del dispositivo.\n\n"
+                        + "Fuentes cartográficas: datos abiertos de dominio público (Natural Earth / cartografía abierta).\n\n"
+                        + "Desarrollo independiente (zeustata).")
+                .setPositiveButton("Entendido", null)
+                .show();
     }
 }

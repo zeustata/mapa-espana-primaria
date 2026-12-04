@@ -116,3 +116,8 @@
 ## Hito v0.9.5 (build 23 · 2026-12-04) — Siluetas Reales de Países Vecinos (Natural Earth 50m)
 - **Cartografía real offline (`assets/spain_neighbors.json`, 22 KB):** generada a partir de Natural Earth 50m (dominio público) con la misma transformación afín exacta de `spain_ccaa.json`, incorporando las fronteras y costas reales de **Portugal**, **Francia**, **Andorra**, **Marruecos** y **Argelia** en lugar de siluetas aproximadas.
 - **Integración (`SpainMapData.java`, `SpainMapView.java`, `MainActivity.java`):** carga de `spain_neighbors.json` al iniciar y reajuste fino de los topónimos de mares para no solapar con Portugal ni Francia.
+
+## Hito v0.9.6 (build 24 · 2026-12-04) — Nombre Oficial «Atlas España · Primaria», Resumen «A repasar» y Botón Info
+- **Identidad oficial (`AndroidManifest.xml`, `activity_main.xml`):** renombrada la aplicación a **«Atlas España · Primaria»** (cabecera compacta `Atlas España`).
+- **Resumen pedagógico al final de partida (`MainActivity.java`):** registro sin duplicados de los elementos fallados (`missedNames`) y muestra de **`📚 A repasar: ...`** en el banner de nota final.
+- **Transparencia y blindaje Play Store (`activity_main.xml`, `MainActivity.java`):** añadido botón discreto **`ℹ️`** en la cabecera con diálogo de privacidad (*100 % offline · Sin anuncios · Sin recogida de datos · 0 permisos*) y atribución de datos abiertos (Natural Earth).
