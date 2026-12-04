@@ -238,10 +238,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshCategoryMedals() {
-        btnCatCcaa.setText("🗺️" + medalSuffix(0) + "\nComunidades");
-        btnCatProvinces.setText("📍" + medalSuffix(1) + "\nProvincias");
-        btnCatRivers.setText("🌊" + medalSuffix(2) + "\nRíos");
-        btnCatMountains.setText("⛰️" + medalSuffix(3) + "\nCordilleras");
+        btnCatCcaa.setText("Comunidades" + medalSuffix(0));
+        btnCatProvinces.setText("Provincias" + medalSuffix(1));
+        btnCatRivers.setText("Ríos" + medalSuffix(2));
+        btnCatMountains.setText("Cordilleras" + medalSuffix(3));
     }
 
     private String medalSuffix(int cat) {
@@ -279,12 +279,16 @@ public class MainActivity extends AppCompatActivity {
 
         btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#0284C7" : "#1E293B")));
         btnCatCcaa.setTextColor(Color.parseColor(mode == 0 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatCcaa.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#FFFFFF" : "#CBD5E1")));
         btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 1 ? "#0284C7" : "#1E293B")));
         btnCatProvinces.setTextColor(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatProvinces.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1")));
         btnCatRivers.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#0284C7" : "#1E293B")));
         btnCatRivers.setTextColor(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatRivers.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1")));
         btnCatMountains.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 3 ? "#0284C7" : "#1E293B")));
         btnCatMountains.setTextColor(Color.parseColor(mode == 3 ? "#FFFFFF" : "#CBD5E1"));
+        btnCatMountains.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 3 ? "#FFFFFF" : "#CBD5E1")));
 
         if (mode == 2) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
@@ -534,7 +538,7 @@ public class MainActivity extends AppCompatActivity {
         }
         currentTarget = quizQueue.remove(0);
         jokerUsedThisQuestion = false;
-        btnHint.setText((categoryMode == 1 && selectedCcaaFilter == null) ? "🃏 Comodín (-50%)" : "💡 Pista");
+        btnHint.setText((categoryMode == 1 && selectedCcaaFilter == null) ? "Comodín (-50%)" : "Pista");
         tvPromptLabel.setText("¿DÓNDE ESTÁ...?");
         tvPromptMain.setText(currentTarget.name);
         tvPromptSub.setText((categoryMode == 2 || categoryMode == 3) ? currentTarget.capital : "Capital: " + currentTarget.capital);
@@ -717,39 +721,51 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSettingsDialog() {
-        String soundLabel = soundEffects.isMuted() ? "🔇 Sonidos: Silenciados (activar)" : "🔊 Sonidos: Activados (silenciar)";
-        String voiceLabel = voiceEnabled ? "🗣️ Voz guía: Activada (desactivar)" : "🤫 Voz guía: Desactivada (activar)";
-        String[] options = new String[] {
-                playerAvatar + " Perfil: " + displayName() + " (cambiar)",
-                soundLabel,
-                voiceLabel,
-                "ℹ️ Acerca de Atlas Vivo y Privacidad"
+        View overlay = findViewById(R.id.settings_overlay);
+        MaterialButton btnProfile = findViewById(R.id.btn_set_profile);
+        MaterialButton btnSound = findViewById(R.id.btn_set_sound);
+        MaterialButton btnVoice = findViewById(R.id.btn_set_voice);
+        MaterialButton btnInfo = findViewById(R.id.btn_set_info);
+        MaterialButton btnClose = findViewById(R.id.btn_set_close);
+
+        Runnable refreshLabels = () -> {
+            btnProfile.setText(playerAvatar + "  Perfil: " + displayName() + "  (editar)");
+            btnSound.setText(soundEffects.isMuted() ? "Sonidos: Silenciados" : "Sonidos: Activados");
+            btnSound.setTextColor(Color.parseColor(soundEffects.isMuted() ? "#94A3B8" : "#4ADE80"));
+            btnVoice.setText(voiceEnabled ? "Voz guía: Activada" : "Voz guía: Desactivada");
+            btnVoice.setTextColor(Color.parseColor(voiceEnabled ? "#4ADE80" : "#94A3B8"));
         };
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("⚙️ Ajustes")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        showProfileDialog(false);
-                    } else if (which == 1) {
-                        boolean nextMuted = !soundEffects.isMuted();
-                        soundEffects.setMuted(nextMuted);
-                        prefs.edit().putBoolean("sound_muted", nextMuted).apply();
-                        if (nextMuted && tts != null) tts.stop();
-                        if (!nextMuted) soundEffects.playCorrect();
-                    } else if (which == 2) {
-                        voiceEnabled = !voiceEnabled;
-                        prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
-                        if (!voiceEnabled && tts != null) {
-                            tts.stop();
-                        } else {
-                            speak("¡Hola " + displayName() + "! Voz activada.");
-                        }
-                    } else if (which == 3) {
-                        showInfoDialog();
-                    }
-                })
-                .setNegativeButton("Cerrar", null)
-                .show();
+        refreshLabels.run();
+
+        btnProfile.setOnClickListener(v -> {
+            overlay.setVisibility(View.GONE);
+            showProfileDialog(false);
+        });
+        btnSound.setOnClickListener(v -> {
+            boolean nextMuted = !soundEffects.isMuted();
+            soundEffects.setMuted(nextMuted);
+            prefs.edit().putBoolean("sound_muted", nextMuted).apply();
+            if (nextMuted && tts != null) tts.stop();
+            if (!nextMuted) soundEffects.playCorrect();
+            refreshLabels.run();
+        });
+        btnVoice.setOnClickListener(v -> {
+            voiceEnabled = !voiceEnabled;
+            prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
+            if (!voiceEnabled && tts != null) {
+                tts.stop();
+            } else {
+                speak("¡Hola " + displayName() + "! Voz activada.");
+            }
+            refreshLabels.run();
+        });
+        btnInfo.setOnClickListener(v -> {
+            overlay.setVisibility(View.GONE);
+            showInfoDialog();
+        });
+        btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        overlay.setVisibility(View.VISIBLE);
     }
 
     private void speak(String text) {

@@ -143,3 +143,7 @@
 - **Rediseño limpio del panel (`activity_main.xml`, `MainActivity.java`):**
   - Agrupados Perfil, Sonidos, Voz guía e Info en un único botón **`⚙️`** en la cabecera (`showSettingsDialog()`), eliminando la sobrecarga de 4 botones pequeños arriba.
   - Eliminado el selector redundante `Explorar / Jugar` (tocar el mapa explora directamente), ampliados los 4 botones de temas a `48 dp` con texto `11.5sp` y añadido un botón protagonista verde **`▶ JUGAR`** (`46 dp`) debajo de la tarjeta para iniciar partida sin dudas.
+
+## Hito v0.9.11 (build 29 · 2026-12-04) — Salto Profesional Fase 1: 9 Iconos Vectoriales Propios y Panel de Ajustes Integrado
+- **Iconografía vectorial uniforme (`res/drawable/ic_*.xml`):** sustituidos todos los emojis de los botones de interfaz por 9 `VectorDrawable` propios (`ic_settings`, `ic_map_ccaa`, `ic_pin_provinces`, `ic_waves_rivers`, `ic_mountain_relief`, `ic_play`, `ic_hint`, `ic_back`, `ic_center`) con tinte dinámico activo/inactivo.
+- **Panel propio de Ajustes (`settings_overlay` en `activity_main.xml` + `MainActivity.java`):** sustituido el `AlertDialog` nativo genérico por una tarjeta propia con el mismo estilo visual nocturno de Atlas Vivo (Perfil, Sonidos, Voz guía e Info).
