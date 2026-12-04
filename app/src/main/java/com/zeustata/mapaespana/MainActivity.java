@@ -81,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean ttsReady = false;
     private boolean voiceEnabled = true;
     private String playerName = "";
-    private String playerAvatar = "🦊";
+    private String playerAvatar = "👦";
     private RegionItem currentTarget = null;
     private boolean playMode = false;
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         playerName = prefs.getString("player_name", "");
-        playerAvatar = prefs.getString("player_avatar", "🦊");
+        playerAvatar = prefs.getString("player_avatar", "👦");
         updateProfileButton();
         btnPlayerProfile.setOnClickListener(v -> showProfileDialog(false));
 
@@ -782,7 +782,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showProfileDialog(boolean firstTime) {
-        final String[] avatars = {"🦊", "🦉", "🦁", "🚀", "🧭"};
+        final String[] avatars = {"👦", "👧", "🧒", "🦸‍♂️", "🦸‍♀️", "🧑‍🚀"};
         final int[] chosenIdx = {0};
         for (int i = 0; i < avatars.length; i++) {
             if (avatars[i].equals(playerAvatar)) {
@@ -791,31 +791,36 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = Math.round(18 * getResources().getDisplayMetrics().density);
-        root.setPadding(pad, pad / 2, pad, pad / 2);
+        float d = getResources().getDisplayMetrics().density;
+        int padH = Math.round(16 * d);
+        int padV = Math.round(6 * d);
+        root.setPadding(padH, padV, padH, padV);
 
         EditText input = new EditText(this);
         input.setHint("Tu nombre (ej. Mateo, Lucía...)");
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        input.setSingleLine(true);
         input.setText(playerName);
         root.addView(input);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, pad / 2, 0, 0);
+        row.setPadding(0, Math.round(6 * d), 0, 0);
         final MaterialButton[] avatarBtns = new MaterialButton[avatars.length];
         for (int i = 0; i < avatars.length; i++) {
             final int idx = i;
             MaterialButton b = new MaterialButton(this);
             b.setText(avatars[i]);
-            b.setTextSize(18f);
+            b.setTextSize(17f);
             b.setInsetTop(0);
             b.setInsetBottom(0);
             b.setPadding(0, 0, 0, 0);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(42 * getResources().getDisplayMetrics().density), 1f);
-            lp.setMargins(4, 0, 4, 0);
+            b.setMinWidth(0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(36 * d), 1f);
+            lp.setMargins(3, 0, 3, 0);
             b.setLayoutParams(lp);
             b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(i == chosenIdx[0] ? "#0284C7" : "#1E293B")));
             b.setOnClickListener(v -> {
@@ -828,12 +833,12 @@ public class MainActivity extends AppCompatActivity {
             row.addView(b);
         }
         root.addView(row);
+        scroll.addView(root);
 
         new MaterialAlertDialogBuilder(this)
-                .setTitle(firstTime ? "¡Bienvenido a Atlas Vivo!" : "Tu perfil de Explorador")
-                .setMessage("Dime tu nombre y elige tu avatar para que te anime jugando (solo se guarda en tu móvil):")
-                .setView(root)
-                .setPositiveButton("¡A jugar!", (d, w) -> {
+                .setTitle(firstTime ? "Tu perfil · Atlas Vivo" : "Tu perfil")
+                .setView(scroll)
+                .setPositiveButton("¡A jugar!", (dlg, w) -> {
                     playerName = input.getText().toString().trim();
                     playerAvatar = avatars[chosenIdx[0]];
                     prefs.edit()
