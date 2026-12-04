@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -76,6 +77,14 @@ public class SpainMapView extends View {
     private final Paint boxStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint africaFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint africaStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint neighborLabelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint seaWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint coastHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint coastBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint seaLabelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint compassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint compassTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint capitalDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint physicalBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -83,6 +92,24 @@ public class SpainMapView extends View {
     private final Paint mountainPeakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mountainSnowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path africaPath = new Path();
+    private final Path portugalPath = new Path();
+    private final Path francePath = new Path();
+    private final Path wavePath = new Path();
+    private final List<Shader> regionShaders = new ArrayList<>();
+    private Shader seaShader = null;
+    private Shader physicalLandShader = null;
+    private float seaPhase = 0f;
+    private boolean seaAnimRunning = false;
+    private final Runnable seaTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (!seaAnimRunning) return;
+            seaPhase += 0.045f;
+            if (seaPhase > 628.3185f) seaPhase -= 628.3185f;
+            invalidate();
+            postDelayed(this, 50L);
+        }
+    };
     private final Paint bubbleBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleTitlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -146,10 +173,82 @@ public class SpainMapView extends View {
         boxStrokePaint.setStrokeWidth(1.8f);
 
         africaFillPaint.setStyle(Paint.Style.FILL);
-        africaFillPaint.setColor(Color.parseColor("#CBD5E1"));
+        africaFillPaint.setColor(Color.parseColor("#E2E8F0"));
         africaStrokePaint.setStyle(Paint.Style.STROKE);
         africaStrokePaint.setColor(Color.parseColor("#94A3B8"));
         africaStrokePaint.setStrokeWidth(1.4f);
+
+        neighborLabelPaint.setColor(Color.parseColor("#64748B"));
+        neighborLabelPaint.setTextAlign(Paint.Align.CENTER);
+        neighborLabelPaint.setTextSize(13f);
+        neighborLabelPaint.setLetterSpacing(0.14f);
+        neighborLabelPaint.setFakeBoldText(true);
+
+        seaWavePaint.setStyle(Paint.Style.STROKE);
+        seaWavePaint.setStrokeCap(Paint.Cap.ROUND);
+        seaWavePaint.setStrokeWidth(1.8f);
+
+        coastHaloPaint.setStyle(Paint.Style.STROKE);
+        coastHaloPaint.setStrokeJoin(Paint.Join.ROUND);
+        coastHaloPaint.setStrokeCap(Paint.Cap.ROUND);
+
+        coastBorderPaint.setStyle(Paint.Style.STROKE);
+        coastBorderPaint.setColor(Color.parseColor("#800369A1"));
+        coastBorderPaint.setStrokeWidth(3.2f);
+        coastBorderPaint.setStrokeJoin(Paint.Join.ROUND);
+
+        seaLabelPaint.setColor(Color.parseColor("#8A0369A1"));
+        seaLabelPaint.setTextAlign(Paint.Align.CENTER);
+        seaLabelPaint.setTextSize(14f);
+        seaLabelPaint.setLetterSpacing(0.16f);
+        seaLabelPaint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+
+        compassPaint.setStyle(Paint.Style.FILL);
+        compassTextPaint.setColor(Color.parseColor("#0C4A6E"));
+        compassTextPaint.setTextAlign(Paint.Align.CENTER);
+        compassTextPaint.setTextSize(11f);
+        compassTextPaint.setFakeBoldText(true);
+
+        capitalDotPaint.setStyle(Paint.Style.FILL);
+
+        physicalLandShader = new LinearGradient(
+                140f, 60f, 820f, 580f,
+                new int[]{
+                        Color.parseColor("#CFEAD0"),
+                        Color.parseColor("#EFE5C6"),
+                        Color.parseColor("#D8EED2")
+                },
+                new float[]{0f, 0.52f, 1f},
+                Shader.TileMode.CLAMP
+        );
+
+        // Silueta de Portugal (dibujada bajo España para encaje perfecto sin huecos)
+        portugalPath.moveTo(166f, 174f);
+        portugalPath.lineTo(156f, 226f);
+        portugalPath.lineTo(150f, 286f);
+        portugalPath.lineTo(138f, 348f);
+        portugalPath.lineTo(134f, 392f);
+        portugalPath.lineTo(148f, 434f);
+        portugalPath.lineTo(145f, 492f);
+        portugalPath.lineTo(176f, 506f);
+        portugalPath.lineTo(222f, 502f);
+        portugalPath.lineTo(256f, 468f);
+        portugalPath.lineTo(260f, 360f);
+        portugalPath.lineTo(266f, 232f);
+        portugalPath.lineTo(230f, 176f);
+        portugalPath.close();
+
+        // Silueta del sur de Francia (dibujada bajo los Pirineos)
+        francePath.moveTo(564f, 0f);
+        francePath.lineTo(1000f, 0f);
+        francePath.lineTo(1000f, 118f);
+        francePath.lineTo(930f, 146f);
+        francePath.lineTo(882f, 178f);
+        francePath.lineTo(848f, 206f);
+        francePath.lineTo(750f, 188f);
+        francePath.lineTo(638f, 152f);
+        francePath.lineTo(568f, 128f);
+        francePath.close();
 
         riverHaloPaint.setStyle(Paint.Style.STROKE);
         riverHaloPaint.setColor(Color.parseColor("#0369A1"));
@@ -214,6 +313,7 @@ public class SpainMapView extends View {
     public void setRegions(List<RegionItem> items) {
         regions.clear();
         regionPaths.clear();
+        regionShaders.clear();
         if (items != null) {
             regions.addAll(items);
             for (RegionItem item : items) {
@@ -230,9 +330,68 @@ public class SpainMapView extends View {
                     paths.add(p);
                 }
                 regionPaths.add(paths);
+                int light = blendWithWhite(item.colorHex, 0.24f);
+                int dark = blendWithBlack(item.colorHex, 0.14f);
+                regionShaders.add(new LinearGradient(
+                        item.labelX - 80f, item.labelY - 80f,
+                        item.labelX + 80f, item.labelY + 80f,
+                        light, dark, Shader.TileMode.CLAMP
+                ));
             }
         }
         invalidate();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w > 0 && h > 0) {
+            seaShader = new LinearGradient(
+                    0f, 0f, w, h,
+                    new int[]{
+                            Color.parseColor("#CBEBFC"),
+                            Color.parseColor("#93D5F8"),
+                            Color.parseColor("#5BBCEB")
+                    },
+                    null,
+                    Shader.TileMode.CLAMP
+            );
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        startSeaAnimation();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopSeaAnimation();
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE) {
+            startSeaAnimation();
+        } else {
+            stopSeaAnimation();
+        }
+    }
+
+    private void startSeaAnimation() {
+        if (!seaAnimRunning) {
+            seaAnimRunning = true;
+            removeCallbacks(seaTicker);
+            postDelayed(seaTicker, 50L);
+        }
+    }
+
+    private void stopSeaAnimation() {
+        seaAnimRunning = false;
+        removeCallbacks(seaTicker);
     }
 
     public void setOnRegionTapListener(OnRegionTapListener listener) {
@@ -445,13 +604,12 @@ public class SpainMapView extends View {
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
 
-        // Fondo mar con degradado oceánico moderno
-        seaPaint.setShader(new LinearGradient(
-                0f, 0f, w, h,
-                new int[]{Color.parseColor("#E0F2FE"), Color.parseColor("#BAE6FD"), Color.parseColor("#7DD3FC")},
-                null,
-                Shader.TileMode.CLAMP
-        ));
+        // Fondo mar con degradado oceánico cacheado (cero GC por frame)
+        if (seaShader != null) {
+            seaPaint.setShader(seaShader);
+        } else {
+            seaPaint.setColor(Color.parseColor("#93D5F8"));
+        }
         canvas.drawRect(0f, 0f, w, h, seaPaint);
 
         // Cuadrícula sutil de atlas (meridianos y paralelos)
@@ -462,6 +620,9 @@ public class SpainMapView extends View {
         for (float gy = step; gy < h; gy += step) {
             canvas.drawLine(0f, gy, w, gy, gridPaint);
         }
+
+        // Olas lentas y sutiles en el mar (Atlas vivo)
+        drawAnimatedSeaWaves(canvas, w, h);
 
         float pad = 14f;
         float sx = (w - pad * 2) / SpainMapData.MAP_WIDTH;
@@ -482,14 +643,47 @@ public class SpainMapView extends View {
         canvas.save();
         canvas.concat(viewMatrix);
 
-        // Silueta gris del norte de África (contexto para el Estrecho, Ceuta y Melilla)
+        // Países vecinos de contexto (Portugal, Francia y Norte de África)
+        canvas.drawPath(portugalPath, africaFillPaint);
+        canvas.drawPath(portugalPath, africaStrokePaint);
+        canvas.drawPath(francePath, africaFillPaint);
+        canvas.drawPath(francePath, africaStrokePaint);
         canvas.drawPath(africaPath, africaFillPaint);
         canvas.drawPath(africaPath, africaStrokePaint);
+
+        // Etiquetas discretas de países vecinos
+        canvas.drawText("PORTUGAL", 184f, 388f, neighborLabelPaint);
+        canvas.drawText("FRANCIA", 772f, 84f, neighborLabelPaint);
+        canvas.drawText("ÁFRICA", 560f, 718f, neighborLabelPaint);
+
+        // Topónimos de mares y océanos en cursiva clásica de atlas
+        canvas.drawText("MAR CANTÁBRICO", 390f, 54f, seaLabelPaint);
+        canvas.drawText("OCÉANO", 76f, 326f, seaLabelPaint);
+        canvas.drawText("ATLÁNTICO", 76f, 344f, seaLabelPaint);
+        canvas.drawText("MAR", 884f, 502f, seaLabelPaint);
+        canvas.drawText("MEDITERRÁNEO", 884f, 520f, seaLabelPaint);
 
         // Recuadro oficial de Islas Canarias separado de la Península y de África
         RectF canariasBox = new RectF(8f, 624f, 248f, 750f);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
+
+        // Batimetría costera con suave pulso de oleaje alrededor de las costas
+        float pulse = (float) Math.sin(seaPhase * 1.4f);
+        coastHaloPaint.setStrokeWidth(13f + pulse * 2.0f);
+        coastHaloPaint.setColor(Color.parseColor("#44E0F2FE"));
+        for (int i = 0; i < regions.size(); i++) {
+            for (Path p : regionPaths.get(i)) {
+                canvas.drawPath(p, coastHaloPaint);
+            }
+        }
+        coastHaloPaint.setStrokeWidth(6.5f + pulse * 1.0f);
+        coastHaloPaint.setColor(Color.parseColor("#66FFFFFF"));
+        for (int i = 0; i < regions.size(); i++) {
+            for (Path p : regionPaths.get(i)) {
+                canvas.drawPath(p, coastHaloPaint);
+            }
+        }
 
         // Sombra proyectada 3D bajo la costa
         canvas.save();
@@ -501,39 +695,50 @@ public class SpainMapView extends View {
         }
         canvas.restore();
 
-        // Dibujar polígonos reales con volumen suave
+        // Perfilado costero exterior suave
+        for (int i = 0; i < regions.size(); i++) {
+            for (Path p : regionPaths.get(i)) {
+                canvas.drawPath(p, coastBorderPaint);
+            }
+        }
+
+        // Dibujar polígonos reales con volumen suave (shaders cacheados)
         for (int i = 0; i < regions.size(); i++) {
             RegionItem item = regions.get(i);
-            int baseColor;
+            int baseColor = item.colorHex;
             if (riverMode || mountainMode) {
-                baseColor = Color.parseColor("#DCEFD9");
+                fillPaint.setShader(physicalLandShader);
             } else {
                 boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
-                baseColor = muted ? Color.parseColor("#CBD5E1") : item.colorHex;
-                if (!muted) {
-                    if (item.id.equals(wrongId)) {
-                        baseColor = Color.parseColor("#EF4444");
-                    } else if (solvedIds.contains(item.id)) {
-                        baseColor = Color.parseColor("#22C55E");
-                    } else if (item.id.equals(selectedId)) {
-                        baseColor = Color.parseColor("#F59E0B");
-                    }
+                if (muted) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(Color.parseColor("#CBD5E1"));
+                } else if (item.id.equals(wrongId)) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(Color.parseColor("#EF4444"));
+                } else if (solvedIds.contains(item.id)) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(Color.parseColor("#22C55E"));
+                } else if (item.id.equals(selectedId)) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(Color.parseColor("#F59E0B"));
+                } else if (i < regionShaders.size()) {
+                    fillPaint.setShader(regionShaders.get(i));
+                } else {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(baseColor);
                 }
             }
-            int light = blendWithWhite(baseColor, 0.22f);
-            int dark = blendWithBlack(baseColor, 0.12f);
-            fillPaint.setShader(new LinearGradient(
-                    item.labelX - 80f, item.labelY - 80f,
-                    item.labelX + 80f, item.labelY + 80f,
-                    light, dark, Shader.TileMode.CLAMP
-            ));
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
                 canvas.drawPath(p, (riverMode || mountainMode) ? physicalBorderPaint : strokePaint);
             }
             if (!riverMode && !mountainMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
-                fillPaint.setColor(baseColor);
+                int dotColor = item.id.equals(wrongId) ? Color.parseColor("#EF4444")
+                        : (solvedIds.contains(item.id) ? Color.parseColor("#22C55E")
+                        : (item.id.equals(selectedId) ? Color.parseColor("#F59E0B") : item.colorHex));
+                fillPaint.setColor(dotColor);
                 canvas.drawCircle(item.labelX, item.labelY, 11f, fillPaint);
                 canvas.drawCircle(item.labelX, item.labelY, 11f, strokePaint);
             }
@@ -677,6 +882,12 @@ public class SpainMapView extends View {
                         || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
                         || "ceuta".equals(item.id) || "melilla".equals(item.id);
                 if ((showLabels && (!isSmall || userScale >= 1.35f)) || solvedIds.contains(item.id)) {
+                    if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
+                        capitalDotPaint.setColor(Color.parseColor("#FFFFFF"));
+                        canvas.drawCircle(item.labelX, item.labelY - 14f, 3.2f, capitalDotPaint);
+                        capitalDotPaint.setColor(Color.parseColor("#0F172A"));
+                        canvas.drawCircle(item.labelX, item.labelY - 14f, 1.7f, capitalDotPaint);
+                    }
                     canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
                     canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
                 }
@@ -755,6 +966,76 @@ public class SpainMapView extends View {
         }
 
         canvas.restore();
+
+        // Rosa de los Vientos fija en la esquina superior izquierda
+        drawCompassRose(canvas, 44f, 46f, 20f);
+    }
+
+    private void drawAnimatedSeaWaves(Canvas canvas, int w, int h) {
+        float spacingX = 110f;
+        float spacingY = 64f;
+        float driftX = (seaPhase * 9f) % spacingX;
+        int row = 0;
+        for (float y = 26f; y < h + spacingY; y += spacingY) {
+            float rowOffset = (row % 2 == 0) ? 0f : spacingX * 0.5f;
+            float bobY = (float) Math.sin(seaPhase + row * 0.9f) * 2.4f;
+            seaWavePaint.setColor((row % 2 == 0) ? Color.parseColor("#42FFFFFF") : Color.parseColor("#240369A1"));
+            for (float x = -spacingX + driftX + rowOffset; x < w + spacingX; x += spacingX) {
+                wavePath.reset();
+                wavePath.moveTo(x - 16f, y + bobY);
+                wavePath.quadTo(x - 8f, y - 4.2f + bobY, x, y + bobY);
+                wavePath.quadTo(x + 8f, y + 4.2f + bobY, x + 16f, y + bobY);
+                canvas.drawPath(wavePath, seaWavePaint);
+            }
+            row++;
+        }
+    }
+
+    private void drawCompassRose(Canvas canvas, float cx, float cy, float r) {
+        // Círculo cristal de fondo
+        compassPaint.setStyle(Paint.Style.FILL);
+        compassPaint.setColor(Color.parseColor("#66FFFFFF"));
+        canvas.drawCircle(cx, cy, r + 6f, compassPaint);
+        compassPaint.setStyle(Paint.Style.STROKE);
+        compassPaint.setStrokeWidth(1.4f);
+        compassPaint.setColor(Color.parseColor("#660369A1"));
+        canvas.drawCircle(cx, cy, r + 6f, compassPaint);
+
+        // Aguja Norte (rojo/azul) y Sur/Este/Oeste
+        compassPaint.setStyle(Paint.Style.FILL);
+        Path north = new Path();
+        north.moveTo(cx, cy - r * 0.72f);
+        north.lineTo(cx - 4.5f, cy);
+        north.lineTo(cx + 4.5f, cy);
+        north.close();
+        compassPaint.setColor(Color.parseColor("#DC2626"));
+        canvas.drawPath(north, compassPaint);
+
+        Path south = new Path();
+        south.moveTo(cx, cy + r * 0.72f);
+        south.lineTo(cx - 4.5f, cy);
+        south.lineTo(cx + 4.5f, cy);
+        south.close();
+        compassPaint.setColor(Color.parseColor("#0284C7"));
+        canvas.drawPath(south, compassPaint);
+
+        Path eastWest = new Path();
+        eastWest.moveTo(cx - r * 0.62f, cy);
+        eastWest.lineTo(cx, cy - 3.5f);
+        eastWest.lineTo(cx + r * 0.62f, cy);
+        eastWest.lineTo(cx, cy + 3.5f);
+        eastWest.close();
+        compassPaint.setColor(Color.parseColor("#0369A1"));
+        canvas.drawPath(eastWest, compassPaint);
+
+        compassPaint.setColor(Color.parseColor("#FFFFFF"));
+        canvas.drawCircle(cx, cy, 2.4f, compassPaint);
+
+        // Cardinales
+        canvas.drawText("N", cx, cy - r * 0.80f - 1f, compassTextPaint);
+        canvas.drawText("S", cx, cy + r * 0.80f + 9f, compassTextPaint);
+        canvas.drawText("O", cx - r * 0.92f - 4f, cy + 4f, compassTextPaint);
+        canvas.drawText("E", cx + r * 0.92f + 4f, cy + 4f, compassTextPaint);
     }
 
     private void drawSummitMarker(Canvas canvas, float cx, float cy, float size, int color, boolean hasSnow) {

@@ -107,3 +107,8 @@
   - **Modo Explorar:** cabecera compacta, selector `🔍 Explorar` / `🎮 Jugar` y cuadrícula **2×2 con iconos y medallas** (`🗺️ Comunidades`, `📍 Provincias`, `🌊 Ríos`, `⛰️ Cordilleras`) que cabe completa en móviles horizontales (`360 dp`) sin scroll oculto.
   - **Modo Jugar:** los botones de temas se ocultan automáticamente para evitar toques accidentales y dejar un **HUD limpio de partida** con la pregunta, vidas/racha, barra de progreso, botón **`💡 Pista`** y botón **`← Temas`**.
 - **Baliza de Pista y botón Centrar inteligente (`SpainMapView.java`):** `flashHint(id)` dibuja una onda dorada pulsante sobre el objetivo en el mapa y `OnZoomStateListener` muestra **`🎯 Centrar`** solo cuando el mapa está con zoom o desplazado.
+
+## Hito v0.9.4 (build 22 · 2026-12-04) — Atlas Escolar Ilustrado y Mar Vivo Optimizado
+- **Contexto geográfico completo (`SpainMapView.java`):** añadidas las siluetas de **Portugal** y sur de **Francia** (dibujadas bajo España para encaje sin huecos) junto al Norte de África, con etiquetas discretas (`PORTUGAL`, `FRANCIA`, `ÁFRICA`), topónimos en cursiva de **Mar Cantábrico**, **Océano Atlántico** y **Mar Mediterráneo**, y una **Rosa de los Vientos** fija (`N/S/E/O`) en la esquina superior izquierda.
+- **Mar vivo y batimetría costera (`SpainMapView.java`):** olas lentas translúcidas en desplazamiento suave (~20 FPS, pausadas automáticamente en segundo plano) y doble halo de aguas someras con pulso sutil rodeando toda la costa.
+- **Tierra más rica y cero GC en `onDraw`:** degradados de regiones y mar pre-cacheados (`regionShaders`, `seaShader`, `physicalLandShader` con transición verde costa → meseta cálida para Ríos/Cordilleras), perfilado costero azul profundo y marcadores discretos de capital en modo Explorar.
