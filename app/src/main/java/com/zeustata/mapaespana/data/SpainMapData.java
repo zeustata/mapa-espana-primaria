@@ -63,6 +63,10 @@ public final class SpainMapData {
         return loadFromAsset(context, "spain_mountains.json");
     }
 
+    public static List<RegionItem> loadNeighbors(Context context) {
+        return loadFromAsset(context, "spain_neighbors.json");
+    }
+
     private static List<RegionItem> loadFromAsset(Context context, String assetName) {
         List<RegionItem> list = new ArrayList<>();
         try (InputStream is = context.getAssets().open(assetName);

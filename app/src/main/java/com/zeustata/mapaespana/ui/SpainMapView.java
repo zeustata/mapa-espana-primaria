@@ -42,6 +42,8 @@ public class SpainMapView extends View {
 
     private final List<RegionItem> regions = new ArrayList<>();
     private final List<List<Path>> regionPaths = new ArrayList<>();
+    private final List<RegionItem> neighbors = new ArrayList<>();
+    private final List<List<Path>> neighborPaths = new ArrayList<>();
     private List<RegionItem> riverItems = new ArrayList<>();
     private final List<Path> riverPaths = new ArrayList<>();
     private boolean riverMode = false;
@@ -91,9 +93,6 @@ public class SpainMapView extends View {
     private final Paint mountainBandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mountainPeakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mountainSnowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path africaPath = new Path();
-    private final Path portugalPath = new Path();
-    private final Path francePath = new Path();
     private final Path wavePath = new Path();
     private final List<Shader> regionShaders = new ArrayList<>();
     private Shader seaShader = null;
@@ -222,34 +221,6 @@ public class SpainMapView extends View {
                 Shader.TileMode.CLAMP
         );
 
-        // Silueta de Portugal (dibujada bajo España para encaje perfecto sin huecos)
-        portugalPath.moveTo(166f, 174f);
-        portugalPath.lineTo(156f, 226f);
-        portugalPath.lineTo(150f, 286f);
-        portugalPath.lineTo(138f, 348f);
-        portugalPath.lineTo(134f, 392f);
-        portugalPath.lineTo(148f, 434f);
-        portugalPath.lineTo(145f, 492f);
-        portugalPath.lineTo(176f, 506f);
-        portugalPath.lineTo(222f, 502f);
-        portugalPath.lineTo(256f, 468f);
-        portugalPath.lineTo(260f, 360f);
-        portugalPath.lineTo(266f, 232f);
-        portugalPath.lineTo(230f, 176f);
-        portugalPath.close();
-
-        // Silueta del sur de Francia (dibujada bajo los Pirineos)
-        francePath.moveTo(564f, 0f);
-        francePath.lineTo(1000f, 0f);
-        francePath.lineTo(1000f, 118f);
-        francePath.lineTo(930f, 146f);
-        francePath.lineTo(882f, 178f);
-        francePath.lineTo(848f, 206f);
-        francePath.lineTo(750f, 188f);
-        francePath.lineTo(638f, 152f);
-        francePath.lineTo(568f, 128f);
-        francePath.close();
-
         riverHaloPaint.setStyle(Paint.Style.STROKE);
         riverHaloPaint.setColor(Color.parseColor("#0369A1"));
         riverHaloPaint.setStrokeWidth(6.8f);
@@ -265,20 +236,6 @@ public class SpainMapView extends View {
         physicalBorderPaint.setStyle(Paint.Style.STROKE);
         physicalBorderPaint.setColor(Color.parseColor("#4D64748B"));
         physicalBorderPaint.setStrokeWidth(0.9f);
-        africaPath.moveTo(272f, 760f);
-        africaPath.lineTo(276f, 676f);
-        africaPath.lineTo(282f, 642f);
-        africaPath.lineTo(296f, 624f);
-        africaPath.lineTo(318f, 644f);
-        africaPath.lineTo(356f, 665f);
-        africaPath.lineTo(402f, 658f);
-        africaPath.lineTo(456f, 670f);
-        africaPath.lineTo(548f, 658f);
-        africaPath.lineTo(680f, 640f);
-        africaPath.lineTo(840f, 628f);
-        africaPath.lineTo(1000f, 622f);
-        africaPath.lineTo(1000f, 760f);
-        africaPath.close();
 
         bubbleBgPaint.setStyle(Paint.Style.FILL);
         bubbleBgPaint.setColor(Color.parseColor("#EB0F172A"));
@@ -308,6 +265,30 @@ public class SpainMapView extends View {
                 return true;
             }
         });
+    }
+
+    public void setNeighbors(List<RegionItem> items) {
+        neighbors.clear();
+        neighborPaths.clear();
+        if (items != null) {
+            neighbors.addAll(items);
+            for (RegionItem item : items) {
+                List<Path> paths = new ArrayList<>();
+                for (float[] poly : item.polygons) {
+                    Path p = new Path();
+                    if (poly.length >= 4) {
+                        p.moveTo(poly[0], poly[1]);
+                        for (int i = 2; i + 1 < poly.length; i += 2) {
+                            p.lineTo(poly[i], poly[i + 1]);
+                        }
+                        p.close();
+                    }
+                    paths.add(p);
+                }
+                neighborPaths.add(paths);
+            }
+        }
+        invalidate();
     }
 
     public void setRegions(List<RegionItem> items) {
@@ -643,23 +624,24 @@ public class SpainMapView extends View {
         canvas.save();
         canvas.concat(viewMatrix);
 
-        // Países vecinos de contexto (Portugal, Francia y Norte de África)
-        canvas.drawPath(portugalPath, africaFillPaint);
-        canvas.drawPath(portugalPath, africaStrokePaint);
-        canvas.drawPath(francePath, africaFillPaint);
-        canvas.drawPath(francePath, africaStrokePaint);
-        canvas.drawPath(africaPath, africaFillPaint);
-        canvas.drawPath(africaPath, africaStrokePaint);
+        // Países vecinos con cartografía real (Portugal, Francia, Andorra, Marruecos y Argelia)
+        for (int i = 0; i < neighborPaths.size(); i++) {
+            for (Path p : neighborPaths.get(i)) {
+                canvas.drawPath(p, africaFillPaint);
+                canvas.drawPath(p, africaStrokePaint);
+            }
+        }
+        for (RegionItem n : neighbors) {
+            if (n.name != null && !n.name.isEmpty()) {
+                float ly = "francia".equals(n.id) ? 38f : n.labelY;
+                canvas.drawText(n.name, n.labelX, ly, neighborLabelPaint);
+            }
+        }
 
-        // Etiquetas discretas de países vecinos
-        canvas.drawText("PORTUGAL", 184f, 388f, neighborLabelPaint);
-        canvas.drawText("FRANCIA", 772f, 84f, neighborLabelPaint);
-        canvas.drawText("ÁFRICA", 560f, 718f, neighborLabelPaint);
-
-        // Topónimos de mares y océanos en cursiva clásica de atlas
-        canvas.drawText("MAR CANTÁBRICO", 390f, 54f, seaLabelPaint);
-        canvas.drawText("OCÉANO", 76f, 326f, seaLabelPaint);
-        canvas.drawText("ATLÁNTICO", 76f, 344f, seaLabelPaint);
+        // Topónimos de mares y océanos en cursiva clásica de atlas (sin pisar vecinos)
+        canvas.drawText("MAR CANTÁBRICO", 340f, 44f, seaLabelPaint);
+        canvas.drawText("OCÉANO", 48f, 520f, seaLabelPaint);
+        canvas.drawText("ATLÁNTICO", 48f, 538f, seaLabelPaint);
         canvas.drawText("MAR", 884f, 502f, seaLabelPaint);
         canvas.drawText("MEDITERRÁNEO", 884f, 520f, seaLabelPaint);
 

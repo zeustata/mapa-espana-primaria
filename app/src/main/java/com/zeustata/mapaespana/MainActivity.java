@@ -91,6 +91,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         mapView = findViewById(R.id.spain_map_view);
+        mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         btnModeExplore = findViewById(R.id.btn_mode_explore);
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
