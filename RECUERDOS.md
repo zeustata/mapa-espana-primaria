@@ -247,3 +247,33 @@
 ## Hito v0.9.29 (build 47 · 2026-12-05) — Fusión Pedagógica de Cordilleras y Centrado de «PORTUGAL»
 - **Relieve sin duplicados (`spain_mountains.json`):** eliminados los macizos superpuestos `picos_europa` y `sierra_nevada` e integrados en sus cordilleras oficiales: **`Cordillera Cantábrica (Picos de Europa)`** y **`Cordillera Penibética (Sierra Nevada)`** (16 unidades limpias).
 - **Etiqueta de Portugal (`spain_neighbors.json`):** desplazada `14 px` hacia la izquierda para que se lea **`PORTUGAL`** completa sin que Extremadura tape la `L`.
+
+
+## Hito v0.9.30 (build 48 · 2026-12-05) — Península Viva: Ríos Fluyendo, Nieve en Cumbres y Pulso Luminoso
+- **Animaciones orgánicas en equilibrio (`SpainMapView.java`):**
+  - **Ríos fluyendo:** destellos animados de corriente (`DashPathEffect` con fase negativa) viajando suavemente desde el nacimiento hasta la desembocadura en dirección real al mar.
+  - **Cordilleras nevando:** 4 micro-copos delicados cayendo y desvaneciéndose alrededor de cada cumbre de alta montaña (`> 2.000 m`), sin tapar etiquetas.
+  - **CCAA y Provincias:** pulso luminoso sutil en el contorno de la región seleccionada o acertada, manteniendo intactas las fronteras.
+
+
+## Hito v0.9.31 (build 49 · 2026-12-05) — Latido Vivo en Capitales y Brisa de Luz Solar en CCAA/Provincias
+- **Vida constante desde el arranque (`SpainMapView.java`):** añadido halo pulsante desfasado en cada punto de capital (`capitalDotPaint`) y una banda diagonal suave de luz solar recorriendo las Comunidades y Provincias sin mover fronteras.
+
+
+## Hito v0.9.32 (build 50 · 2026-12-05) — Marca «✦ LodeGeoQuest» Animada en Tiempo Real y Tarjeta Explorar Fina
+- **Identidad viva (`AndroidManifest.xml`, `activity_main.xml`, `MainActivity.java`):**
+  - Renombrada la app a **`LodeGeoQuest`** con degradado multicolor luminoso animado en tiempo real (`ValueAnimator` sobre `Matrix` del `LinearGradient`).
+  - Estrella **`✦`** independiente (`tv_app_star`) respirando (`0.90 ↔ 1.18`) con transición sincronizada de amarillo suave (`#FEF9C3`) a dorado intenso (`#F59E0B`).
+- **Tarjeta Explorar estilizada (`activity_main.xml`):** reducidos padding (`4 dp`) y tipografías (`9sp / 13sp / 10sp` en 1 línea) para dejar aire extra al botón **`▶ JUGAR`** y al **Ranking**.
+
+
+## Hito v0.9.33 (build 51 · 2026-12-05) — Reordenación Ergonómica del Panel Flotante
+- **Flujo natural (`activity_main.xml`):** subida la tarjeta `MODO EXPLORAR` / Pregunta justo debajo del Perfil (`Usuario`), dejando el selector de **Tema** (+ filtros) inmediatamente encima de **`▶ JUGAR`** y el **Ranking** al pie.
+
+
+## Hito v0.9.34 (build 52 · 2026-12-05) — Cabecera Sincronizada Elegante y Tarjeta Explorar Limpia
+- **Armonía visual (`activity_main.xml`, `MainActivity.java`):** ocultado `tv_prompt_sub` para dejar la tarjeta `MODO EXPLORAR` ultra-limpia y sincronizados la estrella `✦` y **`LodeGeoQuest`** en el mismo latido suave amarillo pastel (`#FEF9C3`) ↔ dorado (`#F59E0B`).
+
+
+## Hito v0.9.35 (build 53 · 2026-12-05) — Fix Anti-Temblor en Título «LodeGeoQuest»
+- **Renderizado sedoso (`MainActivity.java`):** retirada la escala de `tv_app_title` (evitando *hinting* subpíxel en cada fotograma) para dejar el latido de escala exclusivamente en la estrella `✦` mientras `LodeGeoQuest` respira en color sincronizado sin vibración.

@@ -77,20 +77,34 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tv_app_star"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:shadowColor="#99FACC15"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="8"
+                    android:text="✦"
+                    android:textColor="#FACC15"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:id="@+id/tv_app_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:letterSpacing="0.04"
+                    android:letterSpacing="0.03"
                     android:maxLines="1"
                     android:shadowColor="#6638BDF8"
                     android:shadowDx="0"
                     android:shadowDy="0"
                     android:shadowRadius="8"
-                    android:text="✦ GeoQuest"
+                    android:text="LodeGeoQuest"
                     android:textColor="#F8FAFC"
-                    android:textSize="18sp"
+                    android:textSize="16.5sp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
@@ -133,6 +147,50 @@
                 app:backgroundTint="@null"
                 app:cornerRadius="14dp"
                 app:strokeWidth="0dp" />
+
+            <!-- Tarjeta compacta de pregunta o información (debajo del usuario) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/bg_panel_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/tv_prompt_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="MODO EXPLORAR"
+                    android:textColor="#38BDF8"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_prompt_main"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Toca el mapa"
+                    android:textColor="#F8FAFC"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_prompt_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Pulsa cualquier zona para ver su nombre y capital."
+                    android:textColor="#CBD5E1"
+                    android:textSize="10sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <!-- Desplegable compacto de Temas (escalable a futuros temas, oculto en Jugar) -->
             <LinearLayout
@@ -218,45 +276,6 @@
                     android:visibility="gone"
                     app:cornerRadius="9dp"
                     app:strokeColor="#FACC15" />
-            </LinearLayout>
-
-            <!-- Tarjeta compacta de pregunta o información -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/bg_panel_card"
-                android:orientation="vertical"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="6dp">
-
-                <TextView
-                    android:id="@+id/tv_prompt_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="MODO EXPLORAR"
-                    android:textColor="#38BDF8"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_prompt_main"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Toca el mapa"
-                    android:textColor="#F8FAFC"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_prompt_sub"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Pulsa cualquier zona para ver su nombre y capital."
-                    android:textColor="#CBD5E1"
-                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <!-- Botón protagonista vivo para arrancar partida (con respiración suave) -->

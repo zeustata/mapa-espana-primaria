@@ -308,17 +308,32 @@ public class MainActivity extends AppCompatActivity {
     private android.animation.AnimatorSet playBreathAnim;
 
     private void setupAliveUi() {
-        // Degradado cristal luminoso en el título ✦ Atlas Vivo
+        // Estrella ✦ y título LodeGeoQuest respirando sincronizados en tonos amarillo suave ↔ dorado
+        TextView tvStar = findViewById(R.id.tv_app_star);
         TextView tvAppTitle = findViewById(R.id.tv_app_title);
-        if (tvAppTitle != null) {
-            tvAppTitle.post(() -> {
-                float tw = Math.max(120f, tvAppTitle.getPaint().measureText(tvAppTitle.getText().toString()));
-                tvAppTitle.getPaint().setShader(new android.graphics.LinearGradient(
-                        0f, 0f, tw, 0f,
-                        new int[]{Color.parseColor("#FFFFFF"), Color.parseColor("#BAE6FD"), Color.parseColor("#38BDF8")},
-                        null, android.graphics.Shader.TileMode.CLAMP));
-                tvAppTitle.invalidate();
+        if (tvStar != null || tvAppTitle != null) {
+            android.animation.ValueAnimator headerAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            headerAnim.setDuration(1800);
+            headerAnim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            headerAnim.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            headerAnim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            final android.animation.ArgbEvaluator argb = new android.animation.ArgbEvaluator();
+            final int lightYellow = Color.parseColor("#FEF9C3");
+            final int deepGold = Color.parseColor("#F59E0B");
+            headerAnim.addUpdateListener(anim -> {
+                float f = (float) anim.getAnimatedValue();
+                int col = (int) argb.evaluate(f, lightYellow, deepGold);
+                if (tvStar != null) {
+                    float s = 0.92f + f * 0.22f;
+                    tvStar.setScaleX(s);
+                    tvStar.setScaleY(s);
+                    tvStar.setTextColor(col);
+                }
+                if (tvAppTitle != null) {
+                    tvAppTitle.setTextColor(col);
+                }
             });
+            headerAnim.start();
         }
         // Respiración sedosa continua en el botón protagonista JUGAR (sin tirones ni recortes)
         if (btnModePlay != null) {

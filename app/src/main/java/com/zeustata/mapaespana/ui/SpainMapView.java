@@ -92,6 +92,7 @@ public class SpainMapView extends View {
     private final Paint capitalDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint riverLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint riverFlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint physicalBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mountainBandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mountainPeakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -243,6 +244,12 @@ public class SpainMapView extends View {
         riverLinePaint.setStrokeWidth(3.0f);
         riverLinePaint.setStrokeCap(Paint.Cap.ROUND);
         riverLinePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        riverFlowPaint.setStyle(Paint.Style.STROKE);
+        riverFlowPaint.setColor(Color.parseColor("#CCFFFFFF"));
+        riverFlowPaint.setStrokeWidth(1.6f);
+        riverFlowPaint.setStrokeCap(Paint.Cap.ROUND);
+        riverFlowPaint.setStrokeJoin(Paint.Join.ROUND);
 
         physicalBorderPaint.setStyle(Paint.Style.STROKE);
         physicalBorderPaint.setColor(Color.parseColor("#4D64748B"));
@@ -802,6 +809,13 @@ public class SpainMapView extends View {
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
                 canvas.drawPath(p, (riverMode || mountainMode) ? physicalBorderPaint : strokePaint);
+                // Respiración luminosa sutil en la región seleccionada o recién acertada
+                if (!riverMode && !mountainMode && (item.id.equals(selectedId) || solvedIds.contains(item.id))) {
+                    float breath = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f);
+                    coastHaloPaint.setStrokeWidth(3.0f + breath * 2.5f);
+                    coastHaloPaint.setColor(Color.argb(Math.round(65 + breath * 95), 255, 255, 255));
+                    canvas.drawPath(p, coastHaloPaint);
+                }
             }
             if (!riverMode && !mountainMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
@@ -814,6 +828,23 @@ public class SpainMapView extends View {
             }
         }
         fillPaint.setShader(null);
+
+        // Brisa de luz solar suave sobre las Comunidades y Provincias (respiración viva sin mover fronteras)
+        if (!riverMode && !mountainMode) {
+            float landSweep = ((seaPhase * 24f) % 1100f) - 120f;
+            fillPaint.setShader(new LinearGradient(
+                    landSweep, 20f, landSweep + 140f, 180f,
+                    new int[]{0x00FFFFFF, 0x28FFFFFF, 0x00FFFFFF},
+                    new float[]{0f, 0.5f, 1f},
+                    Shader.TileMode.CLAMP));
+            for (int r = 0; r < regions.size(); r++) {
+                for (Path p : regionPaths.get(r)) {
+                    canvas.drawPath(p, fillPaint);
+                }
+            }
+            fillPaint.setShader(null);
+            fillPaint.setAlpha(255);
+        }
 
         if (riverMode) {
             RegionItem selectedRiver = null;
@@ -856,6 +887,13 @@ public class SpainMapView extends View {
                         canvas.drawLine(x1, y1, x2, y2, riverHaloPaint);
                         riverLinePaint.setStrokeWidth(innerW);
                         canvas.drawLine(x1, y1, x2, y2, riverLinePaint);
+                    }
+                    // Destellos animados de corriente viajando desde el nacimiento hasta la desembocadura
+                    if (!muted && i < riverPaths.size()) {
+                        riverFlowPaint.setStrokeWidth(isTributary ? 1.1f : 1.5f);
+                        riverFlowPaint.setPathEffect(new android.graphics.DashPathEffect(
+                                new float[]{5f, 20f}, -seaPhase * 18f));
+                        canvas.drawPath(riverPaths.get(i), riverFlowPaint);
                     }
                 }
             }
@@ -932,7 +970,22 @@ public class SpainMapView extends View {
                         int count = pts.length / 2;
                         int midIdx = count / 2;
                         if (midIdx * 2 + 1 < pts.length) {
-                            drawSummitMarker(canvas, pts[midIdx * 2], pts[midIdx * 2 + 1], isHigh ? 5.6f : 4.5f, ridgeCol, isHigh);
+                            float peakX = pts[midIdx * 2];
+                            float peakY = pts[midIdx * 2 + 1];
+                            drawSummitMarker(canvas, peakX, peakY, isHigh ? 5.6f : 4.5f, ridgeCol, isHigh);
+                            // Micro-copos de nieve cayendo suavemente en las cumbres de alta montaña (> 2.000 m)
+                            if (isHigh) {
+                                fillPaint.setShader(null);
+                                for (int f = 0; f < 4; f++) {
+                                    float prog = ((seaPhase * 0.22f + f * 0.25f + i * 0.13f) % 1f);
+                                    float fx = peakX + (f - 1.5f) * 6.5f + (float) Math.sin(seaPhase * 1.4f + f * 2.1f) * 2.5f;
+                                    float fy = peakY - 14f + prog * 22f;
+                                    int snowAlpha = Math.round((float) Math.sin(Math.PI * prog) * 210f);
+                                    fillPaint.setColor(Color.argb(snowAlpha, 255, 255, 255));
+                                    canvas.drawCircle(fx, fy, 1.6f + (f % 2) * 0.5f, fillPaint);
+                                }
+                                fillPaint.setAlpha(255);
+                            }
                         }
                     }
                 }
@@ -973,6 +1026,9 @@ public class SpainMapView extends View {
                         || "sc_tenerife".equals(item.id);
                 if (showLabels || solvedIds.contains(item.id)) {
                     if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
+                        float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
+                        capitalDotPaint.setColor(Color.argb(Math.round((1f - capPulse) * 170f), 255, 255, 255));
+                        canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f + capPulse * 4.5f, capitalDotPaint);
                         capitalDotPaint.setColor(Color.parseColor("#FFFFFF"));
                         canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f, capitalDotPaint);
                         capitalDotPaint.setColor(Color.parseColor("#0F172A"));
