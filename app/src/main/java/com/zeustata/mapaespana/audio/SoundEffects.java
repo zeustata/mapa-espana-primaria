@@ -2,6 +2,7 @@ package com.zeustata.mapaespana.audio;
 
 import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.media.SoundPool;
 
 import com.zeustata.mapaespana.R;
@@ -12,7 +13,9 @@ import com.zeustata.mapaespana.R;
  */
 public final class SoundEffects {
 
+    private final Context appContext;
     private final SoundPool soundPool;
+    private MediaPlayer voicePlayer;
     private final int idTap;
     private final int idCorrect;
     private final int idStreak;
@@ -22,6 +25,7 @@ public final class SoundEffects {
     private volatile boolean muted = false;
 
     public SoundEffects(Context context) {
+        this.appContext = context.getApplicationContext();
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -81,7 +85,36 @@ public final class SoundEffects {
         soundPool.play(idGameOver, 0.85f, 0.85f, 3, 0, 1.0f);
     }
 
+    public void playVoice(int rawResId) {
+        if (muted || rawResId == 0) return;
+        stopVoice();
+        try {
+            voicePlayer = MediaPlayer.create(appContext, rawResId);
+            if (voicePlayer != null) {
+                voicePlayer.setVolume(1.0f, 1.0f);
+                voicePlayer.setOnCompletionListener(mp -> {
+                    mp.release();
+                    if (voicePlayer == mp) voicePlayer = null;
+                });
+                voicePlayer.start();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void stopVoice() {
+        if (voicePlayer != null) {
+            try {
+                if (voicePlayer.isPlaying()) voicePlayer.stop();
+                voicePlayer.release();
+            } catch (Exception ignored) {
+            }
+            voicePlayer = null;
+        }
+    }
+
     public void release() {
+        stopVoice();
         soundPool.release();
     }
 }

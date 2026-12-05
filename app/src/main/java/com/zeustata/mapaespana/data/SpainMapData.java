@@ -63,6 +63,10 @@ public final class SpainMapData {
         return loadFromAsset(context, "spain_mountains.json");
     }
 
+    public static List<RegionItem> loadCoasts(Context context) {
+        return loadFromAsset(context, "spain_coasts.json");
+    }
+
     public static List<RegionItem> loadNeighbors(Context context) {
         return loadFromAsset(context, "spain_neighbors.json");
     }

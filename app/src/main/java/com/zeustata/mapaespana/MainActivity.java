@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     private SpainMapView mapView;
     private MaterialButton btnModePlay;
     private MaterialButton btnTopicPicker;
+    private MaterialButton btnAskMode;
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnDifficultyLevel;
@@ -74,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private boolean voiceEnabled = true;
+    private int lastStreakVoiceId = 0;
     private String playerName = "";
     private String playerAvatar = "👦";
     private String activeProfileId = "p_1";
@@ -83,7 +85,7 @@ public class MainActivity extends AppCompatActivity {
         String id;
         String name;
         String avatar;
-        float[] grades = new float[]{-1f, -1f, -1f, -1f};
+        float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f};
 
         ExplorerProfile(String id, String name, String avatar) {
             this.id = id;
@@ -102,7 +104,9 @@ public class MainActivity extends AppCompatActivity {
     private int maxAllowedMistakes = 9;
     private int streak = 0;
     private int difficultyLevel = 0; // 0 = Básico, 1 = Normal, 2 = Experto
+    private boolean askCapitalsMode = false;
     private boolean jokerUsedThisQuestion = false;
+    private int hintStageThisQuestion = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -140,6 +144,7 @@ public class MainActivity extends AppCompatActivity {
         mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnTopicPicker = findViewById(R.id.btn_topic_picker);
+        btnAskMode = findViewById(R.id.btn_ask_mode);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
@@ -154,7 +159,7 @@ public class MainActivity extends AppCompatActivity {
         soundEffects = new SoundEffects(this);
         boolean isMuted = prefs.getBoolean("sound_muted", false);
         soundEffects.setMuted(isMuted);
-        voiceEnabled = prefs.getBoolean("voice_enabled", true);
+        voiceEnabled = prefs.getBoolean("voice_enabled_v3", true);
         loadProfiles();
         updateProfileButton();
         btnSettings.setOnClickListener(v -> showSettingsDialog());
@@ -187,8 +192,8 @@ public class MainActivity extends AppCompatActivity {
                     }
                 } catch (Exception ignored) {
                 }
-                tts.setPitch(1.06f);
-                tts.setSpeechRate(0.98f);
+                tts.setPitch(1.00f);
+                tts.setSpeechRate(1.02f);
             }
         });
         tvPromptLabel = findViewById(R.id.tv_prompt_label);
@@ -224,21 +229,45 @@ public class MainActivity extends AppCompatActivity {
                 btnResetZoom.setVisibility(isZoomed ? View.VISIBLE : View.GONE));
 
         btnResetZoom.setOnClickListener(v -> mapView.resetZoom());
-        btnModePlay.setOnClickListener(v -> setMode(true));
+        btnModePlay.setOnClickListener(v -> {
+            if (!prefs.getBoolean("hide_rules_prompt", false)) {
+                showRulesDialog(true);
+            } else {
+                setMode(true);
+            }
+        });
         btnBackTopics.setOnClickListener(v -> setMode(false));
         btnHint.setOnClickListener(v -> {
-            if (playMode && currentTarget != null) {
+            if (playMode && currentTarget != null && !jokerUsedThisQuestion) {
+                jokerUsedThisQuestion = true;
+                tvPromptSub.setVisibility(View.VISIBLE);
+                tvPromptSub.setTextColor(Color.parseColor("#FACC15"));
                 if (categoryMode == 1 && selectedCcaaFilter == null) {
-                    jokerUsedThisQuestion = true;
-                    tvPromptSub.setText("🃏 Comodín (-50%): pertenece a " + formatCcaaName(currentTarget.ccaa));
+                    mapView.setActiveCcaaFilter(currentTarget.ccaa);
+                    tvPromptSub.setText("🃏 Comodín 50%: está en " + formatCcaaName(currentTarget.ccaa));
                 } else {
-                    mapView.flashHint(currentTarget.id);
-                    tvPromptSub.setText("💡 Mira el brillo dorado en el mapa.");
+                    List<String> wrongCandidates = new ArrayList<>();
+                    for (RegionItem r : activeRegions) {
+                        if (!r.id.equals(currentTarget.id)) {
+                            wrongCandidates.add(r.id);
+                        }
+                    }
+                    Collections.shuffle(wrongCandidates);
+                    int toEliminate = Math.max(1, wrongCandidates.size() / 2);
+                    java.util.HashSet<String> eliminated = new java.util.HashSet<>(wrongCandidates.subList(0, toEliminate));
+                    mapView.setEliminatedIds(eliminated);
+                    tvPromptSub.setText("🃏 Comodín 50%: descartada la mitad del mapa");
                 }
             }
         });
 
         btnTopicPicker.setOnClickListener(v -> showTopicPicker());
+        if (btnAskMode != null) {
+            btnAskMode.setOnClickListener(v -> {
+                askCapitalsMode = !askCapitalsMode;
+                updateAskModeButton();
+            });
+        }
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
         btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
         btnDifficultyLevel.setOnClickListener(v -> showDifficultyPicker());
@@ -271,7 +300,7 @@ public class MainActivity extends AppCompatActivity {
         View overlay = findViewById(R.id.topic_overlay);
         View card = findViewById(R.id.topic_overlay_card);
         if (overlay == null) return;
-        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains};
+        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts};
         for (int i = 0; i < btnIds.length; i++) {
             final int cat = i;
             MaterialButton b = findViewById(btnIds[i]);
@@ -372,6 +401,7 @@ public class MainActivity extends AppCompatActivity {
         attachAliveTouch(btnBackTopics);
         attachAliveTouch(btnResetZoom);
         attachAliveTouch(btnProvinceZone);
+        attachAliveTouch(btnAskMode);
         attachAliveTouch(btnRiverWatershed);
         attachAliveTouch(btnDifficultyLevel);
     }
@@ -425,13 +455,18 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras"};
+        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Costas y Cabos"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_pin_provinces,
                 R.drawable.ic_waves_rivers,
-                R.drawable.ic_mountain_relief
+                R.drawable.ic_mountain_relief,
+                R.drawable.ic_coast_anchor
         };
+        if (btnAskMode != null) {
+            btnAskMode.setVisibility((mode == 0 || mode == 1) ? View.VISIBLE : View.GONE);
+            updateAskModeButton();
+        }
         if (btnTopicPicker != null && mode >= 0 && mode < topicTitles.length) {
             btnTopicPicker.setText("Tema: " + topicTitles[mode] + "  ▾");
             btnTopicPicker.setIconResource(topicIcons[mode]);
@@ -449,6 +484,15 @@ public class MainActivity extends AppCompatActivity {
             mapView.setRegions(baseSpain);
             mapView.setMountainMode(true);
             applyDifficultyAndWatershedFilter();
+        } else if (mode == 4) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadCoasts(this);
+            mapView.setRegions(baseSpain);
+            mapView.setCoastMode(true);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            applyDifficultyAndWatershedFilter();
         } else {
             allRegions = (mode == 1)
                     ? SpainMapData.loadProvinces(this)
@@ -456,6 +500,7 @@ public class MainActivity extends AppCompatActivity {
             activeRegions = new ArrayList<>(allRegions);
             mapView.setRiverMode(false);
             mapView.setMountainMode(false);
+            mapView.setCoastMode(false);
             mapView.setRegions(allRegions);
         }
         mapView.setActiveCcaaFilter(null);
@@ -466,7 +511,9 @@ public class MainActivity extends AppCompatActivity {
     private void showDifficultyPicker() {
         final String[] labels = (categoryMode == 2)
                 ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (32 ríos)"}
-                : new String[]{"Básico (7 relieves)", "Normal (11 relieves)", "Experto (18 relieves)"};
+                : (categoryMode == 4
+                ? new String[]{"Básico (8 costas)", "Normal (12 costas)", "Experto (16 costas)"}
+                : new String[]{"Básico (7 relieves)", "Normal (11 relieves)", "Experto (16 relieves)"});
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
@@ -505,6 +552,10 @@ public class MainActivity extends AppCompatActivity {
         } else if (categoryMode == 3) {
             mapView.setMountains(levelList);
             activeRegions = new ArrayList<>(levelList);
+        } else if (categoryMode == 4) {
+            int limit = (difficultyLevel == 0) ? 8 : (difficultyLevel == 1 ? 12 : allRegions.size());
+            activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(limit, allRegions.size())));
+            mapView.setCoasts(activeRegions);
         }
     }
 
@@ -645,6 +696,9 @@ public class MainActivity extends AppCompatActivity {
 
         if (!isPlay) {
             currentTarget = null;
+            mapView.clearEliminated();
+            mapView.setActiveCcaaFilter(selectedCcaaFilter);
+            tvPromptSub.setVisibility(View.GONE);
             tvPromptLabel.setText("MODO EXPLORAR");
             if (categoryMode == 2) {
                 tvPromptMain.setText("Toca cualquier Río");
@@ -652,6 +706,9 @@ public class MainActivity extends AppCompatActivity {
             } else if (categoryMode == 3) {
                 tvPromptMain.setText("Toca cualquier Cordillera");
                 tvPromptSub.setText("Pulsa sobre un sistema montañoso para ver su nombre y pico más alto.");
+            } else if (categoryMode == 4) {
+                tvPromptMain.setText("Toca cualquier Cabo o Golfo");
+                tvPromptSub.setText("Pulsa en la costa para ver su nombre.");
             } else {
                 tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
@@ -688,10 +745,33 @@ public class MainActivity extends AppCompatActivity {
         }
         currentTarget = quizQueue.remove(0);
         jokerUsedThisQuestion = false;
-        btnHint.setText((categoryMode == 1 && selectedCcaaFilter == null) ? "Comodín (-50%)" : "Pista");
-        tvPromptLabel.setText("¿DÓNDE ESTÁ...?");
-        tvPromptMain.setText(currentTarget.name);
+        hintStageThisQuestion = 0;
+        mapView.clearEliminated();
+        mapView.setActiveCcaaFilter(selectedCcaaFilter);
+        btnHint.setText("Comodín 50%");
+        boolean askingCap = askCapitalsMode && (categoryMode == 0 || categoryMode == 1)
+                && currentTarget.capital != null && !currentTarget.capital.isEmpty();
+        tvPromptLabel.setText(askingCap ? "¿DÓNDE ESTÁ LA CAPITAL...?" : "¿DÓNDE ESTÁ...?");
+        tvPromptMain.setText(askingCap ? currentTarget.capital : currentTarget.name);
+        tvPromptSub.setVisibility(View.GONE);
+        tvPromptSub.setTextColor(Color.parseColor("#CBD5E1"));
         tvPromptSub.setText((categoryMode == 2 || categoryMode == 3) ? currentTarget.capital : "Capital: " + currentTarget.capital);
+    }
+
+    private String getSpainZoneHint(float x, float y) {
+        if (y > 540f && x < 260f) return "Islas Canarias";
+        if (x > 660f && y > 280f && y < 440f) return "Islas Baleares";
+        String ns = (y < 210f) ? "el norte" : (y > 410f ? "el sur" : "el centro");
+        String eo = (x < 280f) ? "oeste" : (x > 540f ? "este" : "");
+        return eo.isEmpty() ? (ns + " de España") : (ns + "-" + eo + " de España");
+    }
+
+    private void updateAskModeButton() {
+        if (btnAskMode == null) return;
+        btnAskMode.setText(askCapitalsMode ? "Preguntar: Capitales ⇄" : "Preguntar: Territorios ⇄");
+        int col = Color.parseColor(askCapitalsMode ? "#FACC15" : "#38BDF8");
+        btnAskMode.setTextColor(col);
+        btnAskMode.setStrokeColor(ColorStateList.valueOf(col));
     }
 
     private void onRegionTapped(RegionItem tapped) {
@@ -704,6 +784,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText(tapped.capital);
             } else if (categoryMode == 3) {
                 tvPromptLabel.setText("CORDILLERA / RELIEVE");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
+            } else if (categoryMode == 4) {
+                tvPromptLabel.setText("COSTA DE ESPAÑA");
                 tvPromptMain.setText(tapped.name);
                 tvPromptSub.setText(tapped.capital);
             } else {
@@ -721,7 +805,17 @@ public class MainActivity extends AppCompatActivity {
             soundEffects.playCorrect(streak);
             mapView.markSolved(tapped.id);
             if (streak == 3 || streak == 5 || streak == 8 || streak == 12) {
-                speak("¡Genial, " + displayName() + "! Llevas " + streak + " seguidas.");
+                int[] streakClips = {
+                        R.raw.voice_streak_1, R.raw.voice_streak_2, R.raw.voice_streak_3,
+                        R.raw.voice_streak_4, R.raw.voice_streak_5, R.raw.voice_streak_6,
+                        R.raw.voice_streak_7
+                };
+                int pick = streakClips[new java.util.Random().nextInt(streakClips.length)];
+                if (pick == lastStreakVoiceId) {
+                    pick = streakClips[(streak + 1) % streakClips.length];
+                }
+                lastStreakVoiceId = pick;
+                playVoiceClip(pick);
             }
             nextQuestion();
         } else {
@@ -744,7 +838,11 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 String dir = directionHint(tapped, currentTarget);
                 tvPromptSub.setText(playerAvatar + " Esa es " + tapped.name + ". ¡Casi, " + displayName() + "! Busca " + dir + ".");
-                speak("Casi, " + displayName() + ". Busca " + dir + ".");
+                if ((maxAllowedMistakes - mistakes) == 2) {
+                    playVoiceClip(R.raw.voice_low_lives);
+                } else {
+                    playDirectionVoice(dir);
+                }
             }
         }
     }
@@ -760,13 +858,13 @@ public class MainActivity extends AppCompatActivity {
             title = "¡ÁNIMO, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
             accent = Color.parseColor("#EF4444");
             extra = "Casi llegas al 5. ¡Repasa los fallos y verás cómo lo clavas!";
-            speak("Ánimo, " + displayName() + ". Repasa los fallos y lo conseguirás.");
+            playVoiceClip(R.raw.voice_try_again);
         } else {
             soundEffects.playVictory();
             ExplorerProfile ap = getActiveProfile();
-            float prevBest = (ap != null && categoryMode >= 0 && categoryMode < 4) ? ap.grades[categoryMode] : -1f;
+            float prevBest = (ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) ? ap.grades[categoryMode] : -1f;
             boolean isNewRecord = grade > prevBest;
-            if (isNewRecord && ap != null && categoryMode >= 0 && categoryMode < 4) {
+            if (isNewRecord && ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) {
                 ap.grades[categoryMode] = (float) grade;
                 saveProfiles();
                 refreshCategoryMedals();
@@ -777,25 +875,25 @@ public class MainActivity extends AppCompatActivity {
                 title = "¡APROBADO, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#4ADE80");
                 extra = "¡Bien luchado! Has superado el mapa.";
-                speak("¡Muy bien, " + displayName() + "! Has aprobado.");
+                playVoiceClip(R.raw.voice_win_ok);
             } else if (grade < 7.0) {
                 emoji = playerAvatar + "  ⭐⭐";
                 title = "¡BIEN, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#38BDF8");
                 extra = "¡Buen trabajo! Cada vez te lo sabes mejor.";
-                speak("¡Buen trabajo, " + displayName() + "!");
+                playVoiceClip(R.raw.voice_win_ok);
             } else if (grade < 9.0) {
                 emoji = playerAvatar + "  ⭐⭐";
                 title = "¡NOTABLE, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#A78BFA");
                 extra = "¡Genial! Dominas casi todo el mapa de España.";
-                speak("¡Notable, " + displayName() + "! Qué crack.");
+                playVoiceClip(R.raw.voice_win_high);
             } else {
                 emoji = playerAvatar + "  ⭐⭐⭐";
                 title = "¡SOBRESALIENTE, " + displayName().toUpperCase(Locale.forLanguageTag("es-ES")) + "!";
                 accent = Color.parseColor("#FACC15");
                 extra = "¡Eres un auténtico crack de la geografía!";
-                speak("¡Sobresaliente, " + displayName() + "! ¡Eres un auténtico crack!");
+                playVoiceClip(R.raw.voice_win_high);
             }
             if (isNewRecord) {
                 extra = "⭐ ¡NUEVO RÉCORD GUARDADO!\n" + extra;
@@ -852,17 +950,49 @@ public class MainActivity extends AppCompatActivity {
         pbProgress.setProgress(score);
     }
 
+    private void showRulesDialog(boolean startAfter) {
+        View overlay = findViewById(R.id.rules_overlay);
+        View card = findViewById(R.id.rules_overlay_card);
+        if (overlay == null) {
+            if (startAfter) setMode(true);
+            return;
+        }
+        android.widget.CheckBox cbDontShow = findViewById(R.id.cb_rules_dont_show);
+        MaterialButton btnAction = findViewById(R.id.btn_rules_action);
+        if (cbDontShow != null) {
+            cbDontShow.setVisibility(startAfter ? View.VISIBLE : View.GONE);
+            cbDontShow.setChecked(prefs.getBoolean("hide_rules_prompt", false));
+        }
+        if (btnAction != null) {
+            btnAction.setText(startAfter ? "¡Entendido, a jugar!" : "Cerrar");
+            attachAliveTouch(btnAction);
+            btnAction.setOnClickListener(v -> {
+                if (startAfter && cbDontShow != null && cbDontShow.isChecked()) {
+                    prefs.edit().putBoolean("hide_rules_prompt", true).apply();
+                }
+                overlay.setVisibility(View.GONE);
+                if (startAfter) setMode(true);
+            });
+        }
+        overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        showOverlayAnimated(overlay, card);
+    }
+
     private void showInfoDialog() {
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Atlas Vivo · Primaria v" + BuildConfig.VERSION_NAME)
-                .setMessage("Aplicación educativa 100 % offline para Primaria.\n\n"
-                        + "• Sin anuncios ni compras integradas.\n"
-                        + "• Sin registro ni recogida de datos personales (el nombre solo se guarda en tu dispositivo).\n"
-                        + "• 0 permisos del dispositivo.\n\n"
-                        + "Fuentes cartográficas: datos abiertos de dominio público (Natural Earth / cartografía abierta).\n\n"
-                        + "Desarrollo independiente (zeustata).")
-                .setPositiveButton("Entendido", null)
-                .show();
+        View overlay = findViewById(R.id.info_overlay);
+        View card = findViewById(R.id.info_overlay_card);
+        if (overlay == null) return;
+        TextView tvHeader = findViewById(R.id.tv_info_header);
+        if (tvHeader != null) {
+            tvHeader.setText("✦ LodeGeoQuest v" + BuildConfig.VERSION_NAME + " · Privacidad");
+        }
+        MaterialButton btnClose = findViewById(R.id.btn_info_close);
+        if (btnClose != null) {
+            attachAliveTouch(btnClose);
+            btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        }
+        overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        showOverlayAnimated(overlay, card);
     }
 
     private String displayName() {
@@ -883,6 +1013,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnSound = findViewById(R.id.btn_set_sound);
         MaterialButton btnVoice = findViewById(R.id.btn_set_voice);
         MaterialButton btnResetRanking = findViewById(R.id.btn_set_reset_ranking);
+        MaterialButton btnRules = findViewById(R.id.btn_set_rules);
         MaterialButton btnInfo = findViewById(R.id.btn_set_info);
         MaterialButton btnClose = findViewById(R.id.btn_set_close);
 
@@ -909,11 +1040,11 @@ public class MainActivity extends AppCompatActivity {
         });
         btnVoice.setOnClickListener(v -> {
             voiceEnabled = !voiceEnabled;
-            prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply();
+            prefs.edit().putBoolean("voice_enabled_v3", voiceEnabled).apply();
             if (!voiceEnabled && tts != null) {
                 tts.stop();
             } else {
-                speak("¡Hola " + displayName() + "! Voz activada.");
+                playVoiceClip(R.raw.voice_streak_1);
             }
             refreshLabels.run();
         });
@@ -930,7 +1061,13 @@ public class MainActivity extends AppCompatActivity {
                 saveProfiles();
                 refreshRankingCard();
                 overlay.setVisibility(View.GONE);
-                speak("Ranking puesto a cero.");
+            });
+        }
+        if (btnRules != null) {
+            attachAliveTouch(btnRules);
+            btnRules.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showRulesDialog(false);
             });
         }
         btnInfo.setOnClickListener(v -> {
@@ -940,6 +1077,21 @@ public class MainActivity extends AppCompatActivity {
         btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
         overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
         overlay.setVisibility(View.VISIBLE);
+    }
+
+    private void playVoiceClip(int rawResId) {
+        if (voiceEnabled && soundEffects != null && !soundEffects.isMuted()) {
+            soundEffects.playVoice(rawResId);
+        }
+    }
+
+    private void playDirectionVoice(String dir) {
+        if (dir == null) return;
+        String d = dir.toLowerCase(Locale.ROOT);
+        if (d.contains("norte")) playVoiceClip(R.raw.voice_north);
+        else if (d.contains("sur")) playVoiceClip(R.raw.voice_south);
+        else if (d.contains("oeste")) playVoiceClip(R.raw.voice_west);
+        else if (d.contains("este")) playVoiceClip(R.raw.voice_east);
     }
 
     private void speak(String text) {
@@ -992,7 +1144,7 @@ public class MainActivity extends AppCompatActivity {
         Collections.shuffle(quizQueue);
         pbProgress.setMax(activeRegions.size());
         pbProgress.setProgress(0);
-        speak("¡Vamos a repasar tus fallos, " + displayName() + "!");
+        playVoiceClip(R.raw.voice_review);
         nextQuestion();
     }
 
@@ -1010,7 +1162,7 @@ public class MainActivity extends AppCompatActivity {
                             o.optString("name", ""),
                             o.optString("avatar", "👦")
                     );
-                    for (int c = 0; c < 4; c++) {
+                    for (int c = 0; c < p.grades.length; c++) {
                         p.grades[c] = (float) o.optDouble("g" + c, -1.0);
                     }
                     profiles.add(p);
@@ -1047,7 +1199,7 @@ public class MainActivity extends AppCompatActivity {
                 o.put("id", p.id);
                 o.put("name", p.name);
                 o.put("avatar", p.avatar);
-                for (int c = 0; c < 4; c++) {
+                for (int c = 0; c < p.grades.length; c++) {
                     o.put("g" + c, p.grades[c]);
                 }
                 arr.put(o);
@@ -1073,13 +1225,13 @@ public class MainActivity extends AppCompatActivity {
         TextView tvTitle = findViewById(R.id.tv_ranking_title);
         TextView tvBody = findViewById(R.id.tv_ranking_body);
         if (tvTitle == null || tvBody == null) return;
-        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras"};
+        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Costas y Cabos"};
         String catLabel = (categoryMode >= 0 && categoryMode < catNames.length) ? catNames[categoryMode] : "Comunidades";
         tvTitle.setText("🏆 Ranking · " + catLabel);
 
         List<ExplorerProfile> ranked = new ArrayList<>();
         for (ExplorerProfile p : profiles) {
-            if (categoryMode >= 0 && categoryMode < 4 && p.grades[categoryMode] >= 0f) {
+            if (categoryMode >= 0 && categoryMode < p.grades.length && p.grades[categoryMode] >= 0f) {
                 ranked.add(p);
             }
         }
@@ -1278,7 +1430,6 @@ public class MainActivity extends AppCompatActivity {
             refreshCategoryMedals();
             refreshRankingCard();
             overlay.setVisibility(View.GONE);
-            speak("¡Hola " + displayName() + "! Vamos a descubrir España.");
         });
 
         overlay.setVisibility(View.VISIBLE);

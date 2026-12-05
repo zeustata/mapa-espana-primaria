@@ -53,7 +53,10 @@ public class SpainMapView extends View {
     private final List<Path> mountainLitPolys = new ArrayList<>();
     private final List<Path> mountainShadePolys = new ArrayList<>();
     private boolean mountainMode = false;
+    private List<RegionItem> coastItems = new ArrayList<>();
+    private boolean coastMode = false;
     private final Set<String> solvedIds = new HashSet<>();
+    private final Set<String> eliminatedIds = new HashSet<>();
     private final List<BurstParticle> particles = new ArrayList<>();
     private long lastAnimMs = 0L;
     private String selectedId = null;
@@ -415,7 +418,7 @@ public class SpainMapView extends View {
 
     private void spawnCelebration(String id) {
         RegionItem target = null;
-        List<RegionItem> source = mountainMode ? mountainItems : (riverMode ? riverItems : regions);
+        List<RegionItem> source = coastMode ? coastItems : (mountainMode ? mountainItems : (riverMode ? riverItems : regions));
         for (RegionItem r : source) {
             if (r.id.equals(id)) { target = r; break; }
         }
@@ -440,11 +443,25 @@ public class SpainMapView extends View {
 
     public void clearSolved() {
         solvedIds.clear();
+        eliminatedIds.clear();
         selectedId = null;
         wrongId = null;
         hintId = null;
         hintEndMs = 0L;
         invalidate();
+    }
+
+    public void setEliminatedIds(Set<String> ids) {
+        eliminatedIds.clear();
+        if (ids != null) eliminatedIds.addAll(ids);
+        invalidate();
+    }
+
+    public void clearEliminated() {
+        if (!eliminatedIds.isEmpty()) {
+            eliminatedIds.clear();
+            invalidate();
+        }
     }
 
     public void setOnZoomStateListener(OnZoomStateListener listener) {
@@ -493,7 +510,7 @@ public class SpainMapView extends View {
 
     public void setRiverMode(boolean enabled) {
         this.riverMode = enabled;
-        if (enabled) this.mountainMode = false;
+        if (enabled) { this.mountainMode = false; this.coastMode = false; }
         invalidate();
     }
 
@@ -600,7 +617,18 @@ public class SpainMapView extends View {
 
     public void setMountainMode(boolean enabled) {
         this.mountainMode = enabled;
-        if (enabled) this.riverMode = false;
+        if (enabled) { this.riverMode = false; this.coastMode = false; }
+        invalidate();
+    }
+
+    public void setCoasts(List<RegionItem> coasts) {
+        this.coastItems = coasts != null ? coasts : new ArrayList<>();
+        invalidate();
+    }
+
+    public void setCoastMode(boolean enabled) {
+        this.coastMode = enabled;
+        if (enabled) { this.riverMode = false; this.mountainMode = false; }
         invalidate();
     }
 
@@ -783,10 +811,11 @@ public class SpainMapView extends View {
         for (int i = 0; i < regions.size(); i++) {
             RegionItem item = regions.get(i);
             int baseColor = item.colorHex;
-            if (riverMode || mountainMode) {
+            if (riverMode || mountainMode || coastMode) {
                 fillPaint.setShader(physicalLandShader);
             } else {
-                boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+                boolean muted = (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa))
+                        || eliminatedIds.contains(item.id);
                 if (muted) {
                     fillPaint.setShader(null);
                     fillPaint.setColor(Color.parseColor("#CBD5E1"));
@@ -808,16 +837,16 @@ public class SpainMapView extends View {
             }
             for (Path p : regionPaths.get(i)) {
                 canvas.drawPath(p, fillPaint);
-                canvas.drawPath(p, (riverMode || mountainMode) ? physicalBorderPaint : strokePaint);
+                canvas.drawPath(p, (riverMode || mountainMode || coastMode) ? physicalBorderPaint : strokePaint);
                 // Respiración luminosa sutil en la región seleccionada o recién acertada
-                if (!riverMode && !mountainMode && (item.id.equals(selectedId) || solvedIds.contains(item.id))) {
+                if (!riverMode && !mountainMode && !coastMode && (item.id.equals(selectedId) || solvedIds.contains(item.id))) {
                     float breath = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f);
                     coastHaloPaint.setStrokeWidth(3.0f + breath * 2.5f);
                     coastHaloPaint.setColor(Color.argb(Math.round(65 + breath * 95), 255, 255, 255));
                     canvas.drawPath(p, coastHaloPaint);
                 }
             }
-            if (!riverMode && !mountainMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
+            if (!riverMode && !mountainMode && !coastMode && ("ceuta".equals(item.id) || "melilla".equals(item.id))) {
                 fillPaint.setShader(null);
                 int dotColor = item.id.equals(wrongId) ? Color.parseColor("#EF4444")
                         : (solvedIds.contains(item.id) ? Color.parseColor("#22C55E")
@@ -830,7 +859,7 @@ public class SpainMapView extends View {
         fillPaint.setShader(null);
 
         // Brisa de luz solar suave sobre las Comunidades y Provincias (respiración viva sin mover fronteras)
-        if (!riverMode && !mountainMode) {
+        if (!riverMode && !mountainMode && !coastMode) {
             float landSweep = ((seaPhase * 24f) % 1100f) - 120f;
             fillPaint.setShader(new LinearGradient(
                     landSweep, 20f, landSweep + 140f, 180f,
@@ -850,7 +879,8 @@ public class SpainMapView extends View {
             RegionItem selectedRiver = null;
             for (int i = 0; i < riverItems.size(); i++) {
                 RegionItem item = riverItems.get(i);
-                boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+                boolean muted = (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa))
+                        || eliminatedIds.contains(item.id);
                 boolean isTributary = item.capital != null && item.capital.startsWith("Afluente");
                 int outerColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0369A1");
                 int innerColor = muted ? Color.parseColor("#CBD5E1")
@@ -930,9 +960,10 @@ public class SpainMapView extends View {
                 boolean isValley = "valley".equals(item.ccaa);
                 boolean isHigh = "high".equals(item.ccaa);
 
-                int litCol = isValley ? Color.parseColor("#6686EFAC") : Color.parseColor("#D8B088");
-                int shadeCol = isValley ? Color.parseColor("#784ADE80") : Color.parseColor("#8C5228");
-                int ridgeCol = isValley ? Color.parseColor("#15803D") : Color.parseColor("#5C2D0C");
+                boolean isEliminated = eliminatedIds.contains(item.id);
+                int litCol = isEliminated ? Color.parseColor("#CBD5E1") : (isValley ? Color.parseColor("#6686EFAC") : Color.parseColor("#D8B088"));
+                int shadeCol = isEliminated ? Color.parseColor("#94A3B8") : (isValley ? Color.parseColor("#784ADE80") : Color.parseColor("#8C5228"));
+                int ridgeCol = isEliminated ? Color.parseColor("#64748B") : (isValley ? Color.parseColor("#15803D") : Color.parseColor("#5C2D0C"));
                 if (item.id.equals(wrongId)) {
                     litCol = Color.parseColor("#FCA5A5");
                     shadeCol = Color.parseColor("#DC2626");
@@ -1006,6 +1037,57 @@ public class SpainMapView extends View {
             labelHaloPaint.setStrokeWidth(4.0f);
             if (selectedMountain != null) {
                 drawFloatingBubble(canvas, selectedMountain);
+            }
+        } else if (coastMode) {
+            RegionItem selectedCoast = null;
+            for (int i = 0; i < coastItems.size(); i++) {
+                RegionItem item = coastItems.get(i);
+                if (item.polygons.isEmpty() || item.polygons.get(0).length < 2) continue;
+                float px = item.polygons.get(0)[0];
+                float py = item.polygons.get(0)[1];
+                boolean isElim = eliminatedIds.contains(item.id);
+                boolean isCabo = "cabo".equals(item.ccaa);
+                int col = isElim ? Color.parseColor("#94A3B8")
+                        : (item.id.equals(wrongId) ? Color.parseColor("#EF4444")
+                        : (solvedIds.contains(item.id) ? Color.parseColor("#22C55E")
+                        : (item.id.equals(selectedId) ? Color.parseColor("#FDE047")
+                        : (isCabo ? Color.parseColor("#F59E0B") : Color.parseColor("#06B6D4")))));
+                if (item.id.equals(selectedId)) selectedCoast = item;
+
+                if (!isElim) {
+                    float cPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + i * 0.8f);
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(Color.argb(Math.round((1f - cPulse) * 150f), Color.red(col), Color.green(col), Color.blue(col)));
+                    canvas.drawCircle(px, py, 8f + cPulse * 6f, fillPaint);
+                    fillPaint.setAlpha(255);
+                }
+                fillPaint.setShader(null);
+                fillPaint.setColor(col);
+                canvas.drawCircle(px, py, isElim ? 5.5f : 7.5f, fillPaint);
+                canvas.drawCircle(px, py, isElim ? 5.5f : 7.5f, strokePaint);
+            }
+            labelPaint.setTextSize(12.5f);
+            labelHaloPaint.setTextSize(12.5f);
+            labelHaloPaint.setStrokeWidth(3.6f);
+            List<RectF> placedCoastLabels = new ArrayList<>();
+            for (RegionItem item : coastItems) {
+                if (item.id.equals(selectedId)) continue;
+                if (showLabels || solvedIds.contains(item.id)) {
+                    String shortName = item.name
+                            .replace("Cabo de la ", "")
+                            .replace("Cabo de ", "")
+                            .replace("Punta de ", "")
+                            .replace("Golfo de ", "G. ")
+                            .replace("Estrecho de ", "Est. ")
+                            .replace("Bahía de ", "B. ");
+                    drawNonOverlappingLabel(canvas, shortName, item.labelX, item.labelY, placedCoastLabels, 12.5f);
+                }
+            }
+            labelPaint.setTextSize(13f);
+            labelHaloPaint.setTextSize(13f);
+            labelHaloPaint.setStrokeWidth(4.0f);
+            if (selectedCoast != null) {
+                drawFloatingBubble(canvas, selectedCoast);
             }
         } else {
             // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
@@ -1081,7 +1163,7 @@ public class SpainMapView extends View {
             long now = System.currentTimeMillis();
             if (now < hintEndMs) {
                 RegionItem hintTarget = null;
-                List<RegionItem> source = mountainMode ? mountainItems : (riverMode ? riverItems : regions);
+                List<RegionItem> source = coastMode ? coastItems : (mountainMode ? mountainItems : (riverMode ? riverItems : regions));
                 for (RegionItem r : source) {
                     if (hintId.equals(r.id)) {
                         hintTarget = r;
@@ -1323,6 +1405,25 @@ public class SpainMapView extends View {
         float mx = pt[0];
         float my = pt[1];
 
+        if (coastMode) {
+            RegionItem closest = null;
+            double bestDist = 28.0;
+            for (RegionItem item : coastItems) {
+                if (item.polygons.isEmpty() || item.polygons.get(0).length < 2) continue;
+                float px = item.polygons.get(0)[0];
+                float py = item.polygons.get(0)[1];
+                double d = Math.hypot(mx - px, my - py);
+                if (d < bestDist) {
+                    bestDist = d;
+                    closest = item;
+                }
+            }
+            if (closest != null) {
+                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                tapListener.onRegionTapped(closest);
+            }
+            return;
+        }
         if (mountainMode) {
             RegionItem closest = null;
             double bestDist = 26.0;

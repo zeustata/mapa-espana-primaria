@@ -277,3 +277,46 @@
 
 ## Hito v0.9.35 (build 53 · 2026-12-05) — Fix Anti-Temblor en Título «LodeGeoQuest»
 - **Renderizado sedoso (`MainActivity.java`):** retirada la escala de `tv_app_title` (evitando *hinting* subpíxel en cada fotograma) para dejar el latido de escala exclusivamente en la estrella `✦` mientras `LodeGeoQuest` respira en color sincronizado sin vibración.
+
+
+## Hito v0.9.36 (build 54 · 2026-12-05) — Experiencia Sonora Limpia (Voz TTS Opcional y Natural)
+- **Audio sin ruido robótico (`MainActivity.java`):** desactivada la voz TTS por defecto (`voice_enabled_v2 = false`) para priorizar los efectos musicales alegres de marimba (`SoundPool`), ajustado `pitch = 1.00f` y `rate = 1.02f` para quien la active voluntariamente en `⚙️ Ajustes`, y eliminadas las locuciones intrusivas al guardar perfil o resetear ranking.
+
+
+## Hito v0.9.37 (build 55 · 2026-12-05) — Voz Femenina Cálida y Natural 100 % Offline (10 Clips Neuronales)
+- **Audio de estudio sin TTS robótico (`res/raw/voice_*.mp3`, `SoundEffects.java`, `MainActivity.java`):** generados 10 clips neuronales en español de España (`es-ES-ElviraNeural`, ~240 KB en total, 100 % offline y 0 permisos) para rachas, pistas direccionales (*norte, sur, este, oeste*) y finales de partida, reproducidos con `MediaPlayer` limpio y activados por defecto (`voice_enabled_v3 = true`).
+
+
+## Hito v0.9.38 (build 56 · 2026-12-05) — Repertorio Emotivo Completo de Voz Femenina (16 Clips con Prosodia)
+- **Expresividad y variedad (`res/raw/voice_*.mp3`, `MainActivity.java`):** ampliados a 16 clips neuronales (`es-ES-ElviraNeural`) con prosodia ajustada por emoción (7 frases alegres de racha con selector aleatorio sin repeticiones, 4 pistas direccionales con empatía cariñosa, aviso de suspense al quedar 2 vidas, repaso conjunto y 3 finales emotivos).
+
+
+## Hito v0.9.39 (build 57 · 2026-12-05) — Modo Capitales Simbiótico en Comunidades y Provincias
+- **Conmutador de 1 toque (`activity_main.xml`, `MainActivity.java`):** añadida la pastilla `btn_ask_mode` (`Preguntar: Territorios ⇄` / `Preguntar: Capitales ⇄`) visible únicamente en **Comunidades** y **Provincias**, permitiendo practicar tanto territorios como capitales oficiales sobre los mismos mapas calibrados sin añadir ruido al selector de Temas.
+
+
+## Hito v0.9.40 (build 58 · 2026-12-05) — Fix Visibilidad del Comodín (-50 %) y Pista en Modo Jugar
+- **Corrección (`MainActivity.java`):** restaurada la visibilidad de `tvPromptSub` en color dorado (`#FACC15`) al pulsar **Comodín (-50 %)** o **Pista**, ocultándolo automáticamente al pasar a la siguiente pregunta o al regresar a Explorar.
+
+
+## Hito v0.9.41 (build 59 · 2026-12-05) — Comodín Visual en Mapa y Pista Pedagógica en 2 Fases
+- **Comodín visual real (`MainActivity.java`):** en Provincias (Toda España), pulsar **Comodín (-50 %)** ilumina únicamente la Comunidad Autónoma correspondiente (atenuando el resto en gris durante esa pregunta) y muestra su nombre en dorado.
+- **Pista pedagógica inteligente (2 toques):** el 1.er toque ofrece una pista real sin revelar el lugar exacto (capital, zona de España, vertiente o pico más alto); el 2.º toque (`Ver mapa (-50 %)`) lanza el brillo dorado en el mapa ponderando el acierto a `0,5` puntos.
+
+
+## Hito v0.9.42 (build 60 · 2026-12-05) — Comodín 50 % Universal en Todos los Juegos
+- **Mecánica unificada (`SpainMapView.java`, `MainActivity.java`):** añadido `eliminatedIds` en `SpainMapView` para apagar en gris el 50 % de las opciones incorrectas al pulsar **`Comodín 50%`** en **Comunidades**, **Provincias**, **Ríos** y **Cordilleras** (en Provincias a nivel nacional ilumina únicamente su Comunidad Autónoma), ponderando el acierto a `0,5` puntos sin revelar jamás la respuesta exacta.
+
+
+## Hito v0.9.43 (build 61 · 2026-12-05) — Panel Propio Liquid Glass de Reglas, Puntuaciones y Privacidad
+- **Cero diálogos genéricos (`activity_main.xml`, `MainActivity.java`):** sustituido el `AlertDialog` de «Acerca de» por `info_overlay` (tarjeta cristal nocturna animada con scroll) detallando las **Reglas y Puntuaciones** (`+1,0`, Comodín 50 % `+0,5`, vidas, calificaciones y Ranking familiar) junto con la **Privacidad y atribución Natural Earth**.
+
+
+## Hito v0.9.44 (build 62 · 2026-12-05) — Reglas Separadas en Ajustes y Auto-Prompt Opcional al Pulsar «JUGAR»
+- **Separación limpia (`activity_main.xml`, `MainActivity.java`):** divididos en `⚙️ Ajustes` los botones **`🎮 Reglas y Puntuaciones`** (`rules_overlay`) y **`Acerca de y Privacidad`** (`info_overlay`).
+- **Auto-prompt inteligente al jugar:** al pulsar **`▶ JUGAR`** aparece `rules_overlay` con la casilla **`No volver a mostrar al pulsar Jugar`** (`hide_rules_prompt` en `SharedPreferences`) y el botón verde **`¡Entendido, a jugar!`**.
+
+
+## Hito v0.9.45 (build 63 · 2026-12-05) — 5.º Tema: Costas, Cabos y Golfos de España (16 Accidentes de Primaria)
+- **Cartografía costera (`assets/spain_coasts.json`, `ic_coast_anchor.xml`, `SpainMapData.java`):** incorporados los 16 accidentes costeros oficiales de 5.º–6.º de Primaria (10 Cabos en dorado `#F59E0B` + 6 Golfos/Estrechos/Deltas en aguamarina `#06B6D4`).
+- **Integración completa (`SpainMapView.java`, `activity_main.xml`, `MainActivity.java`):** marcadores costeros con pulso luminoso y radio táctil amplio (`28`), botón **`Costas, Cabos y Golfos`** en `topic_overlay`, niveles Básico (`8`) / Normal (`12`) / Experto (`16`), **Comodín 50 %** y 5.ª categoría propia en el **Ranking familiar**.

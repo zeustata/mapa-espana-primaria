@@ -224,6 +224,23 @@
                     app:iconTint="#FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ask_mode"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="5dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="Preguntar: Territorios ⇄"
+                    android:textColor="#38BDF8"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="9dp"
+                    app:strokeColor="#38BDF8" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_province_zone"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
@@ -788,6 +805,23 @@
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_set_rules"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="start|center_vertical"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="🎮 Reglas y Puntuaciones"
+                    android:textColor="#FACC15"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1E293B"
+                    app:cornerRadius="10dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_set_info"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -958,6 +992,26 @@
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pick_coasts"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Costas, Cabos y Golfos · 16 accidentes"
+                    android:textColor="#F8FAFC"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1E293B"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_coast_anchor"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="20dp"
+                    app:iconTint="#06B6D4" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_pick_close"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -971,6 +1025,151 @@
                     app:backgroundTint="#162238"
                     app:cornerRadius="10dp" />
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Panel propio Liquid Glass de Privacidad -->
+    <FrameLayout
+        android:id="@+id/info_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B8020617"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/info_overlay_card"
+            android:layout_width="440dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginVertical="16dp"
+            app:cardBackgroundColor="#F50F172A"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="18dp"
+            app:strokeColor="#38BDF8"
+            app:strokeWidth="1.8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="14dp">
+
+                <TextView
+                    android:id="@+id/tv_info_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="✦ LodeGeoQuest · Acerca de y Privacidad"
+                    android:textColor="#4ADE80"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="• Aplicación educativa 100 % offline para Primaria.\n• Sin anuncios ni compras integradas.\n• Sin registro ni recogida de datos personales (los perfiles solo se guardan en tu dispositivo).\n• 0 permisos del dispositivo (Política de Familias).\n• Cartografía abierta: Natural Earth (dominio público).\n• Desarrollo independiente (zeustata)."
+                    android:textColor="#E2E8F0"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_info_close"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Entendido"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#0284C7"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Panel propio Liquid Glass de Reglas y Puntuaciones (también auto-prompt al pulsar JUGAR) -->
+    <FrameLayout
+        android:id="@+id/rules_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B8020617"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/rules_overlay_card"
+            android:layout_width="450dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginVertical="14dp"
+            app:cardBackgroundColor="#F50F172A"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="18dp"
+            app:strokeColor="#FACC15"
+            app:strokeWidth="1.8dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="14dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="🎮 Reglas y Puntuaciones"
+                        android:textColor="#FACC15"
+                        android:textSize="15.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="• Acierto limpio: +1,0 punto y suma racha 🔥.\n• Comodín 50%: descarta la mitad del mapa (o ilumina la Comunidad en Provincias); el acierto suma +0,5 puntos.\n• Vidas (❤️): cada fallo resta 1 vida. Si ya no puedes llegar al 5,0, termina la partida para que repases tus fallos.\n• Notas: 5–6 Aprobado · 6–7 Bien · 7–9 Notable · 9–10 Sobresaliente.\n• Ranking familiar: guarda las mejores notas de cada explorador."
+                        android:textColor="#E2E8F0"
+                        android:textSize="11.5sp" />
+
+                    <CheckBox
+                        android:id="@+id/cb_rules_dont_show"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:buttonTint="#38BDF8"
+                        android:text="No volver a mostrar al pulsar Jugar"
+                        android:textColor="#CBD5E1"
+                        android:textSize="11.5sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_rules_action"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="¡Entendido, a jugar!"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#16A34A"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </ScrollView>
         </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 </FrameLayout>
