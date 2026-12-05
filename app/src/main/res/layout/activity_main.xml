@@ -5,19 +5,17 @@
     android:layout_height="match_parent"
     android:background="#0F172A">
 
-<LinearLayout
+<FrameLayout
     android:id="@+id/root_landscape"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F172A"
-    android:baselineAligned="false"
-    android:orientation="horizontal">
+    android:background="#0F172A">
 
-    <!-- Zona principal izquierda: Mapa interactivo de España (~72 %) -->
+    <!-- Mapa a pantalla completa 100 % (mar vivo de borde a borde) -->
     <FrameLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="2.6">
+        android:id="@+id/map_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
         <com.zeustata.mapaespana.ui.SpainMapView
             android:id="@+id/spain_map_view"
@@ -29,8 +27,9 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="10dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="58dp"
+            android:layout_marginTop="10dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
@@ -49,17 +48,22 @@
             app:iconTint="#0F172A" />
     </FrameLayout>
 
-    <!-- Panel lateral derecho: adaptativo (Explorar sin scroll / HUD limpio en Jugar) -->
+    <!-- Panel flotante Liquid Glass superpuesto sobre el mar -->
     <ScrollView
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:background="@drawable/bg_panel_root"
-        android:fillViewport="true">
+        android:id="@+id/side_panel"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="10dp"
+        android:background="@drawable/bg_panel_floating_glass"
+        android:elevation="12dp"
+        android:fillViewport="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="10dp"
             android:paddingVertical="8dp">
@@ -68,19 +72,25 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tv_app_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:letterSpacing="0.04"
                     android:maxLines="1"
-                    android:text="Atlas Vivo"
+                    android:shadowColor="#6638BDF8"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="8"
+                    android:text="✦ GeoQuest"
                     android:textColor="#F8FAFC"
-                    android:textSize="17sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
@@ -102,130 +112,58 @@
                     app:iconTint="#E2E8F0" />
             </LinearLayout>
 
-            <!-- Cuadrícula 2x2 de Temas (visible en Explorar, oculta en Jugar) -->
+            <!-- Pastilla fina Liquid Glass de Perfil -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_profile_chip"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/bg_chip_glass"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="0dp"
+                android:text="👦 ¡Hola, Usuario!  ✎"
+                android:textColor="#F1F5F9"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null"
+                app:cornerRadius="14dp"
+                app:strokeWidth="0dp" />
+
+            <!-- Desplegable compacto de Temas (escalable a futuros temas, oculto en Jugar) -->
             <LinearLayout
                 android:id="@+id/container_explore_topics"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="5dp"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_topic_picker"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cat_ccaa"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="4dp"
-                        android:text="Comunidades"
-                        android:textColor="#FFFFFF"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#0284C7"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_map_ccaa"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp"
-                        app:iconSize="18dp"
-                        app:iconTint="#FFFFFF" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cat_provinces"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="4dp"
-                        android:text="Provincias"
-                        android:textColor="#CBD5E1"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#1E293B"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_pin_provinces"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp"
-                        app:iconSize="18dp"
-                        app:iconTint="#CBD5E1" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cat_rivers"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="4dp"
-                        android:text="Ríos"
-                        android:textColor="#CBD5E1"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#1E293B"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_waves_rivers"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp"
-                        app:iconSize="18dp"
-                        app:iconTint="#CBD5E1" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cat_mountains"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="4dp"
-                        android:text="Cordilleras"
-                        android:textColor="#CBD5E1"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#1E293B"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_mountain_relief"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp"
-                        app:iconSize="18dp"
-                        app:iconTint="#CBD5E1" />
-                </LinearLayout>
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_btn_topic_alive"
+                    android:gravity="center"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
+                    android:text="Tema: Comunidades  ▾"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_map_ccaa"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="18dp"
+                    app:iconTint="#FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_province_zone"
@@ -282,14 +220,15 @@
                     app:strokeColor="#FACC15" />
             </LinearLayout>
 
-            <!-- Tarjeta de pregunta o información -->
+            <!-- Tarjeta compacta de pregunta o información -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="6dp"
                 android:background="@drawable/bg_panel_card"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp">
 
                 <TextView
                     android:id="@+id/tv_prompt_label"
@@ -320,25 +259,58 @@
                     android:textSize="11.5sp" />
             </LinearLayout>
 
-            <!-- Botón protagonista para arrancar partida (oculto durante el juego) -->
+            <!-- Botón protagonista vivo para arrancar partida (con respiración suave) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_mode_play"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginBottom="8dp"
+                android:layout_height="40dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_btn_play_alive"
+                android:elevation="6dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="JUGAR"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#16A34A"
+                app:backgroundTint="@null"
                 app:cornerRadius="14dp"
                 app:icon="@drawable/ic_play"
                 app:iconGravity="textStart"
                 app:iconPadding="6dp"
                 app:iconSize="18dp"
                 app:iconTint="#FFFFFF" />
+
+            <!-- Mini-podio de Ranking del tema actual (visible en Modo Explorar) -->
+            <LinearLayout
+                android:id="@+id/card_ranking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_panel_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tv_ranking_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="🏆 Ranking · Comunidades"
+                    android:textColor="#FACC15"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_ranking_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="2dp"
+                    android:text="¡Juega para estrenar el podio!"
+                    android:textColor="#CBD5E1"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <!-- HUD limpio de partida (solo visible en Modo Jugar) -->
             <LinearLayout
@@ -435,7 +407,7 @@
                 android:textSize="9.5sp" />
         </LinearLayout>
     </ScrollView>
-</LinearLayout>
+</FrameLayout>
 
     <!-- Banner arcade de resultado final (PERDISTE / APROBADO / BIEN / NOTABLE / SOBRESALIENTE) -->
     <FrameLayout
@@ -593,10 +565,24 @@
                     android:id="@+id/tv_profile_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tu perfil · Atlas Vivo"
+                    android:text="Exploradores · Atlas Vivo"
                     android:textColor="#F8FAFC"
-                    android:textSize="16sp"
+                    android:textSize="15.5sp"
                     android:textStyle="bold" />
+
+                <!-- Selector rápido de perfiles existentes + botón Nuevo -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/row_existing_profiles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
 
                 <EditText
                     android:id="@+id/et_profile_name"
@@ -625,6 +611,23 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_profile_delete"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="Borrar"
+                        android:textColor="#FCA5A5"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#3B1520"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_profile_cancel"
@@ -749,6 +752,23 @@
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_set_reset_ranking"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="start|center_vertical"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="Resetear ranking"
+                    android:textColor="#FCA5A5"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#2B1420"
+                    app:cornerRadius="10dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_set_info"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -777,6 +797,159 @@
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     app:backgroundTint="#0284C7"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Selector propio de Temas (cristal nocturno Atlas Vivo, adiós AlertDialog blanco) -->
+    <FrameLayout
+        android:id="@+id/topic_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B8020617"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/topic_overlay_card"
+            android:layout_width="420dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="#F50F172A"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="18dp"
+            app:strokeColor="#38BDF8"
+            app:strokeWidth="1.8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:text="Elige tu aventura en España"
+                    android:textColor="#F8FAFC"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_ccaa"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Comunidades\n19 territorios"
+                        android:textColor="#F8FAFC"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_map_ccaa"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="#38BDF8" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_provinces"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Provincias\n50 capitales"
+                        android:textColor="#F8FAFC"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_pin_provinces"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="#F472B6" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_rivers"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Ríos\n32 cauces"
+                        android:textColor="#F8FAFC"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_waves_rivers"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="#38BDF8" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_mountains"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Cordilleras\n18 relieves"
+                        android:textColor="#F8FAFC"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_mountain_relief"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="#F59E0B" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pick_close"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Cerrar"
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#162238"
                     app:cornerRadius="10dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

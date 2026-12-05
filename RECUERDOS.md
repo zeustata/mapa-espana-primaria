@@ -147,3 +147,103 @@
 ## Hito v0.9.11 (build 29 · 2026-12-04) — Salto Profesional Fase 1: 9 Iconos Vectoriales Propios y Panel de Ajustes Integrado
 - **Iconografía vectorial uniforme (`res/drawable/ic_*.xml`):** sustituidos todos los emojis de los botones de interfaz por 9 `VectorDrawable` propios (`ic_settings`, `ic_map_ccaa`, `ic_pin_provinces`, `ic_waves_rivers`, `ic_mountain_relief`, `ic_play`, `ic_hint`, `ic_back`, `ic_center`) con tinte dinámico activo/inactivo.
 - **Panel propio de Ajustes (`settings_overlay` en `activity_main.xml` + `MainActivity.java`):** sustituido el `AlertDialog` nativo genérico por una tarjeta propia con el mismo estilo visual nocturno de Atlas Vivo (Perfil, Sonidos, Voz guía e Info).
+
+
+## Hito v0.9.12 (build 30 · 2026-12-05) — Calibración Cartográfica, Melilla, Tramuntana y Rediseño Atlas Físico de Ríos y Cordilleras
+- **Melilla en tierra firme (`assets/spain_ccaa.json`):** recolocada exactamente en el cabo de Tres Forcas (`431.5, 667.0`) sobre la costa de Marruecos para que deje de flotar en el mar de Alborán.
+- **Relieve y Cordilleras de Atlas Físico (`assets/spain_mountains.json`, `SpainMapView.java`):**
+  - Recolocada la **Serra de Tramuntana** sobre la costa noroeste real de Mallorca (antes desplazada al mar).
+  - Diferenciadas visualmente las **Depresiones del Ebro y del Guadalquivir** (`ccaa: "valley"`) como cuencas verdes suaves sin pico de montaña.
+  - Sustituidas las barras rígidas por un perfil hipsométrico afinado hacia los extremos (más ancho en el centro y fino en las puntas) con cresta fina y marcador de cumbre proporcionado.
+  - Recalibradas las 18 etiquetas (`11sp`) para eliminar solapes entre *Cantábrica / Picos de Europa*, *Macizo Galaico / Montes de León*, *Ibérico / Depresión del Ebro* y *Depresión del Guadalquivir / Penibética*.
+- **Ríos con grosor progresivo y cauces calibrados (`assets/spain_rivers.json`, `SpainMapView.java`):**
+  - Trazado fluvial progresivo (nace fino y se ensancha hacia la desembocadura; afluentes más finos) para eliminar el aspecto de tubería uniforme.
+  - Prolongados y suavizados los cauces de *Guadalquivir, Guadalete, Guadalhorce, Almanzora, Odiel, Turia, Mijares* y *Júcar* hasta su costa real.
+  - Recalibradas las 32 etiquetas (`10.5sp`) y elevado el topónimo `MAR CANTÁBRICO` (`y = 28`) para cero colisiones en Nivel Experto.
+
+
+## Hito v0.9.13 (build 31 · 2026-12-05) — Alineación Exacta de Provincias con Portugal/Francia y Pastilla de Perfil Visible
+- **Encaje sellado en Provincias (`assets/spain_provinces.json`):** aplicada transformación afín exacta del marco peninsular de Provincias al de CCAA (`[66.6, 27.1, 797.1, 615.4]`), eliminando la rendija azul entre Portugal y las provincias fronterizas.
+- **Perfil siempre a mano (`activity_main.xml`, `MainActivity.java`):** recuperada la pastilla compacta clickable (`btn_profile_chip`, `👦 ¡Hola, Nombre! ✎`) justo debajo de `Atlas Vivo` en el panel lateral, manteniendo también el acceso desde `⚙️ Ajustes`.
+
+
+## Hito v0.9.14 (build 32 · 2026-12-05) — Multiusuario 100 % Offline, Rescate de Perfil y Ranking por Tema
+- **Multiusuario local (`MainActivity.java`, `activity_main.xml`):**
+  - Persistencia de múltiples exploradores en `SharedPreferences` (`profiles_json`, `active_profile_id`) con rescate automático del usuario y récords anteriores (`player_name`, `best_grade_0..3`).
+  - Pastilla superior (`btn_profile_chip`) ya inicializada en `onCreate` y operativa desde el arranque; al pulsarla abre `profile_overlay` con selector horizontal de perfiles existentes + botón **`+ Nuevo`** para crear hermanos/alumnos con su propio nombre, avatar y medallas independientes.
+- **Tarjeta de Ranking dinámico (`card_ranking` debajo de `▶ JUGAR`):** muestra en vivo el podio Top 3 del tema seleccionado (**Comunidades**, **Provincias**, **Ríos** o **Cordilleras**), destacando al explorador activo (`★`) y ocultándose automáticamente durante la partida.
+
+
+## Hito v0.9.15 (build 33 · 2026-12-05) — Recorte Adaptativo del Mapa en Móviles Panorámicos (1,32:1)
+- **Encuadre exacto en cualquier pantalla (`activity_main.xml`, `MainActivity.java`):** cálculo dinámico del ancho de `map_container` en `OnLayoutChangeListener` ajustado a la proporción real del mapa (`altura × 1,32`), con topes de seguridad (`<= 72 %` del ancho total y mínimo `220 dp` para `side_panel`). En móviles panorámicos (20:9) elimina las franjas de mar sobrante y el corte de Argelia, cediendo ese espacio al panel lateral derecho para que botones y Ranking respiren sin recortes ni encogimientos.
+
+
+## Hito v0.9.16 (build 34 · 2026-12-05) — Etiquetas Más Grandes en Ríos y Cordilleras con Anti-Colisión
+- **Legibilidad mejorada (`SpainMapView.java`):** aumentadas las etiquetas de **Ríos** a `13.5` (halo `3.8`) y **Cordilleras** a `14.5` (halo `4.2`), añadiendo `drawNonOverlappingLabel(...)` para desplazar automáticamente cualquier etiqueta que choque con otra y mantener cero solapes incluso en Nivel Experto.
+
+
+## Hito v0.9.17 (build 35 · 2026-12-05) — Desplegable Compacto de Temas (Escalable) y Panel Limpio Sin Medallas
+- **Selector único de temas (`activity_main.xml`, `MainActivity.java`):** sustituida la cuadrícula de 4 botones por un único botón desplegable **`Tema: Comunidades ▾`** (`btn_topic_picker`) con icono vectorial dinámico, liberando ~100 dp verticales en el panel lateral para que quepan Perfil, Tema, Explorar, **▶ JUGAR** y **Ranking** incluso en móviles horizontales y preparando la app para futuros temas.
+- **Limpieza visual:** eliminadas las medallas (`🥇 🥈 🥉`) de los botones de temas, quedando centralizadas en la tarjeta de **Ranking**.
+
+
+## Hito v0.9.18 (build 36 · 2026-12-05) — Encuadre Ceñido a España (+15 % de Tamaño y Centrado Exacto)
+- **Cámara ajustada al territorio real (`SpainMapView.java`, `MainActivity.java`):** encuadre base reducido de `1000 × 760` a `866 × 740` (`x: 4..870`, `y: 12..752`), eliminando el sobrante de Francia, Argelia y mar derecho para agrandar y centrar España automáticamente en móvil y tablet.
+
+
+## Hito v0.9.19 (build 37 · 2026-12-05) — Canarias Elevadas y Recorte Inferior de África (+9 % Extra)
+- **Máximo aprovechamiento vertical (`spain_ccaa.json`, `spain_provinces.json`, `spain_mountains.json`, `SpainMapView.java`, `MainActivity.java`):** elevadas las Islas Canarias, el Teide y su recuadro táctil `48 px` (`y: 576..694`) y recortado el encuadre vertical de la cámara a `682 px` (`y: 14..696`), comiendo la franja inferior de África y ampliando la Península otro ~9 % manteniendo Ceuta y Melilla intactas.
+
+
+## Hito v0.9.20 (build 38 · 2026-12-05) — Salto Estético «Atlas Vivo»: Respiración, Háptica, Botones Cristal y Selector Nocturno de Temas
+- **Interfaz viva (`bg_btn_play_alive.xml`, `bg_btn_topic_alive.xml`, `bg_chip_glass.xml`, `MainActivity.java`):**
+  - Botones con degradado luminoso y borde cristal, respiración continua (*breathing* `1.00 ↔ 1.028`) en **`▶ JUGAR`**, efecto muelle elástico al presionar (`0.95 → 1.00`) y vibración háptica táctil (`KEYBOARD_TAP`, 0 permisos).
+- **Selector propio de Temas (`topic_overlay` en `activity_main.xml` + `MainActivity.java`):** sustituido el `AlertDialog` blanco por una tarjeta nocturna cristal con cuadrícula 2×2 animada (*fade + pop*), iconos vectoriales y subtítulos.
+- **Gestión completa de usuarios y ranking:** nombre por defecto cambiado a **`Usuario`**, añadido botón **`Borrar`** en `profile_overlay` y botón **`Resetear ranking`** en `settings_overlay`.
+
+
+## Hito v0.9.21 (build 39 · 2026-12-05) — Acabado Liquid Glass, Respiración Sedosa y Mar con Reflejos Solares
+- **Liquid Glass real (`bg_panel_card.xml`, `bg_btn_play_alive.xml`, `bg_btn_topic_alive.xml`, `bg_chip_glass.xml`):** capas `<layer-list>` con reflejo especular cristalino superior y bordes luminosos.
+- **Respiración sin tirones y perfil fino (`activity_main.xml`, `MainActivity.java`):** `AnimatorSet` con `AccelerateDecelerateInterpolator` (`1.00 ↔ 1.022`) con pausa limpia al pulsar, `clipChildren="false"` en el panel lateral y pastilla de perfil adelgazada a `28 dp` (`11sp`).
+- **Mar vivo (`SpainMapView.java`):** oleaje más visible y fluido con destellos solares (*sun glints*) que respiran suavemente sobre el agua.
+
+
+## Hito v0.9.22 (build 40 · 2026-12-05) — Fix Opacidad 100 % en Polígonos tras Reflejos del Mar
+- **Corrección quirúrgica (`SpainMapView.java`):** restaurado `fillPaint.setAlpha(255)` al finalizar `drawAnimatedSeaWaves` para que las Comunidades y Provincias se dibujen siempre 100 % opacas sobre el mar animado.
+
+
+## Hito v0.9.23 (build 41 · 2026-12-05) — Brillos Estelares en el Mar, Logo «✦ Atlas Vivo» y Tarjeta Explorar Compacta
+- **Mar con brillos solares (`SpainMapView.java`):** añadidos destellos en estrella de 4 puntas (*sparkles*) y banda diagonal de reflejo solar deslizándose suavemente sobre el océano (con restauración estricta de shader y opacidad).
+- **Cabecera con identidad (`activity_main.xml`, `MainActivity.java`):** título **`✦ Atlas Vivo`** con degradado luminoso blanco-cian y sombra suave, más tarjeta `MODO EXPLORAR` compactada verticalmente.
+
+
+## Hito v0.9.24 (build 42 · 2026-12-05) — Nueva Marca «GeoQuest» + Mapa a Pantalla Completa 100 % y Panel Flotante Liquid Glass
+- **Identidad oficial (`AndroidManifest.xml`, `activity_main.xml`):** renombrada la app a **`GeoQuest`** (`✦ GeoQuest` con degradado luminoso en cabecera).
+- **Inmersión total en un solo mundo (`activity_main.xml`, `bg_panel_floating_glass.xml`, `SpainMapView.java`, `MainActivity.java`):**
+  - El mapa ocupa el **100 % de la pantalla** de borde a borde (océano vivo con olas y brillos por detrás de toda la interfaz).
+  - El panel derecho pasa a ser una **tarjeta flotante *Liquid Glass* translúcida** (`wrap_content`, esquinas `22 dp`, borde cian cristalino) superpuesta sobre el Mediterráneo, eliminando el corte vertical seco y el espacio vacío inferior en tablets.
+  - Añadido `setRightInsetPx(...)` en `SpainMapView` para centrar España automáticamente en la zona libre a la izquierda del panel flotante.
+
+
+## Hito v0.9.25 (build 43 · 2026-12-05) — Encuadre Final Ceñido y Panel Flotante Compacto en Móvil
+- **Recorte vertical final (`spain_ccaa.json`, `spain_provinces.json`, `spain_mountains.json`, `SpainMapView.java`, `MainActivity.java`):** Canarias y Teide elevados otros `12 px` (`y: 564..678`) y encuadre vertical ceñido a `y: 18..680` (`cropH = 662`), eliminando el último sobrante de África por abajo.
+- **Móvil sin recorte en `▶ JUGAR` (`activity_main.xml`):** compactados los márgenes internos del panel flotante (`5 dp`) y la altura de Tema (`36 dp`) y Jugar (`40 dp`) para que **`▶ JUGAR`** se vea completo a la primera vista en móviles horizontales (`360 dp`).
+
+
+## Hito v0.9.26 (build 44 · 2026-12-05) — Calibración de Etiquetas en Provincias (Canarias y País Vasco)
+- **Cero solapes (`spain_provinces.json`, `SpainMapView.java`):** separadas en altura `Santa Cruz de Tenerife` (abajo-izquierda) y `Las Palmas` (arriba-derecha), y espaciadas `Vizcaya`, `Guipúzcoa` y `Álava` con tamaño compacto (`10.5`).
+
+
+## Hito v0.9.27 (build 45 · 2026-12-05) — Ajuste Fino de Vizcaya y Topónimo «OCÉANO ATLÁNTICO»
+- **Precisión cartográfica (`spain_provinces.json`, `SpainMapView.java`):** bajada `Vizcaya` a `ly = 72.0` (punto de capital en tierra firme) y desplazado `OCÉANO ATLÁNTICO` a `x = 42, y = 486/502` (`12sp`) para flotar 100 % en el mar sin rozar Portugal ni Canarias.
+
+
+## Hito v0.9.28 (build 46 · 2026-12-05) — Ríos Orgánicos Catmull-Rom y Cordilleras como Macizos 3D Hillshade
+- **Motor físico profesional (`SpainMapView.java`):**
+  - Precalculada interpolación spline **Catmull-Rom** (`buildSmoothCurve`, 6 sub-segmentos por tramo, cero GC en `onDraw`) para eliminar cualquier esquina recta en los 32 ríos, con grosor progresivo continuo de nacimiento a desembocadura.
+  - Sustituidas las líneas de cordilleras por **polígonos orgánicos de macizo 3D (*hillshade*)** con ladera noroeste iluminada (`#D8B088`), ladera sureste en sombra (`#8C5228`), extremos afinados en punta orgánica, cresta fina de sierra y cuencas orgánicas verdes para las depresiones.
+
+
+## Hito v0.9.29 (build 47 · 2026-12-05) — Fusión Pedagógica de Cordilleras y Centrado de «PORTUGAL»
+- **Relieve sin duplicados (`spain_mountains.json`):** eliminados los macizos superpuestos `picos_europa` y `sierra_nevada` e integrados en sus cordilleras oficiales: **`Cordillera Cantábrica (Picos de Europa)`** y **`Cordillera Penibética (Sierra Nevada)`** (16 unidades limpias).
+- **Etiqueta de Portugal (`spain_neighbors.json`):** desplazada `14 px` hacia la izquierda para que se lea **`PORTUGAL`** completa sin que Extremadura tape la `L`.

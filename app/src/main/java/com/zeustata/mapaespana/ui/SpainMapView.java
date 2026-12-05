@@ -46,9 +46,12 @@ public class SpainMapView extends View {
     private final List<List<Path>> neighborPaths = new ArrayList<>();
     private List<RegionItem> riverItems = new ArrayList<>();
     private final List<Path> riverPaths = new ArrayList<>();
+    private final List<float[]> riverSmoothPts = new ArrayList<>();
     private boolean riverMode = false;
     private List<RegionItem> mountainItems = new ArrayList<>();
     private final List<Path> mountainPaths = new ArrayList<>();
+    private final List<Path> mountainLitPolys = new ArrayList<>();
+    private final List<Path> mountainShadePolys = new ArrayList<>();
     private boolean mountainMode = false;
     private final Set<String> solvedIds = new HashSet<>();
     private final List<BurstParticle> particles = new ArrayList<>();
@@ -121,6 +124,14 @@ public class SpainMapView extends View {
     private float userScale = 1f;
     private float panX = 0f;
     private float panY = 0f;
+    private int rightInsetPx = 0;
+
+    public void setRightInsetPx(int px) {
+        if (this.rightInsetPx != px) {
+            this.rightInsetPx = Math.max(0, px);
+            invalidate();
+        }
+    }
 
     private ScaleGestureDetector scaleDetector;
     private float downX, downY, lastX, lastY;
@@ -453,28 +464,22 @@ public class SpainMapView extends View {
     public void setRivers(List<RegionItem> rivers) {
         this.riverItems = rivers != null ? rivers : new ArrayList<>();
         this.riverPaths.clear();
+        this.riverSmoothPts.clear();
         for (RegionItem item : this.riverItems) {
             Path p = new Path();
+            float[] smooth = new float[0];
             if (!item.polygons.isEmpty()) {
-                float[] pts = item.polygons.get(0);
-                int count = pts.length / 2;
+                smooth = buildSmoothCurve(item.polygons.get(0), 6);
+                int count = smooth.length / 2;
                 if (count >= 2) {
-                    p.moveTo(pts[0], pts[1]);
-                    if (count == 2) {
-                        p.lineTo(pts[2], pts[3]);
-                    } else {
-                        for (int k = 1; k < count - 1; k++) {
-                            float cx = pts[k * 2];
-                            float cy = pts[k * 2 + 1];
-                            float nx = pts[(k + 1) * 2];
-                            float ny = pts[(k + 1) * 2 + 1];
-                            p.quadTo(cx, cy, (cx + nx) * 0.5f, (cy + ny) * 0.5f);
-                        }
-                        p.lineTo(pts[(count - 1) * 2], pts[(count - 1) * 2 + 1]);
+                    p.moveTo(smooth[0], smooth[1]);
+                    for (int k = 1; k < count; k++) {
+                        p.lineTo(smooth[k * 2], smooth[k * 2 + 1]);
                     }
                 }
             }
             this.riverPaths.add(p);
+            this.riverSmoothPts.add(smooth);
         }
         invalidate();
     }
@@ -488,30 +493,102 @@ public class SpainMapView extends View {
     public void setMountains(List<RegionItem> mountains) {
         this.mountainItems = mountains != null ? mountains : new ArrayList<>();
         this.mountainPaths.clear();
+        this.mountainLitPolys.clear();
+        this.mountainShadePolys.clear();
         for (RegionItem item : this.mountainItems) {
-            Path p = new Path();
+            Path ridge = new Path();
+            Path litPoly = new Path();
+            Path shadePoly = new Path();
             if (!item.polygons.isEmpty()) {
-                float[] pts = item.polygons.get(0);
-                int count = pts.length / 2;
+                float[] smooth = buildSmoothCurve(item.polygons.get(0), 6);
+                int count = smooth.length / 2;
                 if (count >= 2) {
-                    p.moveTo(pts[0], pts[1]);
-                    if (count == 2) {
-                        p.lineTo(pts[2], pts[3]);
-                    } else {
-                        for (int k = 1; k < count - 1; k++) {
-                            float cx = pts[k * 2];
-                            float cy = pts[k * 2 + 1];
-                            float nx = pts[(k + 1) * 2];
-                            float ny = pts[(k + 1) * 2 + 1];
-                            p.quadTo(cx, cy, (cx + nx) * 0.5f, (cy + ny) * 0.5f);
-                        }
-                        p.lineTo(pts[(count - 1) * 2], pts[(count - 1) * 2 + 1]);
+                    boolean isHigh = "high".equals(item.ccaa);
+                    boolean isValley = "valley".equals(item.ccaa);
+                    float maxHalfW = isValley ? 12.5f : (isHigh ? 11.5f : 8.5f);
+
+                    ridge.moveTo(smooth[0], smooth[1]);
+                    for (int k = 1; k < count; k++) {
+                        ridge.lineTo(smooth[k * 2], smooth[k * 2 + 1]);
                     }
+
+                    // Generar laderas orgánicas iluminada (noroeste) y sombreada (sureste) afinadas a punta en los extremos
+                    float[] leftX = new float[count];
+                    float[] leftY = new float[count];
+                    float[] rightX = new float[count];
+                    float[] rightY = new float[count];
+                    for (int k = 0; k < count; k++) {
+                        float t = (count > 1) ? k / (float) (count - 1) : 0.5f;
+                        // Perfil orgánico en huso con ligera ondulación de sierra
+                        float envelope = (float) Math.pow(Math.sin(Math.PI * t), 0.75);
+                        float ripple = isValley ? 1f : (0.86f + 0.14f * (float) Math.sin(t * Math.PI * 5.0));
+                        float halfW = maxHalfW * envelope * ripple;
+
+                        int prev = Math.max(0, k - 1);
+                        int next = Math.min(count - 1, k + 1);
+                        float tx = smooth[next * 2] - smooth[prev * 2];
+                        float ty = smooth[next * 2 + 1] - smooth[prev * 2 + 1];
+                        float len = (float) Math.hypot(tx, ty);
+                        if (len < 0.001f) len = 1f;
+                        float nx = -ty / len;
+                        float ny = tx / len;
+                        // Asegurar que "left" apunte hacia el noroeste (iluminado) y "right" hacia el sureste (sombra)
+                        if (nx + ny > 0f) {
+                            nx = -nx;
+                            ny = -ny;
+                        }
+                        leftX[k] = smooth[k * 2] + nx * halfW;
+                        leftY[k] = smooth[k * 2 + 1] + ny * halfW;
+                        rightX[k] = smooth[k * 2] - nx * halfW;
+                        rightY[k] = smooth[k * 2 + 1] - ny * halfW;
+                    }
+
+                    litPoly.moveTo(smooth[0], smooth[1]);
+                    for (int k = 1; k < count; k++) litPoly.lineTo(leftX[k], leftY[k]);
+                    for (int k = count - 1; k >= 0; k--) litPoly.lineTo(smooth[k * 2], smooth[k * 2 + 1]);
+                    litPoly.close();
+
+                    shadePoly.moveTo(smooth[0], smooth[1]);
+                    for (int k = 1; k < count; k++) shadePoly.lineTo(rightX[k], rightY[k]);
+                    for (int k = count - 1; k >= 0; k--) shadePoly.lineTo(smooth[k * 2], smooth[k * 2 + 1]);
+                    shadePoly.close();
                 }
             }
-            this.mountainPaths.add(p);
+            this.mountainPaths.add(ridge);
+            this.mountainLitPolys.add(litPoly);
+            this.mountainShadePolys.add(shadePoly);
         }
         invalidate();
+    }
+
+    private static float[] buildSmoothCurve(float[] pts, int stepsPerSeg) {
+        int n = pts.length / 2;
+        if (n < 3) return pts;
+        int totalPts = (n - 1) * stepsPerSeg + 1;
+        float[] out = new float[totalPts * 2];
+        int idx = 0;
+        for (int i = 0; i < n - 1; i++) {
+            int i0 = Math.max(0, i - 1);
+            int i1 = i;
+            int i2 = i + 1;
+            int i3 = Math.min(n - 1, i + 2);
+            float x0 = pts[i0 * 2], y0 = pts[i0 * 2 + 1];
+            float x1 = pts[i1 * 2], y1 = pts[i1 * 2 + 1];
+            float x2 = pts[i2 * 2], y2 = pts[i2 * 2 + 1];
+            float x3 = pts[i3 * 2], y3 = pts[i3 * 2 + 1];
+            for (int s = 0; s < stepsPerSeg; s++) {
+                float t = s / (float) stepsPerSeg;
+                float t2 = t * t;
+                float t3 = t2 * t;
+                float x = 0.5f * ((2f * x1) + (-x0 + x2) * t + (2f * x0 - 5f * x1 + 4f * x2 - x3) * t2 + (-x0 + 3f * x1 - 3f * x2 + x3) * t3);
+                float y = 0.5f * ((2f * y1) + (-y0 + y2) * t + (2f * y0 - 5f * y1 + 4f * y2 - y3) * t2 + (-y0 + 3f * y1 - 3f * y2 + y3) * t3);
+                out[idx++] = x;
+                out[idx++] = y;
+            }
+        }
+        out[idx++] = pts[(n - 1) * 2];
+        out[idx] = pts[(n - 1) * 2 + 1];
+        return out;
     }
 
     public void setMountainMode(boolean enabled) {
@@ -551,17 +628,21 @@ public class SpainMapView extends View {
             float w = getWidth();
             float h = getHeight();
             if (w <= 0 || h <= 0) return;
-            float pad = 14f;
-            float bs = Math.min((w - pad * 2f) / SpainMapData.MAP_WIDTH, (h - pad * 2f) / SpainMapData.MAP_HEIGHT);
+            float pad = 8f;
+            float cropLeft = 4f;
+            float cropTop = 18f;
+            float cropW = 866f;
+            float cropH = 662f;
+            float bs = Math.min((w - pad * 2f) / cropW, (h - pad * 2f) / cropH);
             float bw = Math.max(80f, maxX - minX);
             float bh = Math.max(60f, maxY - minY);
-            float scaleX = SpainMapData.MAP_WIDTH / (bw * 1.45f);
-            float scaleY = SpainMapData.MAP_HEIGHT / (bh * 1.45f);
+            float scaleX = cropW / (bw * 1.45f);
+            float scaleY = cropH / (bh * 1.45f);
             userScale = Math.max(1.35f, Math.min(3.2f, Math.min(scaleX, scaleY)));
             float cx = (minX + maxX) * 0.5f;
             float cy = (minY + maxY) * 0.5f;
-            panX = (SpainMapData.MAP_WIDTH * 0.5f - cx) * bs * userScale;
-            panY = (SpainMapData.MAP_HEIGHT * 0.5f - cy) * bs * userScale;
+            panX = ((cropLeft + cropW * 0.5f) - cx) * bs * userScale;
+            panY = ((cropTop + cropH * 0.5f) - cy) * bs * userScale;
             invalidate();
         };
         if (getWidth() > 0 && getHeight() > 0) {
@@ -605,16 +686,21 @@ public class SpainMapView extends View {
         // Olas lentas y sutiles en el mar (Atlas vivo)
         drawAnimatedSeaWaves(canvas, w, h);
 
-        float pad = 14f;
-        float sx = (w - pad * 2) / SpainMapData.MAP_WIDTH;
-        float sy = (h - pad * 2) / SpainMapData.MAP_HEIGHT;
+        float pad = 8f;
+        float usableW = Math.max(200f, w - rightInsetPx);
+        float cropLeft = 4f;
+        float cropTop = 18f;
+        float cropW = 866f;
+        float cropH = 662f;
+        float sx = (usableW - pad * 2) / cropW;
+        float sy = (h - pad * 2) / cropH;
         baseScale = Math.min(sx, sy);
 
         float totalScale = baseScale * userScale;
-        float mapW = SpainMapData.MAP_WIDTH * totalScale;
-        float mapH = SpainMapData.MAP_HEIGHT * totalScale;
-        float tx = (w - mapW) / 2f + panX;
-        float ty = (h - mapH) / 2f + panY;
+        float mapW = cropW * totalScale;
+        float mapH = cropH * totalScale;
+        float tx = (usableW - mapW) / 2f - cropLeft * totalScale + panX;
+        float ty = (h - mapH) / 2f - cropTop * totalScale + panY;
 
         viewMatrix.reset();
         viewMatrix.postScale(totalScale, totalScale);
@@ -638,15 +724,17 @@ public class SpainMapView extends View {
             }
         }
 
-        // Topónimos de mares y océanos en cursiva clásica de atlas (sin pisar vecinos)
-        canvas.drawText("MAR CANTÁBRICO", 340f, 44f, seaLabelPaint);
-        canvas.drawText("OCÉANO", 48f, 520f, seaLabelPaint);
-        canvas.drawText("ATLÁNTICO", 48f, 538f, seaLabelPaint);
+        // Topónimos de mares y océanos en cursiva clásica de atlas (sin pisar vecinos ni ríos)
+        canvas.drawText("MAR CANTÁBRICO", 340f, 28f, seaLabelPaint);
+        seaLabelPaint.setTextSize(12.0f);
+        canvas.drawText("OCÉANO", 42f, 486f, seaLabelPaint);
+        canvas.drawText("ATLÁNTICO", 42f, 502f, seaLabelPaint);
+        seaLabelPaint.setTextSize(14f);
         canvas.drawText("MAR", 884f, 502f, seaLabelPaint);
         canvas.drawText("MEDITERRÁNEO", 884f, 520f, seaLabelPaint);
 
-        // Recuadro oficial de Islas Canarias separado de la Península y de África
-        RectF canariasBox = new RectF(8f, 624f, 248f, 750f);
+        // Recuadro oficial de Islas Canarias elevado para recortar África y agrandar la Península
+        RectF canariasBox = new RectF(8f, 564f, 248f, 678f);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
         canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
 
@@ -731,10 +819,11 @@ public class SpainMapView extends View {
             RegionItem selectedRiver = null;
             for (int i = 0; i < riverItems.size(); i++) {
                 RegionItem item = riverItems.get(i);
-                Path rp = riverPaths.get(i);
                 boolean muted = activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa);
+                boolean isTributary = item.capital != null && item.capital.startsWith("Afluente");
                 int outerColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0369A1");
-                int innerColor = muted ? Color.parseColor("#CBD5E1") : Color.parseColor("#38BDF8");
+                int innerColor = muted ? Color.parseColor("#CBD5E1")
+                        : (isTributary ? Color.parseColor("#7DD3FC") : Color.parseColor("#38BDF8"));
                 if (!muted) {
                     if (item.id.equals(wrongId)) {
                         outerColor = Color.parseColor("#B91C1C");
@@ -748,30 +837,43 @@ public class SpainMapView extends View {
                         selectedRiver = item;
                     }
                 }
-                riverHaloPaint.setStrokeWidth(muted ? 3.6f : 6.8f);
-                riverHaloPaint.setColor(outerColor);
-                riverLinePaint.setStrokeWidth(muted ? 1.6f : 3.0f);
-                riverLinePaint.setColor(innerColor);
-                canvas.drawPath(rp, riverHaloPaint);
-                canvas.drawPath(rp, riverLinePaint);
-                if (!muted && !item.polygons.isEmpty() && item.polygons.get(0).length >= 2) {
-                    float[] pts = item.polygons.get(0);
-                    fillPaint.setShader(null);
-                    fillPaint.setColor(outerColor);
-                    canvas.drawCircle(pts[0], pts[1], 3.8f, fillPaint);
-                    fillPaint.setColor(innerColor);
-                    canvas.drawCircle(pts[0], pts[1], 2.0f, fillPaint);
+                // Trazado fluvial orgánico Catmull-Rom con grosor progresivo continuo (cero esquinas rectas)
+                if (i < riverSmoothPts.size() && riverSmoothPts.get(i).length >= 4) {
+                    float[] pts = riverSmoothPts.get(i);
+                    int count = pts.length / 2;
+                    float scaleFactor = muted ? 0.65f : (isTributary ? 0.72f : 1.0f);
+                    riverHaloPaint.setColor(outerColor);
+                    riverLinePaint.setColor(innerColor);
+                    for (int k = 0; k < count - 1; k++) {
+                        float t = (count > 2) ? (k + 0.5f) / (count - 1f) : 0.6f;
+                        float outerW = (1.8f + 3.0f * t) * scaleFactor;
+                        float innerW = (0.8f + 1.5f * t) * scaleFactor;
+                        float x1 = pts[k * 2];
+                        float y1 = pts[k * 2 + 1];
+                        float x2 = pts[(k + 1) * 2];
+                        float y2 = pts[(k + 1) * 2 + 1];
+                        riverHaloPaint.setStrokeWidth(outerW);
+                        canvas.drawLine(x1, y1, x2, y2, riverHaloPaint);
+                        riverLinePaint.setStrokeWidth(innerW);
+                        canvas.drawLine(x1, y1, x2, y2, riverLinePaint);
+                    }
                 }
             }
+            labelPaint.setTextSize(13.5f);
+            labelHaloPaint.setTextSize(13.5f);
+            labelHaloPaint.setStrokeWidth(3.8f);
+            List<RectF> placedRiverLabels = new ArrayList<>();
             for (RegionItem item : riverItems) {
                 if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) continue;
                 if (item.id.equals(selectedId)) continue;
                 if (showLabels || solvedIds.contains(item.id)) {
                     String shortName = item.name.replace("Río ", "");
-                    canvas.drawText(shortName, item.labelX, item.labelY, labelHaloPaint);
-                    canvas.drawText(shortName, item.labelX, item.labelY, labelPaint);
+                    drawNonOverlappingLabel(canvas, shortName, item.labelX, item.labelY, placedRiverLabels, 13.5f);
                 }
             }
+            labelPaint.setTextSize(13f);
+            labelHaloPaint.setTextSize(13f);
+            labelHaloPaint.setStrokeWidth(4.0f);
             if (selectedRiver != null) {
                 drawFloatingBubble(canvas, selectedRiver);
             }
@@ -787,65 +889,68 @@ public class SpainMapView extends View {
             for (int i = 0; i < mountainItems.size(); i++) {
                 RegionItem item = mountainItems.get(i);
                 Path mp = mountainPaths.get(i);
+                boolean isValley = "valley".equals(item.ccaa);
                 boolean isHigh = "high".equals(item.ccaa);
 
-                int baseCol = Color.parseColor("#D4A373");
-                int midCol = Color.parseColor("#B4652E");
-                int ridgeCol = Color.parseColor("#78350F");
+                int litCol = isValley ? Color.parseColor("#6686EFAC") : Color.parseColor("#D8B088");
+                int shadeCol = isValley ? Color.parseColor("#784ADE80") : Color.parseColor("#8C5228");
+                int ridgeCol = isValley ? Color.parseColor("#15803D") : Color.parseColor("#5C2D0C");
                 if (item.id.equals(wrongId)) {
-                    baseCol = Color.parseColor("#FCA5A5");
-                    midCol = Color.parseColor("#EF4444");
-                    ridgeCol = Color.parseColor("#991B1B");
+                    litCol = Color.parseColor("#FCA5A5");
+                    shadeCol = Color.parseColor("#DC2626");
+                    ridgeCol = Color.parseColor("#7F1D1D");
                 } else if (solvedIds.contains(item.id)) {
-                    baseCol = Color.parseColor("#86EFAC");
-                    midCol = Color.parseColor("#22C55E");
-                    ridgeCol = Color.parseColor("#166534");
+                    litCol = Color.parseColor("#86EFAC");
+                    shadeCol = Color.parseColor("#16A34A");
+                    ridgeCol = Color.parseColor("#14532D");
                 } else if (item.id.equals(selectedId)) {
-                    baseCol = Color.parseColor("#FDE68A");
-                    midCol = Color.parseColor("#F59E0B");
-                    ridgeCol = Color.parseColor("#B45309");
+                    litCol = Color.parseColor("#FDE68A");
+                    shadeCol = Color.parseColor("#D97706");
+                    ridgeCol = Color.parseColor("#92400E");
                     selectedMountain = item;
                 }
 
-                // Sombra sutil de relieve hacia el sureste
-                canvas.save();
-                canvas.translate(2.0f, 3.0f);
-                mountainBandPaint.setStrokeWidth(isHigh ? 21f : 16f);
-                mountainBandPaint.setColor(Color.parseColor("#24451A03"));
-                canvas.drawPath(mp, mountainBandPaint);
-                canvas.restore();
+                // Macizo orgánico 3D (hillshade: ladera noroeste iluminada + ladera sureste en sombra)
+                if (i < mountainLitPolys.size() && i < mountainShadePolys.size()) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(litCol);
+                    canvas.drawPath(mountainLitPolys.get(i), fillPaint);
+                    fillPaint.setColor(shadeCol);
+                    canvas.drawPath(mountainShadePolys.get(i), fillPaint);
+                    fillPaint.setAlpha(255);
+                }
 
-                // 3 capas hipsométricas concéntricas (Atlas Físico)
-                mountainBandPaint.setStrokeWidth(isHigh ? 19f : 14.5f);
-                mountainBandPaint.setColor(baseCol);
-                canvas.drawPath(mp, mountainBandPaint);
+                if (!isValley) {
+                    // Cresta fina de sierra recorriendo la divisoria
+                    mountainBandPaint.setStrokeWidth(isHigh ? 2.0f : 1.5f);
+                    mountainBandPaint.setColor(ridgeCol);
+                    canvas.drawPath(mp, mountainBandPaint);
 
-                mountainBandPaint.setStrokeWidth(isHigh ? 11.5f : 8.5f);
-                mountainBandPaint.setColor(midCol);
-                canvas.drawPath(mp, mountainBandPaint);
-
-                mountainBandPaint.setStrokeWidth(isHigh ? 4.8f : 3.5f);
-                mountainBandPaint.setColor(ridgeCol);
-                canvas.drawPath(mp, mountainBandPaint);
-
-                // Un único marcador limpio de cumbre en el punto culminante
-                if (!item.polygons.isEmpty()) {
-                    float[] pts = item.polygons.get(0);
-                    int count = pts.length / 2;
-                    int midIdx = count / 2;
-                    if (midIdx * 2 + 1 < pts.length) {
-                        drawSummitMarker(canvas, pts[midIdx * 2], pts[midIdx * 2 + 1], isHigh ? 7.0f : 5.8f, ridgeCol, isHigh);
+                    // Marcador refinado de cumbre en el punto culminante
+                    if (!item.polygons.isEmpty()) {
+                        float[] pts = item.polygons.get(0);
+                        int count = pts.length / 2;
+                        int midIdx = count / 2;
+                        if (midIdx * 2 + 1 < pts.length) {
+                            drawSummitMarker(canvas, pts[midIdx * 2], pts[midIdx * 2 + 1], isHigh ? 5.6f : 4.5f, ridgeCol, isHigh);
+                        }
                     }
                 }
             }
+            labelPaint.setTextSize(14.5f);
+            labelHaloPaint.setTextSize(14.5f);
+            labelHaloPaint.setStrokeWidth(4.2f);
+            List<RectF> placedMtnLabels = new ArrayList<>();
             for (RegionItem item : mountainItems) {
                 if (item.id.equals(selectedId)) continue;
                 if (showLabels || solvedIds.contains(item.id)) {
                     String shortLabel = shortMountainLabel(item.name);
-                    canvas.drawText(shortLabel, item.labelX, item.labelY, labelHaloPaint);
-                    canvas.drawText(shortLabel, item.labelX, item.labelY, labelPaint);
+                    drawNonOverlappingLabel(canvas, shortLabel, item.labelX, item.labelY, placedMtnLabels, 14.5f);
                 }
             }
+            labelPaint.setTextSize(13f);
+            labelHaloPaint.setTextSize(13f);
+            labelHaloPaint.setStrokeWidth(4.0f);
             if (selectedMountain != null) {
                 drawFloatingBubble(canvas, selectedMountain);
             }
@@ -862,7 +967,10 @@ public class SpainMapView extends View {
                 }
                 boolean isSmall = "rioja".equals(item.id) || "cantabria".equals(item.id)
                         || "pais_vasco".equals(item.id) || "navarra".equals(item.id)
-                        || "ceuta".equals(item.id) || "melilla".equals(item.id);
+                        || "ceuta".equals(item.id) || "melilla".equals(item.id)
+                        || "vizcaya".equals(item.id) || "guipuzcoa".equals(item.id)
+                        || "alava".equals(item.id) || "las_palmas".equals(item.id)
+                        || "sc_tenerife".equals(item.id);
                 if (showLabels || solvedIds.contains(item.id)) {
                     if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         capitalDotPaint.setColor(Color.parseColor("#FFFFFF"));
@@ -962,23 +1070,56 @@ public class SpainMapView extends View {
     }
 
     private void drawAnimatedSeaWaves(Canvas canvas, int w, int h) {
-        float spacingX = 110f;
-        float spacingY = 64f;
-        float driftX = (seaPhase * 9f) % spacingX;
+        float spacingX = 96f;
+        float spacingY = 56f;
+        float driftX = (seaPhase * 13f) % spacingX;
         int row = 0;
-        for (float y = 26f; y < h + spacingY; y += spacingY) {
+        for (float y = 22f; y < h + spacingY; y += spacingY) {
             float rowOffset = (row % 2 == 0) ? 0f : spacingX * 0.5f;
-            float bobY = (float) Math.sin(seaPhase + row * 0.9f) * 2.4f;
-            seaWavePaint.setColor((row % 2 == 0) ? Color.parseColor("#42FFFFFF") : Color.parseColor("#240369A1"));
+            float bobY = (float) Math.sin(seaPhase * 1.15f + row * 0.9f) * 3.0f;
+            seaWavePaint.setStrokeWidth((row % 2 == 0) ? 2.1f : 1.5f);
+            seaWavePaint.setColor((row % 2 == 0) ? Color.parseColor("#75FFFFFF") : Color.parseColor("#300369A1"));
             for (float x = -spacingX + driftX + rowOffset; x < w + spacingX; x += spacingX) {
                 wavePath.reset();
-                wavePath.moveTo(x - 16f, y + bobY);
-                wavePath.quadTo(x - 8f, y - 4.2f + bobY, x, y + bobY);
-                wavePath.quadTo(x + 8f, y + 4.2f + bobY, x + 16f, y + bobY);
+                wavePath.moveTo(x - 18f, y + bobY);
+                wavePath.quadTo(x - 9f, y - 4.8f + bobY, x, y + bobY);
+                wavePath.quadTo(x + 9f, y + 4.8f + bobY, x + 18f, y + bobY);
                 canvas.drawPath(wavePath, seaWavePaint);
+            }
+            // Reflejos solares y destellos en estrella (sparkles) sobre el agua
+            if (row % 2 == 0) {
+                for (int g = 0; g < 5; g++) {
+                    float gx = ((g * 0.21f + (row * 0.13f)) % 1f) * w + (float) Math.sin(seaPhase * 0.6f + g) * 8f;
+                    float gy = y + bobY;
+                    float shimmer = 0.5f + 0.5f * (float) Math.sin(seaPhase * 1.7f + row * 1.9f + g * 2.5f);
+                    if (shimmer > 0.40f) {
+                        float intensity = (shimmer - 0.40f) / 0.60f;
+                        int alpha = Math.round(intensity * 210f);
+                        fillPaint.setShader(null);
+                        fillPaint.setColor(Color.argb(alpha, 255, 255, 255));
+                        // Reflejo horizontal suave
+                        float rw = 8f + intensity * 12f;
+                        canvas.drawOval(gx - rw, gy - 1.6f, gx + rw, gy + 1.6f, fillPaint);
+                        // Chispa vertical en cruz cuando alcanza el pico de brillo
+                        if (intensity > 0.55f) {
+                            float rh = 4f + intensity * 5.5f;
+                            canvas.drawOval(gx - 1.2f, gy - rh, gx + 1.2f, gy + rh, fillPaint);
+                        }
+                    }
+                }
             }
             row++;
         }
+        // Banda diagonal sutil de brillo solar deslizándose lentamente sobre el mar
+        float sweepX = ((seaPhase * 16f) % (w + h)) - h * 0.4f;
+        fillPaint.setShader(new LinearGradient(
+                sweepX, 0f, sweepX + 180f, 180f,
+                new int[]{0x00FFFFFF, 0x26FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP));
+        canvas.drawRect(0f, 0f, w, h, fillPaint);
+        fillPaint.setShader(null);
+        fillPaint.setAlpha(255);
     }
 
     private void drawCompassRose(Canvas canvas, float cx, float cy, float r) {
@@ -1204,7 +1345,7 @@ public class SpainMapView extends View {
         }
 
         // Respaldo inteligente para todo el recuadro de Islas Canarias (agua entre islas)
-        if (mx >= 8f && mx <= 248f && my >= 624f && my <= 750f) {
+        if (mx >= 8f && mx <= 248f && my >= 564f && my <= 678f) {
             RegionItem bestCanarias = null;
             double bestDist = Double.MAX_VALUE;
             for (RegionItem item : regions) {
@@ -1236,6 +1377,34 @@ public class SpainMapView extends View {
         float t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy);
         t = Math.max(0f, Math.min(1f, t));
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    private void drawNonOverlappingLabel(Canvas canvas, String text, float x, float y, List<RectF> placed, float textSize) {
+        float w = labelPaint.measureText(text) + 6f;
+        float h = textSize + 3f;
+        float[] dyOptions = {0f, -h, h, -h * 1.9f, h * 1.9f};
+        float chosenY = y;
+        RectF chosenBox = null;
+        for (float dy : dyOptions) {
+            float cy = y + dy;
+            RectF box = new RectF(x - w * 0.5f, cy - h * 0.85f, x + w * 0.5f, cy + h * 0.25f);
+            boolean overlaps = false;
+            for (RectF other : placed) {
+                if (RectF.intersects(box, other)) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (!overlaps) {
+                chosenY = cy;
+                chosenBox = box;
+                break;
+            }
+            if (chosenBox == null) chosenBox = box;
+        }
+        placed.add(chosenBox);
+        canvas.drawText(text, x, chosenY, labelHaloPaint);
+        canvas.drawText(text, x, chosenY, labelPaint);
     }
 
     private static boolean pointInPolygon(float x, float y, float[] poly) {

@@ -41,10 +41,7 @@ public class MainActivity extends AppCompatActivity {
 
     private SpainMapView mapView;
     private MaterialButton btnModePlay;
-    private MaterialButton btnCatCcaa;
-    private MaterialButton btnCatProvinces;
-    private MaterialButton btnCatRivers;
-    private MaterialButton btnCatMountains;
+    private MaterialButton btnTopicPicker;
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnDifficultyLevel;
@@ -79,6 +76,21 @@ public class MainActivity extends AppCompatActivity {
     private boolean voiceEnabled = true;
     private String playerName = "";
     private String playerAvatar = "👦";
+    private String activeProfileId = "p_1";
+    private final List<ExplorerProfile> profiles = new ArrayList<>();
+
+    private static final class ExplorerProfile {
+        String id;
+        String name;
+        String avatar;
+        float[] grades = new float[]{-1f, -1f, -1f, -1f};
+
+        ExplorerProfile(String id, String name, String avatar) {
+            this.id = id;
+            this.name = name;
+            this.avatar = avatar;
+        }
+    }
     private RegionItem currentTarget = null;
     private boolean playMode = false;
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
@@ -99,19 +111,35 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         View root = findViewById(R.id.root_landscape);
+        View sidePanel = findViewById(R.id.side_panel);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int availW = (r - l) - v.getPaddingLeft() - v.getPaddingRight();
+            int availH = (b - t) - v.getPaddingTop() - v.getPaddingBottom();
+            if (availW <= 0 || availH <= 0 || sidePanel == null) return;
+            float d = getResources().getDisplayMetrics().density;
+            int idealMapW = Math.round(availH * (866f / 662f));
+            int marginPx = Math.round(10f * d);
+            int targetPanelW = Math.max(Math.round(230f * d), Math.min(Math.round(310f * d), availW - idealMapW - marginPx * 2));
+            if (targetPanelW > availW * 0.44f) targetPanelW = Math.round(availW * 0.42f);
+            android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) sidePanel.getLayoutParams();
+            if (lp.width != targetPanelW) {
+                lp.width = targetPanelW;
+                sidePanel.setLayoutParams(lp);
+            }
+            if (mapView != null) {
+                mapView.setRightInsetPx(targetPanelW + marginPx * 2);
+            }
+        });
 
         mapView = findViewById(R.id.spain_map_view);
         mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         btnModePlay = findViewById(R.id.btn_mode_play);
-        btnCatCcaa = findViewById(R.id.btn_cat_ccaa);
-        btnCatProvinces = findViewById(R.id.btn_cat_provinces);
-        btnCatRivers = findViewById(R.id.btn_cat_rivers);
-        btnCatMountains = findViewById(R.id.btn_cat_mountains);
+        btnTopicPicker = findViewById(R.id.btn_topic_picker);
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
@@ -127,8 +155,8 @@ public class MainActivity extends AppCompatActivity {
         boolean isMuted = prefs.getBoolean("sound_muted", false);
         soundEffects.setMuted(isMuted);
         voiceEnabled = prefs.getBoolean("voice_enabled", true);
-        playerName = prefs.getString("player_name", "");
-        playerAvatar = prefs.getString("player_avatar", "👦");
+        loadProfiles();
+        updateProfileButton();
         btnSettings.setOnClickListener(v -> showSettingsDialog());
 
         tts = new TextToSpeech(this, status -> {
@@ -210,15 +238,13 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnCatCcaa.setOnClickListener(v -> setCategory(0));
-        btnCatProvinces.setOnClickListener(v -> setCategory(1));
-        btnCatRivers.setOnClickListener(v -> setCategory(2));
-        btnCatMountains.setOnClickListener(v -> setCategory(3));
+        btnTopicPicker.setOnClickListener(v -> showTopicPicker());
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
         btnRiverWatershed.setOnClickListener(v -> showRiverVertientePicker());
         btnDifficultyLevel.setOnClickListener(v -> showDifficultyPicker());
 
         refreshCategoryMedals();
+        setupAliveUi();
         setCategory(0);
         if (playerName.isEmpty()) {
             mapView.postDelayed(() -> showProfileDialog(true), 450L);
@@ -238,14 +264,121 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshCategoryMedals() {
-        btnCatCcaa.setText("Comunidades" + medalSuffix(0));
-        btnCatProvinces.setText("Provincias" + medalSuffix(1));
-        btnCatRivers.setText("Ríos" + medalSuffix(2));
-        btnCatMountains.setText("Cordilleras" + medalSuffix(3));
+        // Las medallas ahora viven exclusivamente en la tarjeta de Ranking
+    }
+
+    private void showTopicPicker() {
+        View overlay = findViewById(R.id.topic_overlay);
+        View card = findViewById(R.id.topic_overlay_card);
+        if (overlay == null) return;
+        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains};
+        for (int i = 0; i < btnIds.length; i++) {
+            final int cat = i;
+            MaterialButton b = findViewById(btnIds[i]);
+            if (b == null) continue;
+            boolean active = (cat == categoryMode);
+            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(active ? "#0284C7" : "#1E293B")));
+            attachAliveTouch(b);
+            b.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                setCategory(cat);
+            });
+        }
+        MaterialButton btnClose = findViewById(R.id.btn_pick_close);
+        if (btnClose != null) {
+            attachAliveTouch(btnClose);
+            btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        }
+        overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        showOverlayAnimated(overlay, card);
+    }
+
+    private void showOverlayAnimated(View overlay, View card) {
+        overlay.setAlpha(0f);
+        overlay.setVisibility(View.VISIBLE);
+        overlay.animate().alpha(1f).setDuration(180).start();
+        if (card != null) {
+            card.setScaleX(0.92f);
+            card.setScaleY(0.92f);
+            card.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.3f)).start();
+        }
+    }
+
+    private android.animation.AnimatorSet playBreathAnim;
+
+    private void setupAliveUi() {
+        // Degradado cristal luminoso en el título ✦ Atlas Vivo
+        TextView tvAppTitle = findViewById(R.id.tv_app_title);
+        if (tvAppTitle != null) {
+            tvAppTitle.post(() -> {
+                float tw = Math.max(120f, tvAppTitle.getPaint().measureText(tvAppTitle.getText().toString()));
+                tvAppTitle.getPaint().setShader(new android.graphics.LinearGradient(
+                        0f, 0f, tw, 0f,
+                        new int[]{Color.parseColor("#FFFFFF"), Color.parseColor("#BAE6FD"), Color.parseColor("#38BDF8")},
+                        null, android.graphics.Shader.TileMode.CLAMP));
+                tvAppTitle.invalidate();
+            });
+        }
+        // Respiración sedosa continua en el botón protagonista JUGAR (sin tirones ni recortes)
+        if (btnModePlay != null) {
+            android.animation.ObjectAnimator sx = android.animation.ObjectAnimator.ofFloat(btnModePlay, "scaleX", 1f, 1.022f);
+            sx.setDuration(1800);
+            sx.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            sx.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            android.animation.ObjectAnimator sy = android.animation.ObjectAnimator.ofFloat(btnModePlay, "scaleY", 1f, 1.022f);
+            sy.setDuration(1800);
+            sy.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            sy.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            playBreathAnim = new android.animation.AnimatorSet();
+            playBreathAnim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            playBreathAnim.playTogether(sx, sy);
+            playBreathAnim.start();
+
+            btnModePlay.setOnTouchListener((view, ev) -> {
+                int action = ev.getActionMasked();
+                if (action == android.view.MotionEvent.ACTION_DOWN) {
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                    if (playBreathAnim != null) playBreathAnim.pause();
+                    view.animate().scaleX(0.96f).scaleY(0.96f).setDuration(80).start();
+                } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(150).withEndAction(() -> {
+                        if (playBreathAnim != null) playBreathAnim.resume();
+                    }).start();
+                }
+                return false;
+            });
+        }
+        // Efecto muelle + vibración háptica táctil en los demás botones principales
+        attachAliveTouch(btnTopicPicker);
+        attachAliveTouch(btnSettings);
+        attachAliveTouch(findViewById(R.id.btn_profile_chip));
+        attachAliveTouch(btnHint);
+        attachAliveTouch(btnBackTopics);
+        attachAliveTouch(btnResetZoom);
+        attachAliveTouch(btnProvinceZone);
+        attachAliveTouch(btnRiverWatershed);
+        attachAliveTouch(btnDifficultyLevel);
+    }
+
+    private void attachAliveTouch(View v) {
+        if (v == null) return;
+        v.setOnTouchListener((view, ev) -> {
+            int action = ev.getActionMasked();
+            if (action == android.view.MotionEvent.ACTION_DOWN) {
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(80).start();
+            } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                view.animate().scaleX(1f).scaleY(1f).setDuration(160)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.5f)).start();
+            }
+            return false;
+        });
     }
 
     private String medalSuffix(int cat) {
-        float best = prefs.getFloat("best_grade_" + cat, -1f);
+        ExplorerProfile ap = getActiveProfile();
+        float best = (ap != null && cat >= 0 && cat < 4) ? ap.grades[cat] : -1f;
         if (best >= 9.0f) return " 🥇";
         if (best >= 7.0f) return " 🥈";
         if (best >= 5.0f) return " 🥉";
@@ -277,18 +410,17 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        btnCatCcaa.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#0284C7" : "#1E293B")));
-        btnCatCcaa.setTextColor(Color.parseColor(mode == 0 ? "#FFFFFF" : "#CBD5E1"));
-        btnCatCcaa.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 0 ? "#FFFFFF" : "#CBD5E1")));
-        btnCatProvinces.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 1 ? "#0284C7" : "#1E293B")));
-        btnCatProvinces.setTextColor(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1"));
-        btnCatProvinces.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 1 ? "#FFFFFF" : "#CBD5E1")));
-        btnCatRivers.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#0284C7" : "#1E293B")));
-        btnCatRivers.setTextColor(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1"));
-        btnCatRivers.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 2 ? "#FFFFFF" : "#CBD5E1")));
-        btnCatMountains.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(mode == 3 ? "#0284C7" : "#1E293B")));
-        btnCatMountains.setTextColor(Color.parseColor(mode == 3 ? "#FFFFFF" : "#CBD5E1"));
-        btnCatMountains.setIconTint(ColorStateList.valueOf(Color.parseColor(mode == 3 ? "#FFFFFF" : "#CBD5E1")));
+        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras"};
+        int[] topicIcons = {
+                R.drawable.ic_map_ccaa,
+                R.drawable.ic_pin_provinces,
+                R.drawable.ic_waves_rivers,
+                R.drawable.ic_mountain_relief
+        };
+        if (btnTopicPicker != null && mode >= 0 && mode < topicTitles.length) {
+            btnTopicPicker.setText("Tema: " + topicTitles[mode] + "  ▾");
+            btnTopicPicker.setIconResource(topicIcons[mode]);
+        }
 
         if (mode == 2) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
@@ -490,6 +622,9 @@ public class MainActivity extends AppCompatActivity {
         mapView.setShowLabels(!isPlay);
 
         btnModePlay.setVisibility(isPlay ? View.GONE : View.VISIBLE);
+        View cardRank = findViewById(R.id.card_ranking);
+        if (cardRank != null) cardRank.setVisibility(isPlay ? View.GONE : View.VISIBLE);
+        if (!isPlay) refreshRankingCard();
         containerExploreTopics.setVisibility(isPlay ? View.GONE : View.VISIBLE);
         containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
 
@@ -613,11 +748,14 @@ public class MainActivity extends AppCompatActivity {
             speak("Ánimo, " + displayName() + ". Repasa los fallos y lo conseguirás.");
         } else {
             soundEffects.playVictory();
-            float prevBest = prefs.getFloat("best_grade_" + categoryMode, -1f);
+            ExplorerProfile ap = getActiveProfile();
+            float prevBest = (ap != null && categoryMode >= 0 && categoryMode < 4) ? ap.grades[categoryMode] : -1f;
             boolean isNewRecord = grade > prevBest;
-            if (isNewRecord) {
-                prefs.edit().putFloat("best_grade_" + categoryMode, (float) grade).apply();
+            if (isNewRecord && ap != null && categoryMode >= 0 && categoryMode < 4) {
+                ap.grades[categoryMode] = (float) grade;
+                saveProfiles();
                 refreshCategoryMedals();
+                refreshRankingCard();
             }
             if (grade < 6.0) {
                 emoji = playerAvatar + "  ⭐";
@@ -713,11 +851,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String displayName() {
-        return (playerName == null || playerName.trim().isEmpty()) ? "Explorador" : playerName.trim();
+        return (playerName == null || playerName.trim().isEmpty()) ? "Usuario" : playerName.trim();
     }
 
     private void updateProfileButton() {
-        // Perfil accesible desde el menú ⚙️ Ajustes
+        MaterialButton chip = findViewById(R.id.btn_profile_chip);
+        if (chip != null) {
+            chip.setText(playerAvatar + " ¡Hola, " + displayName() + "!  ✎");
+            chip.setOnClickListener(v -> showProfileDialog(false));
+        }
     }
 
     private void showSettingsDialog() {
@@ -725,6 +867,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnProfile = findViewById(R.id.btn_set_profile);
         MaterialButton btnSound = findViewById(R.id.btn_set_sound);
         MaterialButton btnVoice = findViewById(R.id.btn_set_voice);
+        MaterialButton btnResetRanking = findViewById(R.id.btn_set_reset_ranking);
         MaterialButton btnInfo = findViewById(R.id.btn_set_info);
         MaterialButton btnClose = findViewById(R.id.btn_set_close);
 
@@ -759,6 +902,22 @@ public class MainActivity extends AppCompatActivity {
             }
             refreshLabels.run();
         });
+        if (btnResetRanking != null) {
+            attachAliveTouch(btnResetRanking);
+            btnResetRanking.setOnClickListener(v -> {
+                for (ExplorerProfile p : profiles) {
+                    for (int c = 0; c < 4; c++) p.grades[c] = -1f;
+                }
+                prefs.edit()
+                        .remove("best_grade_0").remove("best_grade_1")
+                        .remove("best_grade_2").remove("best_grade_3")
+                        .apply();
+                saveProfiles();
+                refreshRankingCard();
+                overlay.setVisibility(View.GONE);
+                speak("Ranking puesto a cero.");
+            });
+        }
         btnInfo.setOnClickListener(v -> {
             overlay.setVisibility(View.GONE);
             showInfoDialog();
@@ -799,6 +958,8 @@ public class MainActivity extends AppCompatActivity {
         mapView.clearSolved();
         mapView.setShowLabels(false);
         btnModePlay.setVisibility(View.GONE);
+        View cardRank = findViewById(R.id.card_ranking);
+        if (cardRank != null) cardRank.setVisibility(View.GONE);
         containerExploreTopics.setVisibility(View.GONE);
         containerPlayHud.setVisibility(View.VISIBLE);
 
@@ -820,30 +981,213 @@ public class MainActivity extends AppCompatActivity {
         nextQuestion();
     }
 
-    private void showProfileDialog(boolean firstTime) {
-        final String[] avatars = {"👦", "👧", "🧒", "🦸‍♂️", "🦸‍♀️", "🧑‍🚀"};
-        final int[] chosenIdx = {0};
-        for (int i = 0; i < avatars.length; i++) {
-            if (avatars[i].equals(playerAvatar)) {
-                chosenIdx[0] = i;
-                break;
+    private void loadProfiles() {
+        profiles.clear();
+        String raw = prefs.getString("profiles_json", null);
+        activeProfileId = prefs.getString("active_profile_id", "p_1");
+        if (raw != null && !raw.isEmpty()) {
+            try {
+                org.json.JSONArray arr = new org.json.JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    org.json.JSONObject o = arr.getJSONObject(i);
+                    ExplorerProfile p = new ExplorerProfile(
+                            o.optString("id", "p_" + (i + 1)),
+                            o.optString("name", ""),
+                            o.optString("avatar", "👦")
+                    );
+                    for (int c = 0; c < 4; c++) {
+                        p.grades[c] = (float) o.optDouble("g" + c, -1.0);
+                    }
+                    profiles.add(p);
+                }
+            } catch (Exception ignored) {
             }
         }
+        if (profiles.isEmpty()) {
+            // Rescatar usuario y récords anteriores automáticamente
+            String oldName = prefs.getString("player_name", "");
+            String oldAvatar = prefs.getString("player_avatar", "👦");
+            ExplorerProfile first = new ExplorerProfile("p_1", oldName, oldAvatar);
+            for (int c = 0; c < 4; c++) {
+                first.grades[c] = prefs.getFloat("best_grade_" + c, -1f);
+            }
+            profiles.add(first);
+            activeProfileId = first.id;
+            saveProfiles();
+        }
+        ExplorerProfile active = getActiveProfile();
+        if (active == null) {
+            active = profiles.get(0);
+            activeProfileId = active.id;
+        }
+        playerName = active.name;
+        playerAvatar = active.avatar;
+    }
+
+    private void saveProfiles() {
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (ExplorerProfile p : profiles) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("id", p.id);
+                o.put("name", p.name);
+                o.put("avatar", p.avatar);
+                for (int c = 0; c < 4; c++) {
+                    o.put("g" + c, p.grades[c]);
+                }
+                arr.put(o);
+            }
+            prefs.edit()
+                    .putString("profiles_json", arr.toString())
+                    .putString("active_profile_id", activeProfileId)
+                    .putString("player_name", playerName)
+                    .putString("player_avatar", playerAvatar)
+                    .apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private ExplorerProfile getActiveProfile() {
+        for (ExplorerProfile p : profiles) {
+            if (p.id.equals(activeProfileId)) return p;
+        }
+        return profiles.isEmpty() ? null : profiles.get(0);
+    }
+
+    private void refreshRankingCard() {
+        TextView tvTitle = findViewById(R.id.tv_ranking_title);
+        TextView tvBody = findViewById(R.id.tv_ranking_body);
+        if (tvTitle == null || tvBody == null) return;
+        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras"};
+        String catLabel = (categoryMode >= 0 && categoryMode < catNames.length) ? catNames[categoryMode] : "Comunidades";
+        tvTitle.setText("🏆 Ranking · " + catLabel);
+
+        List<ExplorerProfile> ranked = new ArrayList<>();
+        for (ExplorerProfile p : profiles) {
+            if (categoryMode >= 0 && categoryMode < 4 && p.grades[categoryMode] >= 0f) {
+                ranked.add(p);
+            }
+        }
+        Collections.sort(ranked, (a, b) -> Float.compare(b.grades[categoryMode], a.grades[categoryMode]));
+        if (ranked.isEmpty()) {
+            tvBody.setText("¡Juega una partida para estrenar el podio!");
+            return;
+        }
+        String[] medals = {"🥇", "🥈", "🥉"};
+        StringBuilder sb = new StringBuilder();
+        int limit = Math.min(3, ranked.size());
+        for (int i = 0; i < limit; i++) {
+            ExplorerProfile p = ranked.get(i);
+            if (i > 0) sb.append("\n");
+            String pName = (p.name == null || p.name.trim().isEmpty()) ? "Usuario" : p.name.trim();
+            sb.append(medals[i]).append(" ").append(p.avatar).append(" ").append(pName)
+                    .append("  ·  ").append(String.format(Locale.forLanguageTag("es-ES"), "%.1f", p.grades[categoryMode]));
+            if (p.id.equals(activeProfileId)) sb.append(" ★");
+        }
+        tvBody.setText(sb.toString());
+    }
+
+    private void showProfileDialog(boolean firstTime) {
+        final String[] avatars = {"👦", "👧", "🧒", "🦸‍♂️", "🦸‍♀️", "🧑‍🚀"};
+        final boolean[] creatingNew = {false};
+        final int[] chosenIdx = {0};
 
         View overlay = findViewById(R.id.profile_overlay);
         TextView tvTitle = findViewById(R.id.tv_profile_title);
         EditText input = findViewById(R.id.et_profile_name);
+        LinearLayout rowProfiles = findViewById(R.id.row_existing_profiles);
         LinearLayout row = findViewById(R.id.row_profile_avatars);
+        MaterialButton btnDelete = findViewById(R.id.btn_profile_delete);
         MaterialButton btnCancel = findViewById(R.id.btn_profile_cancel);
         MaterialButton btnSave = findViewById(R.id.btn_profile_save);
 
-        tvTitle.setText(firstTime ? "Tu perfil · Atlas Vivo" : "Tu perfil");
-        btnCancel.setText(firstTime ? "Más tarde" : "Cancelar");
-        input.setText(playerName);
-
-        row.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
         final MaterialButton[] avatarBtns = new MaterialButton[avatars.length];
+
+        Runnable syncAvatarHighlight = () -> {
+            for (int j = 0; j < avatarBtns.length; j++) {
+                if (avatarBtns[j] != null) {
+                    avatarBtns[j].setBackgroundTintList(ColorStateList.valueOf(
+                            Color.parseColor(j == chosenIdx[0] ? "#0284C7" : "#1E293B")));
+                }
+            }
+        };
+
+        Runnable loadActiveIntoForm = () -> {
+            creatingNew[0] = false;
+            tvTitle.setText(firstTime ? "Tu perfil · Atlas Vivo" : "Exploradores · Atlas Vivo");
+            input.setText(playerName);
+            chosenIdx[0] = 0;
+            for (int i = 0; i < avatars.length; i++) {
+                if (avatars[i].equals(playerAvatar)) {
+                    chosenIdx[0] = i;
+                    break;
+                }
+            }
+            syncAvatarHighlight.run();
+        };
+
+        Runnable rebuildProfileChips = new Runnable() {
+            @Override
+            public void run() {
+                if (rowProfiles == null) return;
+                rowProfiles.removeAllViews();
+                for (ExplorerProfile p : profiles) {
+                    MaterialButton chip = new MaterialButton(MainActivity.this);
+                    String pName = (p.name == null || p.name.trim().isEmpty()) ? "Usuario" : p.name.trim();
+                    chip.setText(p.avatar + " " + pName);
+                    chip.setTextSize(11.5f);
+                    chip.setAllCaps(false);
+                    chip.setInsetTop(0);
+                    chip.setInsetBottom(0);
+                    chip.setPadding(Math.round(10 * d), 0, Math.round(10 * d), 0);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, Math.round(32 * d));
+                    lp.setMargins(0, 0, Math.round(6 * d), 0);
+                    chip.setLayoutParams(lp);
+                    boolean isSel = !creatingNew[0] && p.id.equals(activeProfileId);
+                    chip.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(isSel ? "#0284C7" : "#1E293B")));
+                    chip.setTextColor(Color.parseColor("#F8FAFC"));
+                    chip.setOnClickListener(v -> {
+                        activeProfileId = p.id;
+                        playerName = p.name;
+                        playerAvatar = p.avatar;
+                        saveProfiles();
+                        updateProfileButton();
+                        refreshCategoryMedals();
+                        refreshRankingCard();
+                        loadActiveIntoForm.run();
+                        this.run();
+                    });
+                    rowProfiles.addView(chip);
+                }
+                MaterialButton addBtn = new MaterialButton(MainActivity.this);
+                addBtn.setText("+ Nuevo");
+                addBtn.setTextSize(11.5f);
+                addBtn.setAllCaps(false);
+                addBtn.setInsetTop(0);
+                addBtn.setInsetBottom(0);
+                addBtn.setPadding(Math.round(10 * d), 0, Math.round(10 * d), 0);
+                LinearLayout.LayoutParams lpAdd = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, Math.round(32 * d));
+                addBtn.setLayoutParams(lpAdd);
+                addBtn.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(creatingNew[0] ? "#16A34A" : "#334155")));
+                addBtn.setTextColor(Color.parseColor("#FFFFFF"));
+                addBtn.setOnClickListener(v -> {
+                    creatingNew[0] = true;
+                    tvTitle.setText("Nuevo explorador");
+                    input.setText("");
+                    input.requestFocus();
+                    chosenIdx[0] = profiles.size() % avatars.length;
+                    syncAvatarHighlight.run();
+                    this.run();
+                });
+                rowProfiles.addView(addBtn);
+            }
+        };
+
+        btnCancel.setText(firstTime ? "Más tarde" : "Cerrar");
+        row.removeAllViews();
         for (int i = 0; i < avatars.length; i++) {
             final int idx = i;
             MaterialButton b = new MaterialButton(this);
@@ -856,26 +1200,68 @@ public class MainActivity extends AppCompatActivity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(36 * d), 1f);
             lp.setMargins(3, 0, 3, 0);
             b.setLayoutParams(lp);
-            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(i == chosenIdx[0] ? "#0284C7" : "#1E293B")));
             b.setOnClickListener(v -> {
                 chosenIdx[0] = idx;
-                for (int j = 0; j < avatarBtns.length; j++) {
-                    avatarBtns[j].setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(j == idx ? "#0284C7" : "#1E293B")));
-                }
+                syncAvatarHighlight.run();
             });
             avatarBtns[i] = b;
             row.addView(b);
         }
 
+        loadActiveIntoForm.run();
+        rebuildProfileChips.run();
+
+        if (btnDelete != null) {
+            attachAliveTouch(btnDelete);
+            btnDelete.setOnClickListener(v -> {
+                if (profiles.size() > 1) {
+                    for (int i = 0; i < profiles.size(); i++) {
+                        if (profiles.get(i).id.equals(activeProfileId)) {
+                            profiles.remove(i);
+                            break;
+                        }
+                    }
+                    ExplorerProfile next = profiles.get(0);
+                    activeProfileId = next.id;
+                    playerName = next.name;
+                    playerAvatar = next.avatar;
+                } else if (!profiles.isEmpty()) {
+                    ExplorerProfile only = profiles.get(0);
+                    only.name = "";
+                    only.avatar = "👦";
+                    for (int c = 0; c < 4; c++) only.grades[c] = -1f;
+                    playerName = "";
+                    playerAvatar = "👦";
+                }
+                saveProfiles();
+                updateProfileButton();
+                refreshRankingCard();
+                loadActiveIntoForm.run();
+                rebuildProfileChips.run();
+            });
+        }
         btnCancel.setOnClickListener(v -> overlay.setVisibility(View.GONE));
         btnSave.setOnClickListener(v -> {
-            playerName = input.getText().toString().trim();
-            playerAvatar = avatars[chosenIdx[0]];
-            prefs.edit()
-                    .putString("player_name", playerName)
-                    .putString("player_avatar", playerAvatar)
-                    .apply();
+            String entered = input.getText().toString().trim();
+            String avatar = avatars[chosenIdx[0]];
+            if (creatingNew[0]) {
+                String newId = "p_" + System.currentTimeMillis();
+                ExplorerProfile np = new ExplorerProfile(newId, entered, avatar);
+                profiles.add(np);
+                activeProfileId = newId;
+            } else {
+                ExplorerProfile ap = getActiveProfile();
+                if (ap != null) {
+                    ap.name = entered;
+                    ap.avatar = avatar;
+                }
+            }
+            playerName = entered;
+            playerAvatar = avatar;
+            saveProfiles();
             updateProfileButton();
+            refreshCategoryMedals();
+            refreshRankingCard();
             overlay.setVisibility(View.GONE);
             speak("¡Hola " + displayName() + "! Vamos a descubrir España.");
         });
