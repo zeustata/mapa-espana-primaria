@@ -320,3 +320,9 @@
 ## Hito v0.9.45 (build 63 · 2026-12-05) — 5.º Tema: Costas, Cabos y Golfos de España (16 Accidentes de Primaria)
 - **Cartografía costera (`assets/spain_coasts.json`, `ic_coast_anchor.xml`, `SpainMapData.java`):** incorporados los 16 accidentes costeros oficiales de 5.º–6.º de Primaria (10 Cabos en dorado `#F59E0B` + 6 Golfos/Estrechos/Deltas en aguamarina `#06B6D4`).
 - **Integración completa (`SpainMapView.java`, `activity_main.xml`, `MainActivity.java`):** marcadores costeros con pulso luminoso y radio táctil amplio (`28`), botón **`Costas, Cabos y Golfos`** en `topic_overlay`, niveles Básico (`8`) / Normal (`12`) / Experto (`16`), **Comodín 50 %** y 5.ª categoría propia en el **Ranking familiar**.
+
+
+
+## Hito v0.9.56 (build 74 · 2026-12-06) — Renombrado «Cabos y Golfos» y «Mi Comunidad · Próximamente»
+- **Menú y Ranking (`activity_main.xml`, `MainActivity.java`):** unificado el 5.º tema bajo el nombre preciso **`Cabos y Golfos`** en menú (`Cabos y Golfos · 16 accidentes`), selector principal, niveles (`Básico (8)`, `Normal (12)`, `Experto (16)`) y Ranking.
+- **Pausa limpia de «Mi Comunidad» (`activity_main.xml`, `MainActivity.java`):** mostrado en el menú de temas como **`⭐ Mi Comunidad · Próximamente`** atenuado (`alpha 0.60`) con aviso informativo al tocar, y ocultado temporalmente el selector de comunidad en el panel de Perfil (`btn_profile_community`).

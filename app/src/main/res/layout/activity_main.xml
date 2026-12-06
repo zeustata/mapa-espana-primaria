@@ -293,6 +293,24 @@
                     android:visibility="gone"
                     app:cornerRadius="9dp"
                     app:strokeColor="#FACC15" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_exit_community"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:text="← Volver a España"
+                    android:textColor="#FCA5A5"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:backgroundTint="#3B1520"
+                    app:cornerRadius="9dp" />
             </LinearLayout>
 
             <!-- Botón protagonista vivo para arrancar partida (con respiración suave) -->
@@ -641,6 +659,22 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:orientation="horizontal" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_profile_community"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Mi Comunidad (opcional): Ninguna ▾"
+                    android:textColor="#FDE047"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:backgroundTint="#1E293B"
+                    app:cornerRadius="10dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -999,7 +1033,7 @@
                     android:layout_marginBottom="8dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="Costas, Cabos y Golfos · 16 accidentes"
+                    android:text="Cabos y Golfos · 16 accidentes"
                     android:textColor="#F8FAFC"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -1010,6 +1044,27 @@
                     app:iconPadding="8dp"
                     app:iconSize="20dp"
                     app:iconTint="#06B6D4" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pick_my_community"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginBottom="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="⭐ Mi Comunidad · Próximamente"
+                    android:textColor="#FEF08A"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:backgroundTint="#1E293B"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_map_ccaa"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="20dp"
+                    app:iconTint="#FACC15" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_pick_close"

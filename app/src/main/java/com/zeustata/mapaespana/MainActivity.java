@@ -46,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnProvinceZone;
     private MaterialButton btnRiverWatershed;
     private MaterialButton btnDifficultyLevel;
+    private MaterialButton btnExitCommunity;
     private MaterialButton btnSettings;
     private MaterialButton btnResultReview;
     private MaterialButton btnResetZoom;
@@ -78,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
     private int lastStreakVoiceId = 0;
     private String playerName = "";
     private String playerAvatar = "👦";
+    private String homeCommunityId = "";
     private String activeProfileId = "p_1";
     private final List<ExplorerProfile> profiles = new ArrayList<>();
 
@@ -85,7 +87,8 @@ public class MainActivity extends AppCompatActivity {
         String id;
         String name;
         String avatar;
-        float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f};
+        String homeCommunityId = "";
+        float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f, -1f};
 
         ExplorerProfile(String id, String name, String avatar) {
             this.id = id;
@@ -148,6 +151,11 @@ public class MainActivity extends AppCompatActivity {
         btnProvinceZone = findViewById(R.id.btn_province_zone);
         btnRiverWatershed = findViewById(R.id.btn_river_watershed);
         btnDifficultyLevel = findViewById(R.id.btn_difficulty_level);
+        btnExitCommunity = findViewById(R.id.btn_exit_community);
+        if (btnExitCommunity != null) {
+            attachAliveTouch(btnExitCommunity);
+            btnExitCommunity.setOnClickListener(v -> setCategory(0));
+        }
         btnSettings = findViewById(R.id.btn_settings);
         btnResultReview = findViewById(R.id.btn_result_review);
         btnResetZoom = findViewById(R.id.btn_reset_zoom);
@@ -313,6 +321,21 @@ public class MainActivity extends AppCompatActivity {
                 setCategory(cat);
             });
         }
+        MaterialButton btnMyComm = findViewById(R.id.btn_pick_my_community);
+        if (btnMyComm != null) {
+            btnMyComm.setVisibility(View.VISIBLE);
+            btnMyComm.setText("⭐ Mi Comunidad · Próximamente");
+            btnMyComm.setAlpha(0.60f);
+            btnMyComm.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1E293B")));
+            attachAliveTouch(btnMyComm);
+            btnMyComm.setOnClickListener(v -> {
+                android.widget.Toast.makeText(
+                        this,
+                        "¡Próximamente! Estamos preparando los mapas locales de cada Comunidad Autónoma.",
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+            });
+        }
         MaterialButton btnClose = findViewById(R.id.btn_pick_close);
         if (btnClose != null) {
             attachAliveTouch(btnClose);
@@ -455,20 +478,25 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Costas y Cabos"};
+        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_pin_provinces,
                 R.drawable.ic_waves_rivers,
                 R.drawable.ic_mountain_relief,
-                R.drawable.ic_coast_anchor
+                R.drawable.ic_coast_anchor,
+                R.drawable.ic_map_ccaa
         };
         if (btnAskMode != null) {
             btnAskMode.setVisibility((mode == 0 || mode == 1) ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
+        if (btnExitCommunity != null) {
+            btnExitCommunity.setVisibility(mode == 5 ? View.VISIBLE : View.GONE);
+        }
         if (btnTopicPicker != null && mode >= 0 && mode < topicTitles.length) {
-            btnTopicPicker.setText("Tema: " + topicTitles[mode] + "  ▾");
+            String tLabel = (mode == 5) ? getCommunityDisplayName(homeCommunityId) : topicTitles[mode];
+            btnTopicPicker.setText("Tema: " + tLabel + "  ▾");
             btnTopicPicker.setIconResource(topicIcons[mode]);
         }
 
@@ -493,6 +521,18 @@ public class MainActivity extends AppCompatActivity {
             btnRiverWatershed.setVisibility(View.GONE);
             btnDifficultyLevel.setVisibility(View.VISIBLE);
             applyDifficultyAndWatershedFilter();
+        } else if (mode == 5) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadCommunityLocal(this, homeCommunityId);
+            activeRegions = new ArrayList<>(allRegions);
+            mapView.setRegions(baseSpain);
+            mapView.setCommunityMode(true, homeCommunityId);
+            mapView.setCommunityItems(activeRegions);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            difficultyLevel = 0;
+            btnDifficultyLevel.setText("Ver: Todo (" + activeRegions.size() + ") ▾");
         } else {
             allRegions = (mode == 1)
                     ? SpainMapData.loadProvinces(this)
@@ -501,18 +541,65 @@ public class MainActivity extends AppCompatActivity {
             mapView.setRiverMode(false);
             mapView.setMountainMode(false);
             mapView.setCoastMode(false);
+            mapView.setCommunityMode(false, null);
             mapView.setRegions(allRegions);
         }
         mapView.setActiveCcaaFilter(null);
-        mapView.resetZoom();
+        if (mode == 5) {
+            mapView.focusOnCommunityById(homeCommunityId);
+        } else {
+            mapView.resetZoom();
+        }
         setMode(playMode);
     }
 
+    private String getCommunityDisplayName(String ccaaId) {
+        if ("asturias".equals(ccaaId)) return "Asturias";
+        return "Mi Comunidad";
+    }
+
     private void showDifficultyPicker() {
+        if (categoryMode == 5) {
+            int nRiv = 0, nCoa = 0, nMtn = 0, nCit = 0;
+            for (RegionItem r : allRegions) {
+                if ("river".equals(r.ccaa)) nRiv++;
+                else if ("coast".equals(r.ccaa)) nCoa++;
+                else if ("mountain".equals(r.ccaa)) nMtn++;
+                else if ("city".equals(r.ccaa)) nCit++;
+            }
+            final String[] subLabels = {
+                    "Todo (" + allRegions.size() + ")",
+                    "Ríos (" + nRiv + ")",
+                    "Cabos y Costas (" + nCoa + ")",
+                    "Montañas y Picos (" + nMtn + ")",
+                    "Ciudades y Concejos (" + nCit + ")"
+            };
+            final String[] subKeys = {null, "river", "coast", "mountain", "city"};
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle("Filtrar " + getCommunityDisplayName(homeCommunityId))
+                    .setItems(subLabels, (dialog, which) -> {
+                        String key = subKeys[which];
+                        if (key == null) {
+                            activeRegions = new ArrayList<>(allRegions);
+                        } else {
+                            List<RegionItem> filtered = new ArrayList<>();
+                            for (RegionItem r : allRegions) {
+                                if (key.equals(r.ccaa)) filtered.add(r);
+                            }
+                            activeRegions = filtered;
+                        }
+                        mapView.setCommunityItems(activeRegions);
+                        btnDifficultyLevel.setText("Ver: " + subLabels[which] + " ▾");
+                        mapView.focusOnCommunityById(homeCommunityId);
+                        setMode(playMode);
+                    })
+                    .show();
+            return;
+        }
         final String[] labels = (categoryMode == 2)
                 ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (32 ríos)"}
                 : (categoryMode == 4
-                ? new String[]{"Básico (8 costas)", "Normal (12 costas)", "Experto (16 costas)"}
+                ? new String[]{"Básico (8)", "Normal (12)", "Experto (16)"}
                 : new String[]{"Básico (7 relieves)", "Normal (11 relieves)", "Experto (16 relieves)"});
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
@@ -709,6 +796,12 @@ public class MainActivity extends AppCompatActivity {
             } else if (categoryMode == 4) {
                 tvPromptMain.setText("Toca cualquier Cabo o Golfo");
                 tvPromptSub.setText("Pulsa en la costa para ver su nombre.");
+            } else if (categoryMode == 5) {
+                String commLabel = (homeCommunityId != null && !homeCommunityId.isEmpty())
+                        ? homeCommunityId.substring(0, 1).toUpperCase() + homeCommunityId.substring(1)
+                        : "tu Comunidad";
+                tvPromptMain.setText("Toca cualquier punto de " + commLabel);
+                tvPromptSub.setText("Pulsa en el mapa para explorar ríos, cabos, montes y ciudades.");
             } else {
                 tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
@@ -1162,6 +1255,7 @@ public class MainActivity extends AppCompatActivity {
                             o.optString("name", ""),
                             o.optString("avatar", "👦")
                     );
+                    p.homeCommunityId = o.optString("home_ccaa", "");
                     for (int c = 0; c < p.grades.length; c++) {
                         p.grades[c] = (float) o.optDouble("g" + c, -1.0);
                     }
@@ -1189,6 +1283,7 @@ public class MainActivity extends AppCompatActivity {
         }
         playerName = active.name;
         playerAvatar = active.avatar;
+        homeCommunityId = active.homeCommunityId != null ? active.homeCommunityId : "";
     }
 
     private void saveProfiles() {
@@ -1199,6 +1294,7 @@ public class MainActivity extends AppCompatActivity {
                 o.put("id", p.id);
                 o.put("name", p.name);
                 o.put("avatar", p.avatar);
+                o.put("home_ccaa", p.homeCommunityId != null ? p.homeCommunityId : "");
                 for (int c = 0; c < p.grades.length; c++) {
                     o.put("g" + c, p.grades[c]);
                 }
@@ -1225,7 +1321,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvTitle = findViewById(R.id.tv_ranking_title);
         TextView tvBody = findViewById(R.id.tv_ranking_body);
         if (tvTitle == null || tvBody == null) return;
-        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Costas y Cabos"};
+        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad"};
         String catLabel = (categoryMode >= 0 && categoryMode < catNames.length) ? catNames[categoryMode] : "Comunidades";
         tvTitle.setText("🏆 Ranking · " + catLabel);
 
@@ -1264,9 +1360,33 @@ public class MainActivity extends AppCompatActivity {
         EditText input = findViewById(R.id.et_profile_name);
         LinearLayout rowProfiles = findViewById(R.id.row_existing_profiles);
         LinearLayout row = findViewById(R.id.row_profile_avatars);
+        MaterialButton btnCommunity = findViewById(R.id.btn_profile_community);
         MaterialButton btnDelete = findViewById(R.id.btn_profile_delete);
         MaterialButton btnCancel = findViewById(R.id.btn_profile_cancel);
         MaterialButton btnSave = findViewById(R.id.btn_profile_save);
+        final String[] chosenCommunity = {homeCommunityId != null ? homeCommunityId : ""};
+
+        Runnable syncCommunityBtn = () -> {
+            if (btnCommunity != null) {
+                String lbl = (chosenCommunity[0] == null || chosenCommunity[0].isEmpty())
+                        ? "Ninguna" : getCommunityDisplayName(chosenCommunity[0]);
+                btnCommunity.setText("Mi Comunidad (opcional): " + lbl + " ▾");
+            }
+        };
+        if (btnCommunity != null) {
+            attachAliveTouch(btnCommunity);
+            btnCommunity.setOnClickListener(v -> {
+                final String[] opts = {"Ninguna (solo España)", "Asturias (Piloto · 16 hitos)"};
+                final String[] vals = {"", "asturias"};
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle("Elige tu Comunidad Autónoma")
+                        .setItems(opts, (d2, which) -> {
+                            chosenCommunity[0] = vals[which];
+                            syncCommunityBtn.run();
+                        })
+                        .show();
+            });
+        }
 
         float d = getResources().getDisplayMetrics().density;
         final MaterialButton[] avatarBtns = new MaterialButton[avatars.length];
@@ -1292,6 +1412,8 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             syncAvatarHighlight.run();
+            chosenCommunity[0] = homeCommunityId != null ? homeCommunityId : "";
+            syncCommunityBtn.run();
         };
 
         Runnable rebuildProfileChips = new Runnable() {
@@ -1319,6 +1441,7 @@ public class MainActivity extends AppCompatActivity {
                         activeProfileId = p.id;
                         playerName = p.name;
                         playerAvatar = p.avatar;
+                        homeCommunityId = p.homeCommunityId != null ? p.homeCommunityId : "";
                         saveProfiles();
                         updateProfileButton();
                         refreshCategoryMedals();
@@ -1414,6 +1537,7 @@ public class MainActivity extends AppCompatActivity {
             if (creatingNew[0]) {
                 String newId = "p_" + System.currentTimeMillis();
                 ExplorerProfile np = new ExplorerProfile(newId, entered, avatar);
+                np.homeCommunityId = chosenCommunity[0];
                 profiles.add(np);
                 activeProfileId = newId;
             } else {
@@ -1421,10 +1545,15 @@ public class MainActivity extends AppCompatActivity {
                 if (ap != null) {
                     ap.name = entered;
                     ap.avatar = avatar;
+                    ap.homeCommunityId = chosenCommunity[0];
                 }
             }
             playerName = entered;
             playerAvatar = avatar;
+            homeCommunityId = chosenCommunity[0];
+            if (categoryMode == 5 && (homeCommunityId == null || homeCommunityId.isEmpty())) {
+                setCategory(0);
+            }
             saveProfiles();
             updateProfileButton();
             refreshCategoryMedals();
