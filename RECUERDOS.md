@@ -345,3 +345,9 @@
 ## Hito v0.9.59 (build 77 · 2026-12-07) — Cronómetro Discreto en Modo Jugar y Desempate por Tiempo en el Ranking
 - **Cronómetro sin presión (`activity_main.xml`, `MainActivity.java`):** añadido `⏱ 0:00` en gris suave junto al marcador de Modo Jugar (sin altura extra en móviles horizontales), basado en `SystemClock.elapsedRealtime()` con pausa automática en segundo plano (`onPause` / `onResume`).
 - **Desempate en Ranking familiar (`ExplorerProfile`, `loadProfiles`, `saveProfiles`, `refreshRankingCard`):** cada perfil guarda `bestTimes` ligado a su mejor nota por categoría (`t0..t5`, compatible con perfiles previos). El podio ordena por mayor nota primero y menor tiempo en caso de empate (`10,0 · ⏱ 0:48`), actualizando récord también al igualar la mejor nota en menos tiempo y mostrando el tiempo en el banner final.
+
+
+## Hito v0.9.60 (build 78 · 2026-12-07) — Cuenta Atrás «3, 2, 1, ¡YA!» con Pitidos, Reloj en Rojo y Tiempo Resaltado
+- **Cuenta atrás arcade sincronizada (`countdown_overlay`, `SoundEffects.java`, `MainActivity.java`):** al pulsar **JUGAR** (o **Reintentar**), animación centrada `3 · 2 · 1 · ¡YA!` con pitidos (`SoundPool`) y precarga anticipada de `bgm_play.ogg` (`preparePlayMusic()`), haciendo que la música y el cronómetro arranquen clavados en **`¡YA!`** sin retardo inicial.
+- **Reloj rojo y tiempo resaltado (`activity_main.xml`, `MainActivity.java`):** cronómetro `⏱ 0:00` en rojo vivo (`#EF4444`, `12.5sp`) en el HUD de partida y pastilla dorada destacada (`tv_result_time` · `⏱ Tiempo: 0:48`) bajo la nota en el banner final.
+- **Reglas actualizadas (`rules_overlay`):** incorporado el criterio oficial de desempate por velocidad en el Ranking (*en caso de igualdad de notas, el más rápido queda por encima*).

@@ -67,6 +67,9 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvResultEmoji;
     private TextView tvResultTitle;
     private TextView tvResultGrade;
+    private TextView tvResultTime;
+    private View countdownOverlay;
+    private TextView tvCountdownText;
     private TextView tvResultDetail;
 
     private List<RegionItem> allRegions;
@@ -232,6 +235,9 @@ public class MainActivity extends AppCompatActivity {
         tvResultEmoji = findViewById(R.id.tv_result_emoji);
         tvResultTitle = findViewById(R.id.tv_result_title);
         tvResultGrade = findViewById(R.id.tv_result_grade);
+        tvResultTime = findViewById(R.id.tv_result_time);
+        countdownOverlay = findViewById(R.id.countdown_overlay);
+        tvCountdownText = findViewById(R.id.tv_countdown_text);
         tvResultDetail = findViewById(R.id.tv_result_detail);
 
         findViewById(R.id.btn_result_retry).setOnClickListener(v -> {
@@ -309,6 +315,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        cancelCountdown();
         pausePlayTimer();
         if (soundEffects != null) {
             soundEffects.onPause();
@@ -327,6 +334,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        cancelCountdown();
         timerRunning = false;
         timerHandler.removeCallbacks(timerTickRunnable);
         if (soundEffects != null) {
@@ -820,6 +828,7 @@ public class MainActivity extends AppCompatActivity {
         containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
 
         if (!isPlay) {
+            cancelCountdown();
             pausePlayTimer();
             playAccumulatedMs = 0L;
             if (soundEffects != null) soundEffects.stopPlayMusic();
@@ -848,8 +857,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
             }
         } else {
-            startPlayTimer();
-            if (soundEffects != null) soundEffects.startPlayMusic();
+            pausePlayTimer();
+            playAccumulatedMs = 0L;
+            updateTimerLabel();
+            startCountdownThenBegin();
             score = 0;
             weightedScore = 0.0;
             mistakes = 0;
@@ -1068,7 +1079,10 @@ public class MainActivity extends AppCompatActivity {
         tvResultTitle.setText(title);
         tvResultTitle.setTextColor(accent);
         cardResultBanner.setStrokeColor(accent);
-        tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10  ·  ⏱ %s", grade, formatTime(elapsedSec)));
+        tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
+        if (tvResultTime != null) {
+            tvResultTime.setText("⏱ Tiempo: " + formatTime(elapsedSec));
+        }
         tvResultDetail.setText("Aciertos: " + score + " / " + activeRegions.size() + " · Fallos: " + mistakes + "\n" + extra);
 
         resultOverlay.setAlpha(0f);
@@ -1090,6 +1104,68 @@ public class MainActivity extends AppCompatActivity {
             tvScore.setTextColor(Color.parseColor("#4ADE80"));
         }
         pbProgress.setProgress(score);
+    }
+
+    private final android.os.Handler countdownHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    private void cancelCountdown() {
+        countdownHandler.removeCallbacksAndMessages(null);
+        if (countdownOverlay != null) {
+            countdownOverlay.animate().cancel();
+            countdownOverlay.setVisibility(View.GONE);
+            countdownOverlay.setAlpha(1f);
+        }
+    }
+
+    private void startCountdownThenBegin() {
+        cancelCountdown();
+        if (soundEffects != null) {
+            soundEffects.preparePlayMusic();
+        }
+        if (countdownOverlay == null || tvCountdownText == null) {
+            startPlayTimer();
+            if (soundEffects != null) soundEffects.startPlayMusic();
+            return;
+        }
+        final String[] labels = {"3", "2", "1", "¡YA!"};
+        final int[] colors = {
+                Color.parseColor("#FACC15"),
+                Color.parseColor("#FB923C"),
+                Color.parseColor("#F87171"),
+                Color.parseColor("#4ADE80")
+        };
+        countdownOverlay.setAlpha(1f);
+        countdownOverlay.setVisibility(View.VISIBLE);
+
+        for (int i = 0; i < labels.length; i++) {
+            final int step = i;
+            countdownHandler.postDelayed(() -> {
+                if (!playMode) return;
+                boolean isGo = (step == labels.length - 1);
+                tvCountdownText.setText(labels[step]);
+                tvCountdownText.setTextColor(colors[step]);
+                tvCountdownText.setScaleX(0.45f);
+                tvCountdownText.setScaleY(0.45f);
+                tvCountdownText.setAlpha(0f);
+                tvCountdownText.animate().scaleX(1.08f).scaleY(1.08f).alpha(1f).setDuration(180).start();
+                if (soundEffects != null) {
+                    soundEffects.playCountdownBeep(isGo);
+                }
+                if (isGo) {
+                    startPlayTimer();
+                    if (soundEffects != null) soundEffects.startPlayMusic();
+                    countdownHandler.postDelayed(() -> {
+                        if (countdownOverlay != null) {
+                            countdownOverlay.animate().alpha(0f).setDuration(220)
+                                    .withEndAction(() -> {
+                                        countdownOverlay.setVisibility(View.GONE);
+                                        countdownOverlay.setAlpha(1f);
+                                    }).start();
+                        }
+                    }, 420L);
+                }
+            }, step * 620L);
+        }
     }
 
     private void startPlayTimer() {
