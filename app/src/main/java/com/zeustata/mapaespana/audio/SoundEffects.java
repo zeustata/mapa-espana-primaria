@@ -13,9 +13,13 @@ import com.zeustata.mapaespana.R;
  */
 public final class SoundEffects {
 
+    private static final float BGM_VOL_NORMAL = 0.20f;
+    private static final float BGM_VOL_DUCKED = 0.06f;
+
     private final Context appContext;
     private final SoundPool soundPool;
     private MediaPlayer voicePlayer;
+    private MediaPlayer bgmPlayer;
     private final int idTap;
     private final int idCorrect;
     private final int idStreak;
@@ -23,6 +27,8 @@ public final class SoundEffects {
     private final int idVictory;
     private final int idGameOver;
     private volatile boolean muted = false;
+    private volatile boolean musicEnabled = true;
+    private volatile boolean musicActive = false;
 
     public SoundEffects(Context context) {
         this.appContext = context.getApplicationContext();
@@ -45,10 +51,100 @@ public final class SoundEffects {
 
     public void setMuted(boolean muted) {
         this.muted = muted;
+        if (muted) {
+            stopVoice();
+            pauseBgmInternal();
+        } else if (musicActive && musicEnabled) {
+            ensureBgmPlaying();
+        }
     }
 
     public boolean isMuted() {
         return muted;
+    }
+
+    public void setMusicEnabled(boolean enabled) {
+        this.musicEnabled = enabled;
+        if (!enabled) {
+            releaseBgmInternal();
+        } else if (musicActive && !muted) {
+            ensureBgmPlaying();
+        }
+    }
+
+    public boolean isMusicEnabled() {
+        return musicEnabled;
+    }
+
+    public void startPlayMusic() {
+        musicActive = true;
+        if (!muted && musicEnabled) {
+            ensureBgmPlaying();
+        }
+    }
+
+    public void stopPlayMusic() {
+        musicActive = false;
+        releaseBgmInternal();
+    }
+
+    public void onPause() {
+        pauseBgmInternal();
+    }
+
+    public void onResume() {
+        if (musicActive && musicEnabled && !muted) {
+            ensureBgmPlaying();
+        }
+    }
+
+    private void ensureBgmPlaying() {
+        try {
+            if (bgmPlayer == null) {
+                bgmPlayer = MediaPlayer.create(appContext, R.raw.bgm_play);
+                if (bgmPlayer != null) {
+                    bgmPlayer.setLooping(true);
+                    float vol = (voicePlayer != null) ? BGM_VOL_DUCKED : BGM_VOL_NORMAL;
+                    bgmPlayer.setVolume(vol, vol);
+                    bgmPlayer.start();
+                }
+            } else if (!bgmPlayer.isPlaying()) {
+                float vol = (voicePlayer != null) ? BGM_VOL_DUCKED : BGM_VOL_NORMAL;
+                bgmPlayer.setVolume(vol, vol);
+                bgmPlayer.start();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void pauseBgmInternal() {
+        if (bgmPlayer != null) {
+            try {
+                if (bgmPlayer.isPlaying()) bgmPlayer.pause();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void releaseBgmInternal() {
+        if (bgmPlayer != null) {
+            try {
+                if (bgmPlayer.isPlaying()) bgmPlayer.stop();
+                bgmPlayer.release();
+            } catch (Exception ignored) {
+            }
+            bgmPlayer = null;
+        }
+    }
+
+    private void duckMusic(boolean duck) {
+        if (bgmPlayer != null) {
+            try {
+                float vol = duck ? BGM_VOL_DUCKED : BGM_VOL_NORMAL;
+                bgmPlayer.setVolume(vol, vol);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void playTap() {
@@ -91,14 +187,19 @@ public final class SoundEffects {
         try {
             voicePlayer = MediaPlayer.create(appContext, rawResId);
             if (voicePlayer != null) {
+                duckMusic(true);
                 voicePlayer.setVolume(1.0f, 1.0f);
                 voicePlayer.setOnCompletionListener(mp -> {
                     mp.release();
-                    if (voicePlayer == mp) voicePlayer = null;
+                    if (voicePlayer == mp) {
+                        voicePlayer = null;
+                        duckMusic(false);
+                    }
                 });
                 voicePlayer.start();
             }
         } catch (Exception ignored) {
+            duckMusic(false);
         }
     }
 
@@ -111,9 +212,11 @@ public final class SoundEffects {
             }
             voicePlayer = null;
         }
+        duckMusic(false);
     }
 
     public void release() {
+        stopPlayMusic();
         stopVoice();
         soundPool.release();
     }

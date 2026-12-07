@@ -167,6 +167,8 @@ public class MainActivity extends AppCompatActivity {
         soundEffects = new SoundEffects(this);
         boolean isMuted = prefs.getBoolean("sound_muted", false);
         soundEffects.setMuted(isMuted);
+        boolean isMusicEnabled = prefs.getBoolean("music_enabled_v1", true);
+        soundEffects.setMusicEnabled(isMusicEnabled);
         voiceEnabled = prefs.getBoolean("voice_enabled_v3", true);
         loadProfiles();
         updateProfileButton();
@@ -285,6 +287,22 @@ public class MainActivity extends AppCompatActivity {
         setCategory(0);
         if (playerName.isEmpty()) {
             mapView.postDelayed(() -> showProfileDialog(true), 450L);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (soundEffects != null) {
+            soundEffects.onPause();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (soundEffects != null) {
+            soundEffects.onResume();
         }
     }
 
@@ -782,6 +800,7 @@ public class MainActivity extends AppCompatActivity {
         containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
 
         if (!isPlay) {
+            if (soundEffects != null) soundEffects.stopPlayMusic();
             currentTarget = null;
             mapView.clearEliminated();
             mapView.setActiveCcaaFilter(selectedCcaaFilter);
@@ -807,6 +826,7 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
             }
         } else {
+            if (soundEffects != null) soundEffects.startPlayMusic();
             score = 0;
             weightedScore = 0.0;
             mistakes = 0;
@@ -941,6 +961,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showResultBanner(boolean lost, double grade) {
+        if (soundEffects != null) soundEffects.stopPlayMusic();
         String emoji;
         String title;
         int accent;
@@ -1105,6 +1126,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnProfile = findViewById(R.id.btn_set_profile);
         MaterialButton btnSound = findViewById(R.id.btn_set_sound);
         MaterialButton btnVoice = findViewById(R.id.btn_set_voice);
+        MaterialButton btnMusic = findViewById(R.id.btn_set_music);
         MaterialButton btnResetRanking = findViewById(R.id.btn_set_reset_ranking);
         MaterialButton btnRules = findViewById(R.id.btn_set_rules);
         MaterialButton btnInfo = findViewById(R.id.btn_set_info);
@@ -1116,6 +1138,11 @@ public class MainActivity extends AppCompatActivity {
             btnSound.setTextColor(Color.parseColor(soundEffects.isMuted() ? "#94A3B8" : "#4ADE80"));
             btnVoice.setText(voiceEnabled ? "Voz guía: Activada" : "Voz guía: Desactivada");
             btnVoice.setTextColor(Color.parseColor(voiceEnabled ? "#4ADE80" : "#94A3B8"));
+            if (btnMusic != null) {
+                boolean musicOn = soundEffects.isMusicEnabled();
+                btnMusic.setText(musicOn ? "Música al jugar: Activada" : "Música al jugar: Desactivada");
+                btnMusic.setTextColor(Color.parseColor(musicOn ? "#4ADE80" : "#94A3B8"));
+            }
         };
         refreshLabels.run();
 
@@ -1141,6 +1168,15 @@ public class MainActivity extends AppCompatActivity {
             }
             refreshLabels.run();
         });
+        if (btnMusic != null) {
+            attachAliveTouch(btnMusic);
+            btnMusic.setOnClickListener(v -> {
+                boolean nextMusic = !soundEffects.isMusicEnabled();
+                soundEffects.setMusicEnabled(nextMusic);
+                prefs.edit().putBoolean("music_enabled_v1", nextMusic).apply();
+                refreshLabels.run();
+            });
+        }
         if (btnResetRanking != null) {
             attachAliveTouch(btnResetRanking);
             btnResetRanking.setOnClickListener(v -> {

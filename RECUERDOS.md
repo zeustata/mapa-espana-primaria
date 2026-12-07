@@ -326,3 +326,17 @@
 ## Hito v0.9.56 (build 74 · 2026-12-06) — Renombrado «Cabos y Golfos» y «Mi Comunidad · Próximamente»
 - **Menú y Ranking (`activity_main.xml`, `MainActivity.java`):** unificado el 5.º tema bajo el nombre preciso **`Cabos y Golfos`** en menú (`Cabos y Golfos · 16 accidentes`), selector principal, niveles (`Básico (8)`, `Normal (12)`, `Experto (16)`) y Ranking.
 - **Pausa limpia de «Mi Comunidad» (`activity_main.xml`, `MainActivity.java`):** mostrado en el menú de temas como **`⭐ Mi Comunidad · Próximamente`** atenuado (`alpha 0.60`) con aviso informativo al tocar, y ocultado temporalmente el selector de comunidad en el panel de Perfil (`btn_profile_community`).
+
+
+## Hito v0.9.57 (build 75 · 2026-12-06) — Formas Cartográficas Orientadas en Cabos y Golfos
+- **Renderizado cartográfico (`ui/SpainMapView.java` → `drawCoastFeatureShape`):** sustituidos los círculos simples por 4 formas geométricas fieles orientadas hacia su costa real (cero GC en `onDraw` con `coastShapePath`):
+  - **Cabos (10):** punta/saliente afilado apuntando hacia su mar real (Cantábrico, Atlántico, Mediterráneo o Estrecho).
+  - **Golfos y Bahía (4):** arco cóncavo / media luna abrazando el entrante de mar.
+  - **Estrecho de Gibraltar (1):** paso/canal estrecho `)(` con línea central de corriente.
+  - **Delta del Ebro (1):** abanico triangular `Δ` con 3 ramales de agua hacia el Mediterráneo.
+
+
+## Hito v0.9.58 (build 76 · 2026-12-07) — Banda Sonora Propia en Modo Jugar (Flow Music + Ducking + Ajustes)
+- **Audio optimizado 100 % offline (`res/raw/bgm_play.ogg`, `627 KB`, `56 s`):** banda sonora instrumental generada con **Flow Music** (plan de pago activo de Lendo, licencia comercial) optimizada en local con `ffmpeg` a bucle OGG Vorbis sin cortes (*crossfade* 2 s, normalizada `-18 LUFS`, `96 kbps`).
+- **Reproducción exclusiva en Modo Jugar y *ducking* (`audio/SoundEffects.java`, `MainActivity.java`):** la música suena únicamente durante **Modo Jugar** (`20 %`), baja automáticamente al `6 %` mientras habla la voz guía femenina (*ducking*), se detiene al volver a **Explorar** o al terminar la partida y se pausa/reanuda con el ciclo de vida (`onPause` / `onResume`).
+- **Control independiente (`activity_main.xml`, `MainActivity.java`):** añadido el conmutador **`Música al jugar: Activada / Desactivada`** (`music_enabled_v1`) en `⚙️ Ajustes`, separado de **Sonidos** y **Voz guía**.
