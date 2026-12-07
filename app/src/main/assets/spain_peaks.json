@@ -1,0 +1,18 @@
+[
+  {"id":"teide","name":"Teide","capital":"3.715 m · Tenerife (Islas Canarias)","ccaa":"peak","color":"#F59E0B","lx":98.4,"ly":611.0,"polys":[[98.4,625.3]]},
+  {"id":"mulhacen","name":"Mulhacén","capital":"3.479 m · Sierra Nevada (Granada)","ccaa":"peak","color":"#F59E0B","lx":426.0,"ly":508.0,"polys":[[422.0,520.0]]},
+  {"id":"aneto","name":"Aneto","capital":"3.404 m · Pirineos (Huesca)","ccaa":"peak","color":"#F59E0B","lx":678.0,"ly":100.0,"polys":[[678.0,114.0]]},
+  {"id":"torre_cerredo","name":"Torre Cerredo","capital":"2.650 m · Picos de Europa (Asturias / León)","ccaa":"peak","color":"#F59E0B","lx":305.0,"ly":52.0,"polys":[[312.0,66.0]]},
+  {"id":"almanzor","name":"Almanzor","capital":"2.592 m · Sistema Central (Ávila)","ccaa":"peak","color":"#F59E0B","lx":302.0,"ly":282.0,"polys":[[302.0,294.0]]},
+  {"id":"moncayo","name":"Moncayo","capital":"2.314 m · Sistema Ibérico (Zaragoza / Soria)","ccaa":"peak","color":"#F59E0B","lx":518.0,"ly":173.0,"polys":[[518.0,185.0]]},
+  {"id":"penalara","name":"Peñalara","capital":"2.428 m · Sierra de Guadarrama (Madrid / Segovia)","ccaa":"peak","color":"#F59E0B","lx":382.0,"ly":248.0,"polys":[[376.0,260.0]]},
+  {"id":"teleno","name":"Teleno","capital":"2.188 m · Montes de León (León)","ccaa":"peak","color":"#F59E0B","lx":220.0,"ly":110.0,"polys":[[220.0,122.0]]},
+  {"id":"puig_major","name":"Puig Major","capital":"1.445 m · Sierra de Tramuntana (Mallorca)","ccaa":"peak","color":"#F59E0B","lx":770.0,"ly":332.0,"polys":[[770.0,344.0]]},
+  {"id":"veleta","name":"Veleta","capital":"3.396 m · Sierra Nevada (Granada)","ccaa":"peak","color":"#F59E0B","lx":388.0,"ly":534.0,"polys":[[396.0,522.0]]},
+  {"id":"monte_perdido","name":"Monte Perdido","capital":"3.355 m · Pirineos (Huesca)","ccaa":"peak","color":"#F59E0B","lx":632.0,"ly":88.0,"polys":[[636.0,102.0]]},
+  {"id":"urriellu","name":"Naranjo de Bulnes","capital":"2.519 m · Picos de Europa (Asturias)","ccaa":"peak","color":"#F59E0B","lx":352.0,"ly":42.0,"polys":[[336.0,58.0]]},
+  {"id":"manzaneda","name":"Cabeza de Manzaneda","capital":"1.778 m · Macizo Galaico (Ourense)","ccaa":"peak","color":"#F59E0B","lx":168.0,"ly":116.0,"polys":[[168.0,128.0]]},
+  {"id":"aitxuri","name":"Aitxuri","capital":"1.551 m · Montes Vascos (Gipuzkoa)","ccaa":"peak","color":"#F59E0B","lx":468.0,"ly":62.0,"polys":[[468.0,74.0]]},
+  {"id":"penagolosa","name":"Peñagolosa","capital":"1.813 m · Sistema Ibérico (Castellón)","ccaa":"peak","color":"#F59E0B","lx":585.0,"ly":278.0,"polys":[[585.0,290.0]]},
+  {"id":"roque_muchachos","name":"Roque de los Muchachos","capital":"2.426 m · La Palma (Islas Canarias)","ccaa":"peak","color":"#F59E0B","lx":34.8,"ly":593.0,"polys":[[34.8,607.0]]}
+]

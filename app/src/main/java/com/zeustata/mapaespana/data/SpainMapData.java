@@ -67,8 +67,57 @@ public final class SpainMapData {
         return loadFromAsset(context, "spain_coasts.json");
     }
 
+    public static List<RegionItem> loadPeaks(Context context) {
+        return loadFromAsset(context, "spain_peaks.json");
+    }
+
+    public static List<RegionItem> loadIslands(Context context) {
+        return loadFromAsset(context, "spain_islands.json");
+    }
+
     public static List<RegionItem> loadNeighbors(Context context) {
         return loadFromAsset(context, "spain_neighbors.json");
+    }
+
+    public static List<RegionItem> loadCommunityLocal(Context context, String ccaaId) {
+        List<RegionItem> list = new ArrayList<>();
+        if (ccaaId == null || ccaaId.isEmpty()) return list;
+        try (InputStream is = context.getAssets().open("spain_communities_local.json");
+             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line);
+            }
+            JSONObject root = new JSONObject(sb.toString());
+            if (!root.has(ccaaId)) return list;
+            JSONObject comm = root.getJSONObject(ccaaId);
+            JSONArray arr = comm.optJSONArray("items");
+            if (arr == null) return list;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.getJSONObject(i);
+                String id = obj.getString("id");
+                String name = obj.getString("name");
+                String capital = obj.optString("capital", "");
+                String ccaa = obj.optString("ccaa", "");
+                int color = Color.parseColor(obj.optString("color", "#60A5FA"));
+                float lx = (float) obj.getDouble("lx");
+                float ly = (float) obj.getDouble("ly");
+                JSONArray polysArr = obj.getJSONArray("polys");
+                List<float[]> polys = new ArrayList<>(polysArr.length());
+                for (int p = 0; p < polysArr.length(); p++) {
+                    JSONArray coords = polysArr.getJSONArray(p);
+                    float[] pts = new float[coords.length()];
+                    for (int k = 0; k < coords.length(); k++) {
+                        pts[k] = (float) coords.getDouble(k);
+                    }
+                    polys.add(pts);
+                }
+                list.add(new RegionItem(id, name, capital, ccaa, color, lx, ly, polys));
+            }
+        } catch (Exception ignored) {
+        }
+        return list;
     }
 
     private static List<RegionItem> loadFromAsset(Context context, String assetName) {

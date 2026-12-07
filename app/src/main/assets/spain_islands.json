@@ -1,0 +1,13 @@
+[
+  {"id":"mallorca","name":"Mallorca","capital":"Islas Baleares · Capital: Palma","ccaa":"island","color":"#06B6D4","lx":774.3,"ly":325.0,"polys":[[774.3,340.1]]},
+  {"id":"tenerife","name":"Tenerife","capital":"Islas Canarias · S. C. de Tenerife","ccaa":"island","color":"#10B981","lx":98.4,"ly":611.0,"polys":[[98.4,625.3]]},
+  {"id":"gran_canaria","name":"Gran Canaria","capital":"Islas Canarias · Las Palmas de G. C.","ccaa":"island","color":"#10B981","lx":136.4,"ly":659.0,"polys":[[136.4,644.1]]},
+  {"id":"menorca","name":"Menorca","capital":"Islas Baleares · Mahón","ccaa":"island","color":"#06B6D4","lx":843.7,"ly":300.0,"polys":[[843.7,314.9]]},
+  {"id":"ibiza","name":"Ibiza","capital":"Islas Baleares · Eivissa","ccaa":"island","color":"#06B6D4","lx":676.0,"ly":376.0,"polys":[[686.4,390.2]]},
+  {"id":"lanzarote","name":"Lanzarote","capital":"Islas Canarias · Arrecife","ccaa":"island","color":"#10B981","lx":224.3,"ly":575.0,"polys":[[224.3,590.0]]},
+  {"id":"fuerteventura","name":"Fuerteventura","capital":"Islas Canarias · Puerto del Rosario","ccaa":"island","color":"#10B981","lx":201.8,"ly":640.0,"polys":[[201.8,624.1]]},
+  {"id":"formentera","name":"Formentera","capital":"Islas Baleares · Sant Francesc","ccaa":"island","color":"#06B6D4","lx":692.0,"ly":426.0,"polys":[[688.9,411.2]]},
+  {"id":"la_palma","name":"La Palma","capital":"Islas Canarias · S. C. de La Palma","ccaa":"island","color":"#10B981","lx":34.8,"ly":592.0,"polys":[[34.8,607.0]]},
+  {"id":"la_gomera","name":"La Gomera","capital":"Islas Canarias · San Sebastián","ccaa":"island","color":"#10B981","lx":61.4,"ly":652.0,"polys":[[61.4,637.0]]},
+  {"id":"el_hierro","name":"El Hierro","capital":"Islas Canarias · Valverde","ccaa":"island","color":"#10B981","lx":27.2,"ly":671.0,"polys":[[27.2,655.6]]}
+]

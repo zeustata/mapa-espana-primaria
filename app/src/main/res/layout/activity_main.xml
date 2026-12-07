@@ -973,161 +973,239 @@
             app:strokeColor="#38BDF8"
             app:strokeWidth="1.8dp">
 
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="true">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center"
                     android:text="Elige tu aventura en España"
                     android:textColor="#F8FAFC"
-                    android:textSize="16sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="5dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pick_ccaa"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
-                        android:layout_height="64dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="Comunidades\n19 territorios"
                         android:textColor="#F8FAFC"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold"
                         app:backgroundTint="#1E293B"
-                        app:cornerRadius="14dp"
+                        app:cornerRadius="12dp"
                         app:icon="@drawable/ic_map_ccaa"
                         app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
                         app:iconTint="#38BDF8" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pick_provinces"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
-                        android:layout_height="64dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="Provincias\n50 capitales"
                         android:textColor="#F8FAFC"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold"
                         app:backgroundTint="#1E293B"
-                        app:cornerRadius="14dp"
+                        app:cornerRadius="12dp"
                         app:icon="@drawable/ic_pin_provinces"
                         app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
                         app:iconTint="#F472B6" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="5dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_mountains"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Cordilleras\n16 relieves"
+                        android:textColor="#F8FAFC"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_mountain_relief"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#F59E0B" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_peaks"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Picos\n16 cumbres"
+                        android:textColor="#F8FAFC"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_mountain_relief"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#FDE047" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pick_rivers"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
-                        android:layout_height="64dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="Ríos\n32 cauces"
                         android:textColor="#F8FAFC"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold"
                         app:backgroundTint="#1E293B"
-                        app:cornerRadius="14dp"
+                        app:cornerRadius="12dp"
                         app:icon="@drawable/ic_waves_rivers"
                         app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
                         app:iconTint="#38BDF8" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_pick_mountains"
+                        android:id="@+id/btn_pick_coasts"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
-                        android:layout_height="64dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Cordilleras\n18 relieves"
+                        android:text="Cabos y Golfos\n16 accidentes"
                         android:textColor="#F8FAFC"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold"
                         app:backgroundTint="#1E293B"
-                        app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_mountain_relief"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_coast_anchor"
                         app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
-                        app:iconTint="#F59E0B" />
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#06B6D4" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_islands"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Islas\n11 islas"
+                        android:textColor="#F8FAFC"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_coast_anchor"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#10B981" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_my_community"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="⭐ Mi Comunidad\nPróximamente"
+                        android:textColor="#FEF08A"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        android:visibility="visible"
+                        app:backgroundTint="#1E293B"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_map_ccaa"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="16dp"
+                        app:iconTint="#FACC15" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_pick_coasts"
+                    android:id="@+id/btn_pick_exam"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="5dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="Cabos y Golfos · 16 accidentes"
-                    android:textColor="#F8FAFC"
-                    android:textSize="12sp"
+                    android:text="🎓 Examen Final · Reto Mixto"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp"
                     android:textStyle="bold"
-                    app:backgroundTint="#1E293B"
-                    app:cornerRadius="14dp"
-                    app:icon="@drawable/ic_coast_anchor"
-                    app:iconGravity="textStart"
-                    app:iconPadding="8dp"
-                    app:iconSize="20dp"
-                    app:iconTint="#06B6D4" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_pick_my_community"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:layout_marginBottom="8dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="⭐ Mi Comunidad · Próximamente"
-                    android:textColor="#FEF08A"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    app:backgroundTint="#1E293B"
-                    app:cornerRadius="14dp"
-                    app:icon="@drawable/ic_map_ccaa"
-                    app:iconGravity="textStart"
-                    app:iconPadding="8dp"
-                    app:iconSize="20dp"
-                    app:iconTint="#FACC15" />
+                    app:backgroundTint="#7C3AED"
+                    app:cornerRadius="12dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_pick_close"
@@ -1143,6 +1221,7 @@
                     app:backgroundTint="#162238"
                     app:cornerRadius="10dp" />
             </LinearLayout>
+            </ScrollView>
         </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 

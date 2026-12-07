@@ -355,3 +355,62 @@
 
 ## Hito v0.9.61 (build 79 · 2026-12-07) — Blindaje Móvil del Banner Final (Nota + Tiempo en Fila + ScrollView)
 - **Cero recortes en móviles horizontales (`activity_main.xml` → `card_result_banner`):** colocadas **`Nota`** y la pastilla dorada **`⏱ Tiempo`** lado a lado en la misma fila horizontal, compactados paddings y alturas verticales y envuelto el contenido en un `ScrollView` de respaldo para garantizar que los botones **Reintentar** y **Explorar** se muestren siempre completos aunque aparezcan «¡NUEVO RÉCORD!» y «Repasar solo mis fallos».
+
+
+## Hito v0.9.62 (build 80 · 2026-12-07) — Rankings Separados por Modalidad/Dificultad y Provincias Toda España en Juego
+- **Rankings independientes por factor (`MainActivity.java`):** sustituidas las 6 tablas planas por 13 claves de ranking en `ExplorerProfile` (`subGrades` / `subTimes`):
+  - **Comunidades** y **Provincias:** separados **`Territorios`** y **`Capitales`** (`0_ter`, `0_cap`, `1_ter`, `1_cap`).
+  - **Ríos**, **Cordilleras** y **Cabos y Golfos:** separados **`Básico`**, **`Normal`** y **`Experto`** (`2_0..2_2`, `3_0..3_2`, `4_0..4_2`), con migración automática de récords previos a su modalidad base y refresco inmediato del título de `card_ranking` al cambiar de modo o nivel.
+- **Provincias en Modo Jugar siempre Toda España (`MainActivity.java` → `setMode`):** mantenido el filtro por Comunidad Autónoma exclusivamente para **Modo Explorar** (estudio con auto-zoom); al pulsar **▶ JUGAR** en Provincias, se restablece automáticamente **`Toda España (50)`** para evitar partidas triviales de 2 provincias y fomentar el uso del **Comodín 50 %**.
+
+
+## Hito v0.9.63 (build 81 · 2026-12-07) — Blindaje Provincias Toda España y Comodín 50 % por Comunidades
+- **Reset incondicional al jugar Provincias (`MainActivity.java` → `setMode`):** al iniciar partida en `categoryMode == 1`, se restablece siempre `selectedCcaaFilter = null`, `activeRegions = allRegions` (50 provincias), `mapView.setActiveCcaaFilter(null)`, `mapView.resetZoom()` y se oculta `btnResetZoom`.
+- **Comodín 50 % por CCAA en Provincias (`MainActivity.java` → `btnHint`):** sustituido el descarte antiguo (que dejaba solo 1 Comunidad y regalaba las uniprovinciales) por el descarte de la **mitad de las Comunidades Autónomas** completas distintas a la de la provincia objetivo (`mapView.setEliminatedIds`).
+
+
+## Hito v0.9.64 (build 82 · 2026-12-07) — Lindes Luminosos de CCAA y Acertados Bloqueados en Blanco y Negro
+- **Lindes de CCAA con respiración luminosa (`SpainMapView.java` → `setCcaaOutlines`, `onDraw`):** cargadas las siluetas de `SpainMapData.loadAutonomousCommunities(this)` para dibujar las fronteras exteriores de cada Comunidad Autónoma con halo celeste suave y línea fina clara en **Provincias**, **Ríos**, **Cordilleras** y **Cabos y Golfos**.
+- **Acertados bloqueados y en blanco y negro (`MainActivity.java` → `onRegionTapped`, `SpainMapView.java` → `isSolved` / `onDraw`):** en Modo Jugar se ignoran los toques sobre elementos ya acertados (evitando fallos accidentales) y todos los acertados pasan a escala de grises limpia (`#94A3B8` / `#CBD5E1`) para dejar a todo color únicamente lo pendiente.
+
+
+## Hito v0.9.65 (build 83 · 2026-12-07) — Respiración Luminosa Reforzada en Lindes de CCAA
+- **Mayor contraste y visibilidad en móvil (`SpainMapView.java` → `onDraw`):** subido el halo exterior de los lindes autonómicos a grosor `6.0 → 9.5` (`alfa 35 → 155`, celeste `#7DD3FC`) y la línea central a grosor `2.4` (`alfa 140 → 255`, blanco puro) con pulso más vivo (`seaPhase * 2.2f`) en Provincias, Ríos, Cordilleras y Cabos y Golfos.
+
+
+## Hito v0.9.66 (build 84 · 2026-12-07) — Lindes CCAA con Ciclo Blanco→Amarillo→Naranja→Rojo y Fix Canarias
+- **Cero doble contorno en Canarias (`SpainMapView.java` → `setCcaaOutlines`):** excluida `canarias` de `ccaaOutlinePaths` para evitar el desfase visual sobre Fuerteventura y Lanzarote en modo Provincias.
+- **Transición limpia de color sin respiración (`SpainMapView.java` → `onDraw` + `lerpColor`):** línea nítida de grosor fijo `2.2` que reposa en **blanco puro** (`55 %` del ciclo) y luego transiciona suavemente **`blanco → amarillo (#FACC15) → naranja (#F97316) → rojo (#EF4444) → naranja → amarillo → blanco`**.
+
+
+## Hito v0.9.67 (build 85 · 2026-12-07) — Respiración Continua y Sedosa de Color en Todos los Mapas Nacionales
+- **Onda sinusoidal lenta y paleta cálida (`SpainMapView.java` → `onDraw`):** sustituido el ciclo lineal por una onda continua `0.5 - 0.5 * cos(seaPhase * 0.55)` que transiciona lentamente entre **`blanco (#FFFFFF) → amarillo suave (#FDE047) → naranja cálido (#FB923C) → coral/naranja intenso (#EA580C)`** sin llegar a rojo chillón, activa ahora en **Comunidades Autónomas**, **Provincias**, **Ríos**, **Cordilleras** y **Cabos y Golfos**.
+
+
+## Hito v0.9.68 (build 86 · 2026-12-07) — 6.º Tema: Picos de España (12 Cumbres) y Nuevo Menú en 3 Filas Simétricas
+- **Cartografía de cumbres (`assets/spain_peaks.json`, `SpainMapData.java` → `loadPeaks`):** incorporados los **12 picos oficiales de Primaria** (*Teide, Mulhacén, Aneto, Torre Cerredo, Almanzor, Moncayo, Peñalara, Teleno, Puig Major, Veleta, Monte Perdido y Naranjo de Bulnes*) con altitud y cordillera.
+- **Iconografía de montaña nevada (`SpainMapView.java` → `drawCoastFeatureShape`):** marcadores triangulares con casquete blanco de nieve, pulso luminoso y paso a blanco y negro al acertar.
+- **Niveles, Ranking y Menú (`activity_main.xml`, `MainActivity.java`):** 3 niveles (**Básico 6**, **Normal 9**, **Experto 12**) con ranking independiente (`6_0..6_2`) y desplegable `topic_overlay` reorganizado en 3 filas limpias de 2 columnas (`Comunidades | Provincias`, `Cordilleras | Picos`, `Ríos | Cabos y Golfos`).
+
+
+## Hito v0.9.69 (build 87 · 2026-12-07) — Fix Coordenada Exacta del Teide sobre Tenerife
+- **Precisión cartográfica (`assets/spain_peaks.json`):** reubicado el **Teide** en el centroide matemático real de la isla de Tenerife (`98.4, 625.3`, etiqueta `98.4, 611.0`), sacándolo del mar.
+
+
+## Hito v0.9.70 (build 88 · 2026-12-07) — 7.º Tema: Islas de España (11 Islas) y Equivalencias Escolares (Primaria y ESO)
+- **Cartografía insular exacta (`assets/spain_islands.json`, `SpainMapData.java` → `loadIslands`, `SpainMapView.java`):** incorporadas las **11 islas oficiales de España** (*Mallorca, Menorca, Ibiza, Formentera* en Baleares y *Tenerife, Gran Canaria, Lanzarote, Fuerteventura, La Palma, La Gomera, El Hierro* en Canarias) ubicadas en sus centroides matemáticos reales con marcador circular luminoso.
+- **Equivalencias escolares LOMLOE (`MainActivity.java`, `activity_main.xml`):** añadida la correspondencia oficial en el selector de niveles de todos los temas (**Básico · 3.º–4.º Primaria**, **Normal · 5.º–6.º Primaria**, **Experto · 1.º–3.º ESO**), ranking propio para Islas (`7_0..7_2`), botón **`Islas (11)`** en el menú de temas y etiqueta base actualizada a **`Primaria y ESO`**.
+
+
+## Hito v0.9.71 (build 89 · 2026-12-07) — Picos Ampliados a 16 Cumbres, Fix Texto Cordilleras y Nombre Oficial LodeGeoQuest
+- **Picos completos para Primaria, ESO y adultos (`assets/spain_peaks.json`, `MainActivity.java`, `activity_main.xml`):** añadidos 4 picos clave por región (**Cabeza de Manzaneda** en Galicia, **Aitxuri** en Montes Vascos, **Peñagolosa** en Sistema Ibérico/Castellón y **Roque de los Muchachos** en La Palma), subiendo a **16 cumbres** (**Básico 6**, **Normal 10**, **Experto 16**).
+- **Consistencia de textos y nombre de entrega:** corregido el botón de **Cordilleras** de `18` a **`16 relieves`** y estandarizado el nombre de entrega del APK a **`LodeGeoQuest_vX.Y.Z.apk`**.
+
+
+## Hito v0.9.72 (build 90 · 2026-12-07) — Modo Examen Final (Reto Mixto de Todos los Temas)
+- **Reto Mixto completo (`activity_main.xml` → `btn_pick_exam`, `MainActivity.java` → `buildExamPool`, `applyExamMapLayer`):** añadido el botón **`🎓 Examen Final · Reto Mixto`** (`categoryMode = 8`) con 3 niveles escolares (**Básico · 3.º–4.º Primaria (10 preg.)**, **Normal · 5.º–6.º Primaria (15 preg.)**, **Experto · 1.º–3.º ESO (20 preg.)**).
+- **Cambio dinámico de mapa y Comodín 50 %:** mezcla preguntas aleatorias de los 7 temas (*Comunidades, Provincias, Ríos, Cordilleras, Cabos y Golfos, Picos e Islas*), alterna automáticamente la capa del mapa en cada pregunta, adapta el **Comodín 50 %** al tema activo y guarda su propio podio (`8_0..8_2`) en el Ranking familiar.
+
+
+## Hito v0.9.73 (build 91 · 2026-12-07) — Blindaje Móvil Horizontal del Menú de Temas (ScrollView + Compactación)
+- **Cero recortes en horizontal (`activity_main.xml` → `topic_overlay_card`):** compactadas las 4 filas de temas a `44dp` y envuelto el panel en un `ScrollView` de respaldo para garantizar que **`🎓 Examen Final · Reto Mixto`** y **`Cerrar`** se muestren completos en cualquier smartphone horizontal.

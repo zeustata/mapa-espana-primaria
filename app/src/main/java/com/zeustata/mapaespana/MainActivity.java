@@ -94,6 +94,8 @@ public class MainActivity extends AppCompatActivity {
         String homeCommunityId = "";
         float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f, -1f};
         int[] bestTimes = new int[]{-1, -1, -1, -1, -1, -1};
+        final java.util.Map<String, Float> subGrades = new java.util.HashMap<>();
+        final java.util.Map<String, Integer> subTimes = new java.util.HashMap<>();
 
         ExplorerProfile(String id, String name, String avatar) {
             this.id = id;
@@ -102,6 +104,9 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     private RegionItem currentTarget = null;
+    private final java.util.Map<String, Integer> examItemCats = new java.util.HashMap<>();
+    private final java.util.Map<Integer, List<RegionItem>> examLayerCache = new java.util.HashMap<>();
+    private List<RegionItem> examBaseSpain = null;
     private boolean playMode = false;
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
     private String selectedCcaaFilter = null;
@@ -254,7 +259,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         TextView tvVersion = findViewById(R.id.tv_version);
-        tvVersion.setText("Primaria · v" + BuildConfig.VERSION_NAME);
+        tvVersion.setText("Primaria y ESO · v" + BuildConfig.VERSION_NAME);
 
         mapView.setOnRegionTapListener(this::onRegionTapped);
         mapView.setOnZoomStateListener(isZoomed ->
@@ -274,12 +279,35 @@ public class MainActivity extends AppCompatActivity {
                 jokerUsedThisQuestion = true;
                 tvPromptSub.setVisibility(View.VISIBLE);
                 tvPromptSub.setTextColor(Color.parseColor("#FACC15"));
-                if (categoryMode == 1 && selectedCcaaFilter == null) {
-                    mapView.setActiveCcaaFilter(currentTarget.ccaa);
-                    tvPromptSub.setText("🃏 Comodín 50%: está en " + formatCcaaName(currentTarget.ccaa));
-                } else {
-                    List<String> wrongCandidates = new ArrayList<>();
+                if (categoryMode == 8) {
+            int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
+            buildExamPool(qCount);
+        }
+        if (categoryMode == 1) {
+                    java.util.LinkedHashSet<String> otherCcaaSet = new java.util.LinkedHashSet<>();
                     for (RegionItem r : activeRegions) {
+                        if (r.ccaa != null && !r.ccaa.equals(currentTarget.ccaa)) {
+                            otherCcaaSet.add(r.ccaa);
+                        }
+                    }
+                    List<String> otherCcaas = new ArrayList<>(otherCcaaSet);
+                    Collections.shuffle(otherCcaas);
+                    int toEliminateCcaas = Math.max(1, otherCcaas.size() / 2);
+                    java.util.HashSet<String> eliminatedCcaas = new java.util.HashSet<>(otherCcaas.subList(0, toEliminateCcaas));
+                    java.util.HashSet<String> eliminated = new java.util.HashSet<>();
+                    for (RegionItem r : activeRegions) {
+                        if (r.ccaa != null && eliminatedCcaas.contains(r.ccaa)) {
+                            eliminated.add(r.id);
+                        }
+                    }
+                    mapView.setEliminatedIds(eliminated);
+                    tvPromptSub.setText("🃏 Comodín 50%: descartada la mitad de las Comunidades");
+                } else {
+                    List<RegionItem> hintPool = (categoryMode == 8 && examItemCats.containsKey(currentTarget.id) && examLayerCache.containsKey(examItemCats.get(currentTarget.id)))
+                            ? examLayerCache.get(examItemCats.get(currentTarget.id))
+                            : activeRegions;
+                    List<String> wrongCandidates = new ArrayList<>();
+                    for (RegionItem r : hintPool) {
                         if (!r.id.equals(currentTarget.id)) {
                             wrongCandidates.add(r.id);
                         }
@@ -298,6 +326,7 @@ public class MainActivity extends AppCompatActivity {
             btnAskMode.setOnClickListener(v -> {
                 askCapitalsMode = !askCapitalsMode;
                 updateAskModeButton();
+                refreshRankingCard();
             });
         }
         btnProvinceZone.setOnClickListener(v -> showProvinceZonePicker());
@@ -306,6 +335,7 @@ public class MainActivity extends AppCompatActivity {
 
         refreshCategoryMedals();
         setupAliveUi();
+        mapView.setCcaaOutlines(SpainMapData.loadAutonomousCommunities(this));
         setCategory(0);
         if (playerName.isEmpty()) {
             mapView.postDelayed(() -> showProfileDialog(true), 450L);
@@ -354,9 +384,10 @@ public class MainActivity extends AppCompatActivity {
         View overlay = findViewById(R.id.topic_overlay);
         View card = findViewById(R.id.topic_overlay_card);
         if (overlay == null) return;
-        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts};
+        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts, R.id.btn_pick_peaks, R.id.btn_pick_islands, R.id.btn_pick_exam};
+        int[] btnCats = {0, 1, 2, 3, 4, 6, 7, 8};
         for (int i = 0; i < btnIds.length; i++) {
-            final int cat = i;
+            final int cat = btnCats[i];
             MaterialButton b = findViewById(btnIds[i]);
             if (b == null) continue;
             boolean active = (cat == categoryMode);
@@ -524,11 +555,14 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad"};
+        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_pin_provinces,
                 R.drawable.ic_waves_rivers,
+                R.drawable.ic_mountain_relief,
+                R.drawable.ic_coast_anchor,
+                R.drawable.ic_map_ccaa,
                 R.drawable.ic_mountain_relief,
                 R.drawable.ic_coast_anchor,
                 R.drawable.ic_map_ccaa
@@ -563,6 +597,36 @@ public class MainActivity extends AppCompatActivity {
             allRegions = SpainMapData.loadCoasts(this);
             mapView.setRegions(baseSpain);
             mapView.setCoastMode(true);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            applyDifficultyAndWatershedFilter();
+        } else if (mode == 6) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadPeaks(this);
+            mapView.setRegions(baseSpain);
+            mapView.setCoastMode(true);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            applyDifficultyAndWatershedFilter();
+        } else if (mode == 7) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadIslands(this);
+            mapView.setRegions(baseSpain);
+            mapView.setCoastMode(true);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            applyDifficultyAndWatershedFilter();
+        } else if (mode == 8) {
+            examBaseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = new ArrayList<>(examBaseSpain);
+            mapView.setRiverMode(false);
+            mapView.setMountainMode(false);
+            mapView.setCoastMode(false);
+            mapView.setCommunityMode(false, null);
+            mapView.setRegions(examBaseSpain);
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);
             btnDifficultyLevel.setVisibility(View.VISIBLE);
@@ -643,15 +707,22 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         final String[] labels = (categoryMode == 2)
-                ? new String[]{"Básico (9 ríos)", "Normal (16 ríos)", "Experto (32 ríos)"}
+                ? new String[]{"Básico · 3.º–4.º Primaria (9 ríos)", "Normal · 5.º–6.º Primaria (16 ríos)", "Experto · 1.º–3.º ESO (32 ríos)"}
                 : (categoryMode == 4
-                ? new String[]{"Básico (8)", "Normal (12)", "Experto (16)"}
-                : new String[]{"Básico (7 relieves)", "Normal (11 relieves)", "Experto (16 relieves)"});
+                ? new String[]{"Básico · 3.º–4.º Primaria (8)", "Normal · 5.º–6.º Primaria (12)", "Experto · 1.º–3.º ESO (16)"}
+                : (categoryMode == 6
+                ? new String[]{"Básico · 3.º–4.º Primaria (6 picos)", "Normal · 5.º–6.º Primaria (10 picos)", "Experto · 1.º–3.º ESO (16 picos)"}
+                : (categoryMode == 7
+                ? new String[]{"Básico · 3.º–4.º Primaria (6 islas)", "Normal · 5.º–6.º Primaria (9 islas)", "Experto · 1.º–3.º ESO (11 islas)"}
+                : (categoryMode == 8
+                ? new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"}
+                : new String[]{"Básico · 3.º–4.º Primaria (7 relieves)", "Normal · 5.º–6.º Primaria (11 relieves)", "Experto · 1.º–3.º ESO (16 relieves)"}))));
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
                     difficultyLevel = which;
                     applyDifficultyAndWatershedFilter();
+                    refreshRankingCard();
                     mapView.resetZoom();
                     setMode(playMode);
                 })
@@ -688,7 +759,22 @@ public class MainActivity extends AppCompatActivity {
         } else if (categoryMode == 4) {
             int limit = (difficultyLevel == 0) ? 8 : (difficultyLevel == 1 ? 12 : allRegions.size());
             activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(limit, allRegions.size())));
+            btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
             mapView.setCoasts(activeRegions);
+        } else if (categoryMode == 6) {
+            int limit = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size());
+            activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(limit, allRegions.size())));
+            btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+            mapView.setCoasts(activeRegions);
+        } else if (categoryMode == 7) {
+            int limit = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : allRegions.size());
+            activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(limit, allRegions.size())));
+            btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+            mapView.setCoasts(activeRegions);
+        } else if (categoryMode == 8) {
+            int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
+            btnDifficultyLevel.setText("Nivel: " + levelName + " (" + qCount + ") ▾");
+            buildExamPool(qCount);
         }
     }
 
@@ -846,6 +932,15 @@ public class MainActivity extends AppCompatActivity {
             } else if (categoryMode == 4) {
                 tvPromptMain.setText("Toca cualquier Cabo o Golfo");
                 tvPromptSub.setText("Pulsa en la costa para ver su nombre.");
+            } else if (categoryMode == 6) {
+                tvPromptMain.setText("Toca cualquier Pico");
+                tvPromptSub.setText("Pulsa en una cumbre para ver su nombre y altitud.");
+            } else if (categoryMode == 7) {
+                tvPromptMain.setText("Toca cualquier Isla");
+                tvPromptSub.setText("Pulsa en una isla de Baleares o Canarias para ver su nombre.");
+            } else if (categoryMode == 8) {
+                tvPromptMain.setText("Examen Final · Reto Mixto");
+                tvPromptSub.setText("Pulsa JUGAR para responder preguntas mezcladas de todos los temas.");
             } else if (categoryMode == 5) {
                 String commLabel = (homeCommunityId != null && !homeCommunityId.isEmpty())
                         ? homeCommunityId.substring(0, 1).toUpperCase() + homeCommunityId.substring(1)
@@ -857,6 +952,23 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
             }
         } else {
+            if (categoryMode == 8) {
+            int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
+            buildExamPool(qCount);
+        }
+        if (categoryMode == 1) {
+                selectedCcaaFilter = null;
+                selectedCcaaLabel = "Toda España (50)";
+                if (btnProvinceZone != null) {
+                    btnProvinceZone.setText("Zona: Toda España (50) ▾");
+                }
+                activeRegions = new ArrayList<>(allRegions);
+                mapView.setActiveCcaaFilter(null);
+                mapView.resetZoom();
+                if (btnResetZoom != null) {
+                    btnResetZoom.setVisibility(View.GONE);
+                }
+            }
             pausePlayTimer();
             playAccumulatedMs = 0L;
             updateTimerLabel();
@@ -896,6 +1008,22 @@ public class MainActivity extends AppCompatActivity {
         mapView.clearEliminated();
         mapView.setActiveCcaaFilter(selectedCcaaFilter);
         btnHint.setText("Comodín 50%");
+        if (categoryMode == 8) {
+            int subCat = examItemCats.containsKey(currentTarget.id) ? examItemCats.get(currentTarget.id) : 0;
+            applyExamMapLayer(subCat);
+            String subLbl = subCat == 0 ? "COMUNIDAD AUTÓNOMA"
+                    : (subCat == 1 ? "PROVINCIA"
+                    : (subCat == 2 ? "RÍO DE ESPAÑA"
+                    : (subCat == 3 ? "CORDILLERA"
+                    : (subCat == 4 ? "CABO O GOLFO"
+                    : (subCat == 6 ? "PICO DE ESPAÑA" : "ISLA DE ESPAÑA")))));
+            tvPromptLabel.setText("🎓 EXAMEN · " + subLbl);
+            tvPromptMain.setText(currentTarget.name);
+            tvPromptSub.setVisibility(View.GONE);
+            tvPromptSub.setTextColor(Color.parseColor("#CBD5E1"));
+            tvPromptSub.setText(currentTarget.capital != null ? currentTarget.capital : "");
+            return;
+        }
         boolean askingCap = askCapitalsMode && (categoryMode == 0 || categoryMode == 1)
                 && currentTarget.capital != null && !currentTarget.capital.isEmpty();
         tvPromptLabel.setText(askingCap ? "¿DÓNDE ESTÁ LA CAPITAL...?" : "¿DÓNDE ESTÁ...?");
@@ -937,6 +1065,14 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptLabel.setText("COSTA DE ESPAÑA");
                 tvPromptMain.setText(tapped.name);
                 tvPromptSub.setText(tapped.capital);
+            } else if (categoryMode == 6) {
+                tvPromptLabel.setText("PICO DE ESPAÑA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
+            } else if (categoryMode == 7) {
+                tvPromptLabel.setText("ISLA DE ESPAÑA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
             } else {
                 tvPromptLabel.setText(categoryMode == 1 ? "PROVINCIA" : "COMUNIDAD AUTÓNOMA");
                 tvPromptMain.setText(tapped.name);
@@ -945,6 +1081,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         if (currentTarget == null) return;
+        if (mapView.isSolved(tapped.id)) return;
         if (tapped.id.equals(currentTarget.id)) {
             score++;
             weightedScore += jokerUsedThisQuestion ? 0.5 : 1.0;
@@ -1011,14 +1148,21 @@ public class MainActivity extends AppCompatActivity {
         } else {
             soundEffects.playVictory();
             ExplorerProfile ap = getActiveProfile();
-            float prevBest = (ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) ? ap.grades[categoryMode] : -1f;
-            int prevTime = (ap != null && categoryMode >= 0 && categoryMode < ap.bestTimes.length) ? ap.bestTimes[categoryMode] : -1;
+            String rk = currentRankingKey();
+            float prevBest = (ap != null && ap.subGrades.containsKey(rk)) ? ap.subGrades.get(rk) : -1f;
+            int prevTime = (ap != null && ap.subTimes.containsKey(rk)) ? ap.subTimes.get(rk) : -1;
             boolean betterGrade = grade > prevBest + 0.005;
             boolean sameGradeFaster = (Math.abs(grade - prevBest) <= 0.005) && (prevTime <= 0 || elapsedSec < prevTime);
             boolean isNewRecord = betterGrade || sameGradeFaster;
-            if (isNewRecord && ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) {
-                ap.grades[categoryMode] = (float) grade;
-                ap.bestTimes[categoryMode] = elapsedSec;
+            if (isNewRecord && ap != null) {
+                ap.subGrades.put(rk, (float) grade);
+                ap.subTimes.put(rk, elapsedSec);
+                if (categoryMode >= 0 && categoryMode < ap.grades.length) {
+                    if (grade > ap.grades[categoryMode] + 0.005) {
+                        ap.grades[categoryMode] = (float) grade;
+                        ap.bestTimes[categoryMode] = elapsedSec;
+                    }
+                }
                 saveProfiles();
                 refreshCategoryMedals();
                 refreshRankingCard();
@@ -1342,6 +1486,8 @@ public class MainActivity extends AppCompatActivity {
                         p.grades[c] = -1f;
                         p.bestTimes[c] = -1;
                     }
+                    p.subGrades.clear();
+                    p.subTimes.clear();
                 }
                 prefs.edit()
                         .remove("best_grade_0").remove("best_grade_1")
@@ -1456,6 +1602,32 @@ public class MainActivity extends AppCompatActivity {
                         p.grades[c] = (float) o.optDouble("g" + c, -1.0);
                         p.bestTimes[c] = o.optInt("t" + c, -1);
                     }
+                    org.json.JSONObject sg = o.optJSONObject("sub_grades");
+                    org.json.JSONObject st = o.optJSONObject("sub_times");
+                    if (sg != null) {
+                        java.util.Iterator<String> it = sg.keys();
+                        while (it.hasNext()) {
+                            String k = it.next();
+                            p.subGrades.put(k, (float) sg.optDouble(k, -1.0));
+                        }
+                    }
+                    if (st != null) {
+                        java.util.Iterator<String> it = st.keys();
+                        while (it.hasNext()) {
+                            String k = it.next();
+                            p.subTimes.put(k, st.optInt(k, -1));
+                        }
+                    }
+                    // Migración automática de récords previos a su modalidad base
+                    String[] baseKeys = {"0_ter", "1_ter", "2_0", "3_0", "4_0", "5_0"};
+                    for (int c = 0; c < baseKeys.length && c < p.grades.length; c++) {
+                        if (p.grades[c] >= 0f && !p.subGrades.containsKey(baseKeys[c])) {
+                            p.subGrades.put(baseKeys[c], p.grades[c]);
+                            if (p.bestTimes[c] > 0) {
+                                p.subTimes.put(baseKeys[c], p.bestTimes[c]);
+                            }
+                        }
+                    }
                     profiles.add(p);
                 }
             } catch (Exception ignored) {
@@ -1496,6 +1668,16 @@ public class MainActivity extends AppCompatActivity {
                     o.put("g" + c, p.grades[c]);
                     o.put("t" + c, p.bestTimes[c]);
                 }
+                org.json.JSONObject sg = new org.json.JSONObject();
+                for (java.util.Map.Entry<String, Float> e : p.subGrades.entrySet()) {
+                    sg.put(e.getKey(), e.getValue());
+                }
+                org.json.JSONObject st = new org.json.JSONObject();
+                for (java.util.Map.Entry<String, Integer> e : p.subTimes.entrySet()) {
+                    st.put(e.getKey(), e.getValue());
+                }
+                o.put("sub_grades", sg);
+                o.put("sub_times", st);
                 arr.put(o);
             }
             prefs.edit()
@@ -1515,28 +1697,126 @@ public class MainActivity extends AppCompatActivity {
         return profiles.isEmpty() ? null : profiles.get(0);
     }
 
+    private String currentRankingKey() {
+        if (categoryMode == 0 || categoryMode == 1) {
+            return categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
+        }
+        if (categoryMode == 2 || categoryMode == 3 || categoryMode == 4 || categoryMode == 6 || categoryMode == 7 || categoryMode == 8) {
+            return categoryMode + "_" + difficultyLevel;
+        }
+        return "5_0";
+    }
+
+    private void buildExamPool(int targetCount) {
+        examItemCats.clear();
+        examLayerCache.clear();
+        if (examBaseSpain == null) examBaseSpain = SpainMapData.loadAutonomousCommunities(this);
+        List<RegionItem> ccaa = examBaseSpain;
+        List<RegionItem> provs = SpainMapData.loadProvinces(this);
+        List<RegionItem> riversAll = SpainMapData.loadRivers(this);
+        List<RegionItem> rivers = new ArrayList<>();
+        for (RegionItem r : riversAll) if (isIncludedInDifficulty(2, r.id, difficultyLevel)) rivers.add(r);
+        List<RegionItem> mntsAll = SpainMapData.loadMountains(this);
+        List<RegionItem> mnts = new ArrayList<>();
+        for (RegionItem r : mntsAll) if (isIncludedInDifficulty(3, r.id, difficultyLevel)) mnts.add(r);
+        List<RegionItem> coastsAll = SpainMapData.loadCoasts(this);
+        int cLim = (difficultyLevel == 0) ? 8 : (difficultyLevel == 1 ? 12 : coastsAll.size());
+        List<RegionItem> coasts = new ArrayList<>(coastsAll.subList(0, Math.min(cLim, coastsAll.size())));
+        List<RegionItem> peaksAll = SpainMapData.loadPeaks(this);
+        int pLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : peaksAll.size());
+        List<RegionItem> peaks = new ArrayList<>(peaksAll.subList(0, Math.min(pLim, peaksAll.size())));
+        List<RegionItem> islAll = SpainMapData.loadIslands(this);
+        int iLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : islAll.size());
+        List<RegionItem> islands = new ArrayList<>(islAll.subList(0, Math.min(iLim, islAll.size())));
+
+        examLayerCache.put(0, ccaa);
+        examLayerCache.put(1, provs);
+        examLayerCache.put(2, rivers);
+        examLayerCache.put(3, mnts);
+        examLayerCache.put(4, coasts);
+        examLayerCache.put(6, peaks);
+        examLayerCache.put(7, islands);
+
+        int[] cats = {0, 1, 2, 3, 4, 6, 7};
+        List<RegionItem> pool = new ArrayList<>();
+        for (int cat : cats) {
+            List<RegionItem> src = new ArrayList<>(examLayerCache.get(cat));
+            Collections.shuffle(src);
+            int take = Math.min(src.size(), (difficultyLevel == 0 ? 2 : 3));
+            for (int k = 0; k < take; k++) {
+                RegionItem it = src.get(k);
+                examItemCats.put(it.id, cat);
+                pool.add(it);
+            }
+        }
+        Collections.shuffle(pool);
+        activeRegions = new ArrayList<>(pool.subList(0, Math.min(targetCount, pool.size())));
+    }
+
+    private void applyExamMapLayer(int subCat) {
+        mapView.clearSolved();
+        mapView.setRiverMode(false);
+        mapView.setMountainMode(false);
+        mapView.setCoastMode(false);
+        mapView.setCommunityMode(false, null);
+        if (subCat == 0) {
+            mapView.setRegions(examLayerCache.get(0));
+        } else if (subCat == 1) {
+            mapView.setRegions(examLayerCache.get(1));
+        } else if (subCat == 2) {
+            mapView.setRegions(examBaseSpain);
+            mapView.setRiverMode(true);
+            mapView.setRivers(examLayerCache.get(2));
+        } else if (subCat == 3) {
+            mapView.setRegions(examBaseSpain);
+            mapView.setMountainMode(true);
+            mapView.setMountains(examLayerCache.get(3));
+        } else if (subCat == 4 || subCat == 6 || subCat == 7) {
+            mapView.setRegions(examBaseSpain);
+            mapView.setCoastMode(true);
+            mapView.setCoasts(examLayerCache.get(subCat));
+        }
+        mapView.resetZoom();
+    }
+
+    private String currentRankingLabel() {
+        String diffName = difficultyLevel == 0 ? "Básico" : (difficultyLevel == 1 ? "Normal" : "Experto");
+        String askName = askCapitalsMode ? "Capitales" : "Territorios";
+        switch (categoryMode) {
+            case 0: return "Comunidades (" + askName + ")";
+            case 1: return "Provincias (" + askName + ")";
+            case 2: return "Ríos (" + diffName + ")";
+            case 3: return "Cordilleras (" + diffName + ")";
+            case 4: return "Cabos y Golfos (" + diffName + ")";
+            case 6: return "Picos (" + diffName + ")";
+            case 7: return "Islas (" + diffName + ")";
+            case 8: return "Examen Final (" + diffName + ")";
+            default: return "Mi Comunidad";
+        }
+    }
+
     private void refreshRankingCard() {
         TextView tvTitle = findViewById(R.id.tv_ranking_title);
         TextView tvBody = findViewById(R.id.tv_ranking_body);
         if (tvTitle == null || tvBody == null) return;
-        String[] catNames = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad"};
-        String catLabel = (categoryMode >= 0 && categoryMode < catNames.length) ? catNames[categoryMode] : "Comunidades";
-        tvTitle.setText("🏆 Ranking · " + catLabel);
+        final String rk = currentRankingKey();
+        tvTitle.setText("🏆 Ranking · " + currentRankingLabel());
 
         List<ExplorerProfile> ranked = new ArrayList<>();
         for (ExplorerProfile p : profiles) {
-            if (categoryMode >= 0 && categoryMode < p.grades.length && p.grades[categoryMode] >= 0f) {
+            Float g = p.subGrades.get(rk);
+            if (g != null && g >= 0f) {
                 ranked.add(p);
             }
         }
         Collections.sort(ranked, (a, b) -> {
-            float ga = a.grades[categoryMode];
-            float gb = b.grades[categoryMode];
+            float ga = a.subGrades.containsKey(rk) ? a.subGrades.get(rk) : -1f;
+            float gb = b.subGrades.containsKey(rk) ? b.subGrades.get(rk) : -1f;
             if (Math.abs(gb - ga) > 0.005f) {
                 return Float.compare(gb, ga);
             }
-            int ta = a.bestTimes[categoryMode];
-            int tb = b.bestTimes[categoryMode];
+            int ta = a.subTimes.containsKey(rk) ? a.subTimes.get(rk) : -1;
+            int tb = b.subTimes.containsKey(rk) ? b.subTimes.get(rk) : -1;
             if (ta > 0 && tb > 0) return Integer.compare(ta, tb);
             if (ta > 0) return -1;
             if (tb > 0) return 1;
@@ -1553,10 +1833,12 @@ public class MainActivity extends AppCompatActivity {
             ExplorerProfile p = ranked.get(i);
             if (i > 0) sb.append("\n");
             String pName = (p.name == null || p.name.trim().isEmpty()) ? "Usuario" : p.name.trim();
+            float gr = p.subGrades.containsKey(rk) ? p.subGrades.get(rk) : 0f;
+            int tm = p.subTimes.containsKey(rk) ? p.subTimes.get(rk) : -1;
             sb.append(medals[i]).append(" ").append(p.avatar).append(" ").append(pName)
-                    .append("  ·  ").append(String.format(Locale.forLanguageTag("es-ES"), "%.1f", p.grades[categoryMode]));
-            if (p.bestTimes[categoryMode] > 0) {
-                sb.append(" · ⏱ ").append(formatTime(p.bestTimes[categoryMode]));
+                    .append("  ·  ").append(String.format(Locale.forLanguageTag("es-ES"), "%.1f", gr));
+            if (tm > 0) {
+                sb.append(" · ⏱ ").append(formatTime(tm));
             }
             if (p.id.equals(activeProfileId)) sb.append(" ★");
         }

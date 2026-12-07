@@ -1,0 +1,430 @@
+{
+  "asturias": {
+    "name": "Asturias",
+    "ready": true,
+    "items": [
+      {
+        "id": "ast_rio_nalon",
+        "name": "Río Nalón",
+        "capital": "Río más largo de Asturias (145 km) · Nace en Tarna",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 274.0,
+        "ly": 74.5,
+        "polys": [
+          [
+            303.0,
+            85.0,
+            296.0,
+            81.0,
+            289.0,
+            77.5,
+            282.0,
+            72.5,
+            275.0,
+            69.0,
+            267.0,
+            66.5,
+            259.0,
+            62.5,
+            251.0,
+            58.5,
+            245.0,
+            53.5,
+            240.0,
+            47.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_rio_narcea",
+        "name": "Río Narcea",
+        "capital": "Principal afluente del Nalón (107 km) · Occidente",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 224.0,
+        "ly": 74.0,
+        "polys": [
+          [
+            213.0,
+            88.5,
+            216.0,
+            82.0,
+            220.0,
+            75.5,
+            225.0,
+            69.5,
+            231.0,
+            63.5,
+            237.0,
+            58.0,
+            243.0,
+            53.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_rio_sella",
+        "name": "Río Sella",
+        "capital": "66 km · Famoso Descenso Internacional · Ribadesella",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 313.0,
+        "ly": 65.0,
+        "polys": [
+          [
+            313.0,
+            85.0,
+            311.5,
+            78.5,
+            309.5,
+            71.5,
+            310.0,
+            64.0,
+            311.5,
+            57.5,
+            310.5,
+            50.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_rio_navia",
+        "name": "Río Navia",
+        "capital": "159 km · Embalses de Salime y Doiras · Desemboca en Navia",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 205.0,
+        "ly": 67.0,
+        "polys": [
+          [
+            201.0,
+            88.0,
+            203.0,
+            80.5,
+            204.5,
+            72.5,
+            205.0,
+            64.5,
+            206.5,
+            56.5,
+            208.0,
+            47.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_rio_eo",
+        "name": "Río Eo",
+        "capital": "99 km · Frontera natural entre Asturias y Galicia",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 191.0,
+        "ly": 61.0,
+        "polys": [
+          [
+            192.0,
+            76.0,
+            192.5,
+            68.0,
+            193.0,
+            59.5,
+            194.0,
+            49.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_rio_cares",
+        "name": "Río Cares",
+        "capital": "54 km · Famosa Ruta del Cares en Picos de Europa",
+        "ccaa": "river",
+        "color": "#38BDF8",
+        "lx": 335.0,
+        "ly": 67.0,
+        "polys": [
+          [
+            331.0,
+            79.0,
+            333.5,
+            72.5,
+            336.5,
+            66.0,
+            340.0,
+            59.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_cabo_penas",
+        "name": "Cabo de Peñas",
+        "capital": "Punto más al norte de Asturias · Acantilados de 100 m",
+        "ccaa": "coast",
+        "color": "#F59E0B",
+        "lx": 266.8,
+        "ly": 32.1,
+        "polys": [
+          [
+            266.8,
+            36.6
+          ]
+        ]
+      },
+      {
+        "id": "ast_cabo_vidio",
+        "name": "Cabo Vidio",
+        "capital": "Faro y acantilados espectaculares en Cudillero",
+        "ccaa": "coast",
+        "color": "#F59E0B",
+        "lx": 238.0,
+        "ly": 40.4,
+        "polys": [
+          [
+            237.0,
+            44.9
+          ]
+        ]
+      },
+      {
+        "id": "ast_cabo_busto",
+        "name": "Cabo Busto",
+        "capital": "Faro en la costa occidental (Valdés)",
+        "ccaa": "coast",
+        "color": "#F59E0B",
+        "lx": 216.0,
+        "ly": 41.1,
+        "polys": [
+          [
+            218.0,
+            44.6
+          ]
+        ]
+      },
+      {
+        "id": "ast_cabo_torres",
+        "name": "Cabo Torres",
+        "capital": "Parque Arqueológico-Natural junto a Gijón",
+        "ccaa": "coast",
+        "color": "#F59E0B",
+        "lx": 280.1,
+        "ly": 42.2,
+        "polys": [
+          [
+            276.1,
+            45.7
+          ]
+        ]
+      },
+      {
+        "id": "ast_ria_villaviciosa",
+        "name": "Ría de Villaviciosa",
+        "capital": "Reserva Natural de aves en la costa oriental",
+        "ccaa": "coast",
+        "color": "#06B6D4",
+        "lx": 301.4,
+        "ly": 41.6,
+        "polys": [
+          [
+            298.4,
+            46.1
+          ]
+        ]
+      },
+      {
+        "id": "ast_ria_aviles",
+        "name": "Ría de Avilés",
+        "capital": "Estuario histórico y puerto del centro de Asturias",
+        "ccaa": "coast",
+        "color": "#06B6D4",
+        "lx": 256.1,
+        "ly": 39.3,
+        "polys": [
+          [
+            260.1,
+            42.8
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_cerredo",
+        "name": "Torre Cerredo",
+        "capital": "Techo de Asturias y Picos de Europa (2.650 m)",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 330.0,
+        "ly": 75.0,
+        "polys": [
+          [
+            327.0,
+            70.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_urriellu",
+        "name": "Picu Urriellu",
+        "capital": "Naranjo de Bulnes · Cumbre mítica (2.519 m)",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 323.5,
+        "ly": 62.5,
+        "polys": [
+          [
+            323.5,
+            66.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_ubina",
+        "name": "Peña Ubiña",
+        "capital": "Gran macizo de la Cordillera Cantábrica (2.411 m)",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 254.0,
+        "ly": 83.0,
+        "polys": [
+          [
+            254.0,
+            78.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_sueve",
+        "name": "Sierra del Sueve",
+        "capital": "Sierra costera oriental · Pico Pienzu (1.161 m)",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 298.0,
+        "ly": 62.5,
+        "polys": [
+          [
+            300.0,
+            58.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_pajares",
+        "name": "Puerto de Pajares",
+        "capital": "Paso histórico de montaña hacia León (1.378 m)",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 273.0,
+        "ly": 88.0,
+        "polys": [
+          [
+            272.0,
+            83.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_mtn_covadonga",
+        "name": "Lagos de Covadonga",
+        "capital": "Lagos glaciares Enol y Ercina en Picos de Europa",
+        "ccaa": "mountain",
+        "color": "#D97706",
+        "lx": 318.0,
+        "ly": 59.5,
+        "polys": [
+          [
+            318.0,
+            64.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_oviedo",
+        "name": "Oviedo",
+        "capital": "Capital del Principado de Asturias · Prerrománico",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 264.0,
+        "ly": 60.5,
+        "polys": [
+          [
+            265.0,
+            64.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_gijon",
+        "name": "Gijón",
+        "capital": "Ciudad más poblada · Playa de San Lorenzo",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 284.0,
+        "ly": 55.5,
+        "polys": [
+          [
+            281.0,
+            51.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_aviles",
+        "name": "Avilés",
+        "capital": "Villa del Adelantado · Casco histórico y Niemeyer",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 258.0,
+        "ly": 53.5,
+        "polys": [
+          [
+            262.0,
+            50.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_mieres",
+        "name": "Mieres",
+        "capital": "Concejo de la Cuenca del Caudal · Tradición minera",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 266.0,
+        "ly": 79.0,
+        "polys": [
+          [
+            268.0,
+            75.5
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_langreo",
+        "name": "Langreo",
+        "capital": "Concejo de la Cuenca del Nalón · Museo de la Siderurgia",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 286.0,
+        "ly": 72.5,
+        "polys": [
+          [
+            281.0,
+            71.0
+          ]
+        ]
+      },
+      {
+        "id": "ast_city_llanes",
+        "name": "Llanes",
+        "capital": "Concejo costero oriental · Bufones y playas",
+        "ccaa": "city",
+        "color": "#A855F7",
+        "lx": 334.0,
+        "ly": 50.0,
+        "polys": [
+          [
+            332.0,
+            54.0
+          ]
+        ]
+      }
+    ]
+  }
+}
