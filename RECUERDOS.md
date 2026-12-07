@@ -351,3 +351,7 @@
 - **Cuenta atrás arcade sincronizada (`countdown_overlay`, `SoundEffects.java`, `MainActivity.java`):** al pulsar **JUGAR** (o **Reintentar**), animación centrada `3 · 2 · 1 · ¡YA!` con pitidos (`SoundPool`) y precarga anticipada de `bgm_play.ogg` (`preparePlayMusic()`), haciendo que la música y el cronómetro arranquen clavados en **`¡YA!`** sin retardo inicial.
 - **Reloj rojo y tiempo resaltado (`activity_main.xml`, `MainActivity.java`):** cronómetro `⏱ 0:00` en rojo vivo (`#EF4444`, `12.5sp`) en el HUD de partida y pastilla dorada destacada (`tv_result_time` · `⏱ Tiempo: 0:48`) bajo la nota en el banner final.
 - **Reglas actualizadas (`rules_overlay`):** incorporado el criterio oficial de desempate por velocidad en el Ranking (*en caso de igualdad de notas, el más rápido queda por encima*).
+
+
+## Hito v0.9.61 (build 79 · 2026-12-07) — Blindaje Móvil del Banner Final (Nota + Tiempo en Fila + ScrollView)
+- **Cero recortes en móviles horizontales (`activity_main.xml` → `card_result_banner`):** colocadas **`Nota`** y la pastilla dorada **`⏱ Tiempo`** lado a lado en la misma fila horizontal, compactados paddings y alturas verticales y envuelto el contenido en un `ScrollView` de respaldo para garantizar que los botones **Reintentar** y **Explorar** se muestren siempre completos aunque aparezcan «¡NUEVO RÉCORD!» y «Repasar solo mis fallos».
