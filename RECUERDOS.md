@@ -459,3 +459,8 @@
 
 ## Hito v0.9.82 (build 100 · 2026-12-07) — Unificación Total de Voz Neuronal Ximena en Modo Jugar
 - **16 clips de juego regenerados (`res/raw/voice_*.mp3`):** sustituidos todos los avisos de dirección, rachas, vidas bajas, repaso y victoria por la voz neuronal oficial de **Ximena** (`es-ES-XimenaNeural`), unificando al 100 % la identidad sonora de **LodeGeoQuest** entre Modo Jugar y las fichas **`📖 Saber más`**.
+
+
+## Hito v0.9.83 (build 101 · 2026-12-07) — Fix Crítico Examen Final (Comodín 50 % + Anti-Colisión de IDs)
+- **Corrección de capa en Examen Final (`MainActivity.java` → `btnHint.setOnClickListener`):** eliminada la llamada errónea a `buildExamPool(qCount)` al pulsar el botón **Comodín 50 %**, que vaciaba `examItemCats` a mitad de partida y hacía que las preguntas siguientes (p. ej. una provincia como *Málaga*) cayeran al tema por defecto `0` (**Comunidad Autónoma**) con la capa de mapa equivocada.
+- **Blindaje anti-colisión (`MainActivity.java` → `examItemCats`):** migrado `examItemCats` de `HashMap<String, Integer>` a `IdentityHashMap<RegionItem, Integer>` para evitar cualquier cruce de categorías si dos temas distintos comparten el mismo `id` en un mismo examen.

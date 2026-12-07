@@ -108,7 +108,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     private RegionItem currentTarget = null;
-    private final java.util.Map<String, Integer> examItemCats = new java.util.HashMap<>();
+    private final java.util.Map<RegionItem, Integer> examItemCats = new java.util.IdentityHashMap<>();
     private final java.util.Map<Integer, List<RegionItem>> examLayerCache = new java.util.HashMap<>();
     private List<RegionItem> examBaseSpain = null;
     private boolean playMode = false;
@@ -290,11 +290,7 @@ public class MainActivity extends AppCompatActivity {
                 jokerUsedThisQuestion = true;
                 tvPromptSub.setVisibility(View.VISIBLE);
                 tvPromptSub.setTextColor(Color.parseColor("#FACC15"));
-                if (categoryMode == 8) {
-            int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
-            buildExamPool(qCount);
-        }
-        if (categoryMode == 1) {
+                if (categoryMode == 1) {
                     java.util.LinkedHashSet<String> otherCcaaSet = new java.util.LinkedHashSet<>();
                     for (RegionItem r : activeRegions) {
                         if (r.ccaa != null && !r.ccaa.equals(currentTarget.ccaa)) {
@@ -314,8 +310,8 @@ public class MainActivity extends AppCompatActivity {
                     mapView.setEliminatedIds(eliminated);
                     tvPromptSub.setText("🃏 Comodín 50%: descartada la mitad de las Comunidades");
                 } else {
-                    List<RegionItem> hintPool = (categoryMode == 8 && examItemCats.containsKey(currentTarget.id) && examLayerCache.containsKey(examItemCats.get(currentTarget.id)))
-                            ? examLayerCache.get(examItemCats.get(currentTarget.id))
+                    List<RegionItem> hintPool = (categoryMode == 8 && examItemCats.containsKey(currentTarget) && examLayerCache.containsKey(examItemCats.get(currentTarget)))
+                            ? examLayerCache.get(examItemCats.get(currentTarget))
                             : activeRegions;
                     List<String> wrongCandidates = new ArrayList<>();
                     for (RegionItem r : hintPool) {
@@ -1059,7 +1055,7 @@ public class MainActivity extends AppCompatActivity {
         mapView.setActiveCcaaFilter(selectedCcaaFilter);
         btnHint.setText("Comodín 50%");
         if (categoryMode == 8) {
-            int subCat = examItemCats.containsKey(currentTarget.id) ? examItemCats.get(currentTarget.id) : 0;
+            int subCat = examItemCats.containsKey(currentTarget) ? examItemCats.get(currentTarget) : 0;
             applyExamMapLayer(subCat);
             String subLbl = subCat == 0 ? "COMUNIDAD AUTÓNOMA"
                     : (subCat == 1 ? "PROVINCIA"
@@ -1930,7 +1926,7 @@ public class MainActivity extends AppCompatActivity {
             int take = Math.min(src.size(), (difficultyLevel == 0 ? 2 : 3));
             for (int k = 0; k < take; k++) {
                 RegionItem it = src.get(k);
-                examItemCats.put(it.id, cat);
+                examItemCats.put(it, cat);
                 pool.add(it);
             }
         }
