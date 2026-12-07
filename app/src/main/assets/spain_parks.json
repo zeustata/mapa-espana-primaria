@@ -1,0 +1,18 @@
+[
+  {"id":"picos_europa","name":"Picos de Europa","capital":"Asturias, Cantabria y León","ccaa":"park","color":"#16A34A","lx":320.0,"ly":48.0,"polys":[[320.0,62.0]]},
+  {"id":"donana","name":"Doñana","capital":"Huelva, Sevilla y Cádiz (Andalucía)","ccaa":"park","color":"#16A34A","lx":218.0,"ly":526.0,"polys":[[218.0,540.0]]},
+  {"id":"pn_teide","name":"Teide","capital":"Tenerife (Islas Canarias)","ccaa":"park","color":"#16A34A","lx":98.4,"ly":611.0,"polys":[[98.4,625.3]]},
+  {"id":"ordesa","name":"Ordesa y Monte Perdido","capital":"Huesca (Aragón)","ccaa":"park","color":"#16A34A","lx":636.0,"ly":92.0,"polys":[[636.0,106.0]]},
+  {"id":"pn_sierra_nevada","name":"Sierra Nevada","capital":"Granada y Almería (Andalucía)","ccaa":"park","color":"#16A34A","lx":422.0,"ly":506.0,"polys":[[422.0,520.0]]},
+  {"id":"timanfaya","name":"Timanfaya","capital":"Lanzarote (Islas Canarias)","ccaa":"park","color":"#16A34A","lx":224.3,"ly":576.0,"polys":[[224.3,590.0]]},
+  {"id":"garajonay","name":"Garajonay","capital":"La Gomera (Islas Canarias)","ccaa":"park","color":"#16A34A","lx":61.4,"ly":652.0,"polys":[[61.4,637.0]]},
+  {"id":"taburiente","name":"Caldera de Taburiente","capital":"La Palma (Islas Canarias)","ccaa":"park","color":"#16A34A","lx":34.8,"ly":593.0,"polys":[[34.8,607.0]]},
+  {"id":"guadarrama","name":"Sierra de Guadarrama","capital":"Madrid y Segovia","ccaa":"park","color":"#16A34A","lx":376.0,"ly":246.0,"polys":[[376.0,260.0]]},
+  {"id":"daimiel","name":"Tablas de Daimiel","capital":"Ciudad Real (Castilla-La Mancha)","ccaa":"park","color":"#16A34A","lx":394.0,"ly":382.0,"polys":[[388.0,396.0]]},
+  {"id":"monfrague","name":"Monfragüe","capital":"Cáceres (Extremadura)","ccaa":"park","color":"#16A34A","lx":248.0,"ly":330.0,"polys":[[248.0,344.0]]},
+  {"id":"cabaneros","name":"Cabañeros","capital":"Ciudad Real y Toledo (C.-La Mancha)","ccaa":"park","color":"#16A34A","lx":336.0,"ly":362.0,"polys":[[342.0,376.0]]},
+  {"id":"aiguestortes","name":"Aigüestortes","capital":"Lleida (Cataluña)","ccaa":"park","color":"#16A34A","lx":692.0,"ly":104.0,"polys":[[692.0,118.0]]},
+  {"id":"islas_atlanticas","name":"Islas Atlánticas","capital":"Pontevedra y A Coruña (Galicia)","ccaa":"park","color":"#16A34A","lx":102.0,"ly":122.0,"polys":[[102.0,136.0]]},
+  {"id":"cabrera","name":"Archipiélago de Cabrera","capital":"Islas Baleares (sur de Mallorca)","ccaa":"park","color":"#16A34A","lx":774.0,"ly":388.0,"polys":[[774.0,372.0]]},
+  {"id":"sierra_nieves","name":"Sierra de las Nieves","capital":"Málaga (Andalucía)","ccaa":"park","color":"#16A34A","lx":318.0,"ly":546.0,"polys":[[318.0,560.0]]}
+]

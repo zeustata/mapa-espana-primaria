@@ -1,0 +1,272 @@
+{
+  "asturias": {
+    "summary": "Principado uniprovincial del norte de España bañado por el mar Cantábrico. Su capital es Oviedo y destaca por su clima oceánico verde y la Cordillera Cantábrica.",
+    "history": "En el año 718 nació aquí el Reino de Asturias tras la batalla de Covadonga, punto de partida de los reinos cristianos peninsulares y cuna del arte prerrománico asturiano.",
+    "curiosity": "Alberga los Picos de Europa, el primer Parque Nacional declarado en España (1918)."
+  },
+  "andalucia": {
+    "summary": "La Comunidad más poblada de España (8 provincias). Capital: Sevilla. Combina el valle del Guadalquivir, Sierra Nevada y costas atlántica y mediterránea.",
+    "history": "Fue el corazón de Tartessos, la Bética romana y Al-Ándalus, dejando monumentos universales como la Mezquita de Córdoba y la Alhambra de Granada.",
+    "curiosity": "En Sierra Nevada está el Mulhacén (3.479 m), la montaña más alta de toda la Península Ibérica."
+  },
+  "cataluna": {
+    "summary": "Comunidad del noreste (4 provincias, capital Barcelona), bañada por el mar Mediterráneo y limitada al norte por los Pirineos.",
+    "history": "Los condados catalanes se unieron a Aragón en el siglo XII formando la Corona de Aragón, gran potencia comercial del Mediterráneo durante la Edad Media.",
+    "curiosity": "El Delta del Ebro es el humedal más grande de Cataluña y uno de los más importantes de todo el Mediterráneo occidental."
+  },
+  "madrid": {
+    "summary": "Comunidad uniprovincial en el centro de la Península. Madrid es la capital de España y el mayor centro de comunicaciones del país.",
+    "history": "Fundada como fortaleza musulmana (Mayrit) en el siglo IX, el rey Felipe II la eligió en 1561 como capital permanente de la Monarquía Hispánica.",
+    "curiosity": "El kilómetro 0 de las seis carreteras radiales de España está en la Puerta del Sol."
+  },
+  "galicia": {
+    "summary": "Comunidad del noroeste (4 provincias, capital Santiago de Compostela), famosa por sus rías, su clima oceánico y el Macizo Galaico.",
+    "history": "Tierra de castros celtas y de la Gallaecia romana. Desde el siglo IX, el hallazgo de la tumba del Apóstol Santiago convirtió a Compostela en meta de peregrinos de toda Europa.",
+    "curiosity": "El Cabo de Finisterre era considerado por los romanos el fin del mundo conocido (Finis Terrae)."
+  },
+  "castilla_leon": {
+    "summary": "La Comunidad Autónoma más extensa de España (9 provincias). Ocupa la Submeseta Norte, recorrida por el río Duero.",
+    "history": "Cuna de los reinos medievales de León y Castilla, del nacimiento de las Cortes de León (1188, las más antiguas de Europa) y del idioma castellano.",
+    "curiosity": "Es la región con más bienes declarados Patrimonio de la Humanidad por la UNESCO en todo el mundo."
+  },
+  "canarias": {
+    "summary": "Archipiélago volcánico en el océano Atlántico (2 provincias: Las Palmas y S. C. de Tenerife) con clima subtropical suave todo el año.",
+    "history": "Habitadas originalmente por los guanches y otros pueblos aborígenes, fueron escala clave de Cristóbal Colón en 1492 rumbo a América.",
+    "curiosity": "Cuenta con 4 de los 16 Parques Nacionales de España y con el Teide (3.715 m), el pico más alto del país."
+  },
+  "baleares": {
+    "summary": "Archipiélago mediterráneo uniprovincial (capital Palma) formado por Mallorca, Menorca, Ibiza, Formentera y Cabrera.",
+    "history": "Paso estratégico de fenicios, cartagineses y romanos; fue conquistado por Jaime I de Aragón en 1229, dando origen al Reino de Mallorca.",
+    "curiosity": "La Sierra de Tramuntana en Mallorca es Patrimonio Mundial por su paisaje cultural y sus terrazas de piedra seca."
+  },
+  "teide": {
+    "summary": "Volcán situado en Tenerife con 3.715 metros de altitud. Es la cumbre más alta de España y el tercer volcán más grande del mundo desde su base oceánica.",
+    "history": "Los antiguos guanches lo llamaban Echeyde y lo consideraban una montaña sagrada; fue referencia clave para los navegantes del Atlántico desde el siglo XV.",
+    "curiosity": "Su silueta proyecta sobre el océano la sombra triangular más grande del mundo al amanecer y al atardecer."
+  },
+  "mulhacen": {
+    "summary": "Con 3.479 m en Sierra Nevada (Granada), es el techo de la Península Ibérica y el segundo pico más alto de España tras el Teide.",
+    "history": "Debe su nombre a Muley Hacén, penúltimo rey nazarí de Granada en el siglo XV, que según la tradición pidió ser enterrado en lo más alto de la sierra.",
+    "curiosity": "En días muy despejados desde su cima se llega a divisar la cordillera del Rif en el norte de África."
+  },
+  "aneto": {
+    "summary": "Con 3.404 m en Huesca, es la cumbre más alta de los Pirineos y la tercera de toda España.",
+    "history": "Fue coronado por primera vez en 1842 por el explorador ruso Platón de Tchihatcheff y guías locales del valle de Benasque.",
+    "curiosity": "En su cara norte conserva el glaciar más extenso de los Pirineos, aunque se ha reducido mucho en las últimas décadas."
+  },
+  "torre_cerredo": {
+    "summary": "Con 2.650 m, es el pico más alto de la Cordillera Cantábrica y de los Picos de Europa, entre Asturias y León.",
+    "history": "Su primera ascensión documentada tuvo lugar en 1882 por el geólogo francés Aymar d'Arlot de Saint-Saud y el guía local Juan Suárez.",
+    "curiosity": "Desde su cima en días despejados se puede contemplar el mar Cantábrico a menos de 25 km en línea recta."
+  },
+  "urriellu": {
+    "summary": "Conocido como Picu Urriellu o Naranjo de Bulnes (2.519 m, Asturias), es un gigantesco monolito calizo en los Picos de Europa.",
+    "history": "El 5 de agosto de 1904 fue escalado por primera vez por Pedro Pidal y Gregorio Pérez «El Cainejo», marcando el nacimiento oficial del alpinismo español.",
+    "curiosity": "Su pared oeste tiene más de 500 metros de roca vertical pura."
+  },
+  "almanzor": {
+    "summary": "Con 2.592 m en la Sierra de Gredos (Ávila), es la cumbre más alta de todo el Sistema Central.",
+    "history": "Recibe su nombre del célebre caudillo andalusí Almanzor, que cruzó estas sierras durante sus campañas militares del siglo X.",
+    "curiosity": "Junto a su base se encuentra la Laguna Grande de Gredos, de origen glaciar."
+  },
+  "ebro": {
+    "summary": "Vertiente mediterránea. Nace en Fontibre (Cantabria) y desemboca formando un gran delta en Tarragona. Es el río más caudaloso de España.",
+    "history": "Los romanos lo llamaron Iberus, nombre del que procede «Península Ibérica». Fue frontera histórica entre Roma y Cartago antes de la Segunda Guerra Púnica.",
+    "curiosity": "Recorre 930 km y recoge las aguas de los Pirineos y del Sistema Ibérico."
+  },
+  "tajo": {
+    "summary": "Vertiente atlántica. Nace en la Sierra de Albarracín (Teruel) y desemboca en Lisboa (Portugal). Es el río más largo de la Península Ibérica (1.007 km).",
+    "history": "A su paso por Toledo rodeó y protegió la antigua capital visigoda y la célebre «ciudad de las tres culturas» medieval.",
+    "curiosity": "Atraviesa España de este a oeste hasta desembocar en el gran estuario de Lisboa."
+  },
+  "duero": {
+    "summary": "Vertiente atlántica. Nace en los Picos de Urbión (Soria) y desemboca en Oporto (Portugal). Tiene la cuenca hidrográfica más extensa de la Península.",
+    "history": "Durante los siglos IX y X su valle fue la gran línea fronteriza de repoblación entre los reinos cristianos del norte y Al-Ándalus.",
+    "curiosity": "Forma profundos cañones en la frontera con Portugal llamados los Arribes del Duero."
+  },
+  "guadalquivir": {
+    "summary": "Vertiente atlántica. Nace en la Sierra de Cazorla (Jaén) y desemboca en Sanlúcar de Barrameda (Cádiz), junto a Doñana.",
+    "history": "Su nombre viene del árabe Al-Wadi al-Kabir («el río grande»). En el siglo XVI, Sevilla fue el gran puerto de salida y llegada de la Flota de Indias.",
+    "curiosity": "Es el único gran río navegable de España: los barcos pueden subir desde el océano Atlántico hasta Sevilla."
+  },
+  "guadiana": {
+    "summary": "Vertiente atlántica. Nace en las Lagunas de Ruidera y desemboca en Ayamonte (Huelva), haciendo frontera con Portugal.",
+    "history": "Baña Mérida (Emerita Augusta), fundada en el año 25 a. C. por el emperador Augusto, donde aún se cruza por el puente romano más largo conservado.",
+    "curiosity": "Parte de su curso discurre de forma subterránea y vuelve a brotar en los Ojos del Guadiana."
+  },
+  "mino": {
+    "summary": "Vertiente atlántica. Es el río más largo y caudaloso de Galicia; nace en la Sierra de Meira (Lugo) y desemboca en A Guarda.",
+    "history": "En época romana fue explotado junto a su afluente el Sil para extraer oro aluvial (como en Las Médulas) y hoy marca la frontera norte con Portugal.",
+    "curiosity": "El refrán dice que «el Miño lleva la fama y el Sil lleva el agua», porque el Sil aporta mayor caudal."
+  },
+  "nalon": {
+    "summary": "Vertiente cantábrica. Es el río más largo y caudaloso de Asturias (145 km). Nace en el Puerto de Tarna y desemboca en San Esteban de Pravia.",
+    "history": "Su valle fue motor clave de la minería y la industrialización asturiana desde el siglo XIX, con puertos carboneros históricos en su desembocadura.",
+    "curiosity": "Su gran afluente es el río Narcea, que aporta casi la mitad de su caudal."
+  },
+  "picos_europa": {
+    "summary": "Primer Parque Nacional declarado en España (1918), repartido entre Asturias, Cantabria y León. Relieve kárstico de alta montaña muy cerca del mar.",
+    "history": "Impulsado por Pedro Pidal, fue inaugurado oficialmente en 1918 como Parque Nacional de la Montaña de Covadonga.",
+    "curiosity": "Aquí habitan rebecos, águilas reales, quebrantahuesos y osos pardos cantábricos."
+  },
+  "donana": {
+    "summary": "En Huelva, Sevilla y Cádiz. Combina marismas, dunas móviles y bosques mediterráneos junto a la desembocadura del Guadalquivir.",
+    "history": "Fue coto real de caza desde el siglo XIII y debe su nombre a Doña Ana de Silva y Mendoza, esposa del VII duque de Medina Sidonia.",
+    "curiosity": "Es el refugio más famoso del lince ibérico y escala vital para millones de aves migratorias entre Europa y África."
+  },
+  "pn_teide": {
+    "summary": "En el centro de Tenerife. Es el Parque Nacional más visitado de España y Patrimonio de la Humanidad por su paisaje volcánico único.",
+    "history": "Declarado Parque Nacional en 1954, conserva yacimientos arqueológicos guanches en las Cañadas del Teide.",
+    "curiosity": "Sus cielos son tan limpios que albergan uno de los observatorios astronómicos más importantes del mundo."
+  },
+  "ordesa": {
+    "summary": "En el Pirineo de Huesca. Destaca por sus profundos cañones glaciares, cascadas como la Cola de Caballo y el macizo calcáreo de Monte Perdido (3.355 m).",
+    "history": "Fue declarado Parque Nacional en agosto de 1918, solo unas semanas después de Picos de Europa.",
+    "curiosity": "Sus paredes verticales de roca caliza superan los 800 metros de desnivel en el valle de Ordesa."
+  },
+  "timanfaya": {
+    "summary": "En Lanzarote. Paisaje volcánico puro formado por las grandes erupciones de 1730 a 1736, con más de 25 volcanes.",
+    "history": "Durante seis años seguidos la lava cubrió casi una cuarta parte de la isla, sepultando antiguos pueblos y creando un paisaje lunar único.",
+    "curiosity": "A pocos metros bajo el suelo la temperatura supera los 300 °C, suficiente para crear géiseres al echar agua."
+  },
+  "garajonay": {
+    "summary": "En La Gomera (Canarias). Conserva el mejor bosque de laurisilva de Europa, una selva húmeda subtropical de la era Terciaria.",
+    "history": "Toma su nombre de la leyenda guanche de los amantes Gara y Jonay; declarado Patrimonio Mundial por la UNESCO en 1986.",
+    "curiosity": "Los árboles atrapan el agua directamente de la niebla de los vientos alisios: es la llamada lluvia horizontal."
+  },
+  "mallorca": {
+    "summary": "La isla más grande de España (3.640 km²) y capital del archipiélago balear (Palma). Combina la Sierra de Tramuntana con calas mediterráneas.",
+    "history": "Sus primeros pobladores levantaron la cultura talayótica hace más de 3.000 años; en 1229 fue conquistada por Jaime I de Aragón.",
+    "curiosity": "Su punto más alto es el Puig Major (1.445 m) y alberga las famosas Cuevas del Drach con un gran lago subterráneo."
+  },
+  "tenerife": {
+    "summary": "La isla más grande y poblada de Canarias. Su capital es Santa Cruz de Tenerife y está coronada por el volcán Teide.",
+    "history": "Fue la última gran isla canaria en incorporarse a la Corona de Castilla en 1496; su puerto fue clave en el comercio con América.",
+    "curiosity": "Tiene dos climas muy distintos: el norte es húmedo y verde, mientras que el sur es seco y soleado casi todo el año."
+  },
+  "finisterre": {
+    "summary": "Cabo en la Costa da Morte (A Coruña) que se adentra en el océano Atlántico. Punto final histórico del Camino de Santiago.",
+    "history": "Los romanos creían que el sol se apagaba aquí en el océano y lo bautizaron Finis Terrae («el fin de la Tierra»).",
+    "curiosity": "Su faro es uno de los más importantes de Europa por la peligrosidad de los temporales atlánticos."
+  },
+  "estrecho_gibraltar": {
+    "summary": "Paso marítimo natural que separa Europa (España) de África (Marruecos) y conecta el océano Atlántico con el mar Mediterráneo.",
+    "history": "En la Antigüedad se conocía como las Columnas de Hércules y fue cruce clave de fenicios, romanos y de la entrada musulmana del año 711.",
+    "curiosity": "En su punto más estrecho mide solo 14,4 kilómetros, por lo que desde Tarifa se ve perfectamente la costa africana."
+  },
+  "aragon": {
+    "summary": "Comunidad del noreste (3 provincias: Huesca, Zaragoza y Teruel), atravesada por el valle del Ebro entre los Pirineos y el Sistema Ibérico.",
+    "history": "El Reino de Aragón nació en 1035 y junto a Cataluña formó la poderosa Corona de Aragón, que llegó hasta Italia y Grecia.",
+    "curiosity": "En Zaragoza se encuentra la Basílica del Pilar y el arte mudéjar aragonés es Patrimonio de la Humanidad."
+  },
+  "cantabria": {
+    "summary": "Comunidad uniprovincial del norte (capital Santander), entre el mar Cantábrico y la Cordillera Cantábrica.",
+    "history": "Las cuevas de Altamira conservan pinturas rupestres de hace más de 14.000 años, conocidas como la Capilla Sixtina del arte paleolítico.",
+    "curiosity": "En Fontibre (Cantabria) nace el río Ebro, el más caudaloso de toda España."
+  },
+  "pais_vasco": {
+    "summary": "Comunidad del norte (3 provincias: Álava, Bizkaia y Gipuzkoa; sede institucional en Vitoria-Gasteiz), con relieve montañoso y costa cantábrica.",
+    "history": "Conserva el euskera, una de las lenguas más antiguas de Europa, y tuvo un papel clave en la navegación y la siderurgia desde la Edad Media.",
+    "curiosity": "El Puente Colgante de Vizcaya (1893) fue el primer puente transbordador del mundo."
+  },
+  "navarra": {
+    "summary": "Comunidad Foral uniprovincial (capital Pamplona) que une los Pirineos occidentales con el valle del Ebro.",
+    "history": "El antiguo Reino de Pamplona y Navarra fue uno de los grandes reinos medievales peninsulares y puerta de entrada del Camino de Santiago francés.",
+    "curiosity": "En un solo territorio pasa de bosques húmedos como la Selva de Irati al paisaje semidesértico de las Bardenas Reales."
+  },
+  "rioja": {
+    "summary": "Comunidad uniprovincial del norte (capital Logroño) en el valle alto del Ebro, al pie del Sistema Ibérico.",
+    "history": "En el monasterio de San Millán de la Cogolla se escribieron las Glosas Emilianenses (siglo XI), primeros testimonios escritos del castellano y el euskera.",
+    "curiosity": "Es mundialmente conocida por su cultura vitivinícola y por sus yacimientos de huellas de dinosaurios."
+  },
+  "extremadura": {
+    "summary": "Comunidad del suroeste (2 provincias: Cáceres y Badajoz; capital Mérida), atravesada por los ríos Tajo y Guadiana.",
+    "history": "Mérida (Emerita Augusta) fue capital de la Lusitania romana, y en el siglo XVI nacieron aquí grandes exploradores de América.",
+    "curiosity": "Sus dehesas de encinas y alcornoques forman uno de los ecosistemas mejor conservados de Europa."
+  },
+  "castilla_mancha": {
+    "summary": "Comunidad del centro-sur (5 provincias; capital Toledo) que ocupa la Submeseta Sur y la llanura de La Mancha.",
+    "history": "Toledo fue capital visigoda y ciudad de las tres culturas (cristiana, judía y musulmana); aquí situó Cervantes las aventuras de Don Quijote (1605).",
+    "curiosity": "Alberga dos Parques Nacionales: Cabañeros y las Tablas de Daimiel."
+  },
+  "valencia": {
+    "summary": "Comunidad mediterránea del este (3 provincias: Castellón, Valencia y Alicante), famosa por su huerta, sus playas y su clima mediterráneo.",
+    "history": "Fundada por los romanos como Valentia (138 a. C.), vivió su gran Siglo de Oro cultural y comercial en el siglo XV dentro de la Corona de Aragón.",
+    "curiosity": "La Albufera de Valencia es la cuna histórica de la paella y un humedal clave para aves acuáticas."
+  },
+  "murcia": {
+    "summary": "Región uniprovincial del sureste mediterráneo (capital Murcia), regada por el río Segura y con uno de los climas más soleados de Europa.",
+    "history": "Cartagena (Qart Hadasht) fue fundada por los cartagineses en el 227 a. C. y posee uno de los teatros romanos mejor conservados de España.",
+    "curiosity": "El Mar Menor es la laguna costera de agua salada más grande de toda España."
+  },
+  "ceuta": {
+    "summary": "Ciudad Autónoma española situada en la costa norte de África, frente al Estrecho de Gibraltar.",
+    "history": "Paso estratégico de fenicios, romanos y portugueses; pertenece a la Corona española desde 1640.",
+    "curiosity": "Sus Murallas Reales cuentan con un foso navegable único en el mundo."
+  },
+  "melilla": {
+    "summary": "Ciudad Autónoma española en el norte de África, bañada por el mar Mediterráneo.",
+    "history": "Fundada como enclave fenicio (Rusadir) y adscrita a España desde 1497, conserva la gran fortaleza histórica de Melilla la Vieja.",
+    "curiosity": "Es la segunda ciudad de España con más edificios de estilo modernista, solo por detrás de Barcelona."
+  },
+  "moncayo": {
+    "summary": "Con 2.314 m entre Zaragoza y Soria, es la cumbre más alta de todo el Sistema Ibérico.",
+    "history": "El poeta Gustavo Adolfo Bécquer escribió aquí sus famosas «Cartas desde mi celda» en el Monasterio de Veruela (siglo XIX).",
+    "curiosity": "Su silueta aislada hace que se vea desde más de 100 kilómetros de distancia en el valle del Ebro."
+  },
+  "penalara": {
+    "summary": "Con 2.428 m entre Madrid y Segovia, es la cima más alta de la Sierra de Guadarrama.",
+    "history": "En sus laderas se impulsó el excursionismo científico español en el siglo XIX con la Institución Libre de Enseñanza.",
+    "curiosity": "Conserva un circo y lagunas de origen glaciar a menos de una hora de la ciudad de Madrid."
+  },
+  "puig_major": {
+    "summary": "Con 1.445 m en la Sierra de Tramuntana, es la montaña más alta de Mallorca y de todas las Islas Baleares.",
+    "history": "Durante siglos sus cumbres se usaron como atalayas para vigilar el Mediterráneo frente a incursiones piratas.",
+    "curiosity": "En invierno llega a cubrirse de nieve a muy pocos kilómetros del mar Mediterráneo."
+  },
+  "roque_muchachos": {
+    "summary": "Con 2.426 m en La Palma, es el techo de la isla y bordea el enorme cráter de la Caldera de Taburiente.",
+    "history": "Desde 1985 alberga uno de los mayores observatorios astrofísicos del planeta, con telescopios de numerosos países.",
+    "curiosity": "El Gran Telescopio Canarias (GTC) instalado aquí es uno de los telescopios ópticos más grandes del mundo."
+  },
+  "gran_canaria": {
+    "summary": "Isla central del archipiélago canario (capital Las Palmas de Gran Canaria), conocida como un «continente en miniatura» por su variedad de paisajes.",
+    "history": "Las Palmas fue fundada en 1478 y en su barrio de Vegueta descansó Cristóbal Colón en 1492 antes de cruzar el Atlántico.",
+    "curiosity": "En el sur tiene las famosas Dunas de Maspalomas y en el centro el Roque Nublo a más de 1.800 metros."
+  },
+  "lanzarote": {
+    "summary": "La isla más oriental de Canarias (capital Arrecife), famosa por sus volcanes, campos de lava y arquitectura blanca integrada en el paisaje.",
+    "history": "El artista César Manrique transformó en el siglo XX la isla en modelo mundial de convivencia entre arte y naturaleza.",
+    "curiosity": "En La Geria cultivan vides dentro de hoyos excavados en ceniza volcánica negra para conservar la humedad."
+  },
+  "fuerteventura": {
+    "summary": "La segunda isla más grande de Canarias (capital Puerto del Rosario) y la más antigua geológicamente del archipiélago.",
+    "history": "Fue conquistada en 1405 por el normando Jean de Béthencourt al servicio de la Corona de Castilla; su primera capital fue Betancuria.",
+    "curiosity": "Sus playas de arena blanca y sus vientos alisios la hacen famosa en todo el mundo para el windsurf y el kitesurf."
+  },
+  "menorca": {
+    "summary": "La isla más oriental de Baleares y de toda España (capital Mahón). Declarada Reserva de la Biosfera por la UNESCO en 1993.",
+    "history": "Alberga monumentos prehistóricos únicos como las taulas y la Naveta des Tudons; en el siglo XVIII estuvo bajo dominio británico.",
+    "curiosity": "Es el primer lugar de toda España donde sale el sol cada mañana."
+  },
+  "ibiza": {
+    "summary": "Isla balear (Eivissa) famosa por sus aguas cristalinas, sus praderas de posidonia y su casco histórico amurallado (Dalt Vila).",
+    "history": "Fundada por los fenicios en el 654 a. C. con el nombre de Ibossim, fue un gran puerto comercial del Mediterráneo antiguo.",
+    "curiosity": "Sus praderas submarinas de posidonia oceánica son Patrimonio de la Humanidad y mantienen el agua transparente."
+  },
+  "monfrague": {
+    "summary": "Parque Nacional en Cáceres (Extremadura) alrededor del río Tajo y el Tiétar, con bosques mediterráneos y cortados rocosos.",
+    "history": "Su castillo medieval de origen árabe vigilaba el paso natural del río Tajo desde lo alto de la sierra.",
+    "curiosity": "Es uno de los mejores lugares de Europa para observar buitres negros, águilas imperiales y cigüeñas negras."
+  },
+  "daimiel": {
+    "summary": "Parque Nacional en Ciudad Real (Castilla-La Mancha), un humedal único formado por el desbordamiento de los ríos Guadiana y Gigüela.",
+    "history": "Declarado Parque Nacional en 1973 para salvar uno de los últimos ecosistemas de tablas fluviales de Europa.",
+    "curiosity": "Sus pasarelas de madera permiten caminar sobre las aguas y observar garzas, patos y somormujos."
+  },
+  "aiguestortes": {
+    "summary": "Único Parque Nacional de Cataluña, situado en los Pirineos de Lleida, famoso por sus más de 200 lagos glaciares (estanys).",
+    "history": "Declarado Parque Nacional en 1955; su nombre significa «aguas torcidas» por los meandros de sus arroyos de alta montaña.",
+    "curiosity": "Sus cumbres graníticas superan los 3.000 metros y albergan sarrios (rebecos) y marmotas."
+  }
+}

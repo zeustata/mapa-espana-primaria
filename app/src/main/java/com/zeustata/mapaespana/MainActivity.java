@@ -51,6 +51,10 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnResultReview;
     private MaterialButton btnResetZoom;
     private MaterialButton btnHint;
+    private MaterialButton btnKnowMore;
+    private RegionItem lastExploredItem = null;
+    private org.json.JSONObject factsJson = null;
+    private android.media.MediaPlayer factPlayer = null;
     private MaterialButton btnBackTopics;
     private View containerExploreTopics;
     private View containerPlayHud;
@@ -183,6 +187,13 @@ public class MainActivity extends AppCompatActivity {
         btnResultReview = findViewById(R.id.btn_result_review);
         btnResetZoom = findViewById(R.id.btn_reset_zoom);
         btnHint = findViewById(R.id.btn_hint);
+        btnKnowMore = findViewById(R.id.btn_know_more);
+        if (btnKnowMore != null) {
+            attachAliveTouch(btnKnowMore);
+            btnKnowMore.setOnClickListener(v -> {
+                if (lastExploredItem != null) showFactDialog(lastExploredItem);
+            });
+        }
         btnBackTopics = findViewById(R.id.btn_back_topics);
         containerExploreTopics = findViewById(R.id.container_explore_topics);
         containerPlayHud = findViewById(R.id.container_play_hud);
@@ -384,8 +395,8 @@ public class MainActivity extends AppCompatActivity {
         View overlay = findViewById(R.id.topic_overlay);
         View card = findViewById(R.id.topic_overlay_card);
         if (overlay == null) return;
-        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts, R.id.btn_pick_peaks, R.id.btn_pick_islands, R.id.btn_pick_exam};
-        int[] btnCats = {0, 1, 2, 3, 4, 6, 7, 8};
+        int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts, R.id.btn_pick_peaks, R.id.btn_pick_islands, R.id.btn_pick_exam, R.id.btn_pick_parks};
+        int[] btnCats = {0, 1, 2, 3, 4, 6, 7, 8, 9};
         for (int i = 0; i < btnIds.length; i++) {
             final int cat = btnCats[i];
             MaterialButton b = findViewById(btnIds[i]);
@@ -401,17 +412,24 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMyComm = findViewById(R.id.btn_pick_my_community);
         if (btnMyComm != null) {
             btnMyComm.setVisibility(View.VISIBLE);
-            btnMyComm.setText("⭐ Mi Comunidad · Próximamente");
-            btnMyComm.setAlpha(0.60f);
-            btnMyComm.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1E293B")));
+            btnMyComm.setAlpha(0.62f);
             attachAliveTouch(btnMyComm);
-            btnMyComm.setOnClickListener(v -> {
-                android.widget.Toast.makeText(
-                        this,
-                        "¡Próximamente! Estamos preparando los mapas locales de cada Comunidad Autónoma.",
-                        android.widget.Toast.LENGTH_SHORT
-                ).show();
-            });
+            btnMyComm.setOnClickListener(v -> android.widget.Toast.makeText(
+                    this,
+                    "¡Próximamente! Elige tu Comunidad Autónoma con sus propios menús de ríos, relieve, costas y concejos.",
+                    android.widget.Toast.LENGTH_SHORT
+            ).show());
+        }
+        MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
+        if (btnMyWorld != null) {
+            btnMyWorld.setVisibility(View.VISIBLE);
+            btnMyWorld.setAlpha(0.62f);
+            attachAliveTouch(btnMyWorld);
+            btnMyWorld.setOnClickListener(v -> android.widget.Toast.makeText(
+                    this,
+                    "¡Próximamente! Mi Mundo: Europa y países del currículo español con sus propios menús.",
+                    android.widget.Toast.LENGTH_SHORT
+            ).show());
         }
         MaterialButton btnClose = findViewById(R.id.btn_pick_close);
         if (btnClose != null) {
@@ -555,7 +573,7 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final"};
+        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques Nacionales"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_pin_provinces,
@@ -565,7 +583,8 @@ public class MainActivity extends AppCompatActivity {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_mountain_relief,
                 R.drawable.ic_coast_anchor,
-                R.drawable.ic_map_ccaa
+                R.drawable.ic_map_ccaa,
+                R.drawable.ic_mountain_relief
         };
         if (btnAskMode != null) {
             btnAskMode.setVisibility((mode == 0 || mode == 1) ? View.VISIBLE : View.GONE);
@@ -596,6 +615,7 @@ public class MainActivity extends AppCompatActivity {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
             allRegions = SpainMapData.loadCoasts(this);
             mapView.setRegions(baseSpain);
+            mapView.setMountains(SpainMapData.loadMountains(this));
             mapView.setCoastMode(true);
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);
@@ -628,6 +648,21 @@ public class MainActivity extends AppCompatActivity {
             mapView.setCoastMode(false);
             mapView.setCommunityMode(false, null);
             mapView.setRegions(examBaseSpain);
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+            applyDifficultyAndWatershedFilter();
+        } else if (mode == 9) {
+            List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
+            allRegions = SpainMapData.loadParks(this);
+            mapView.setRegions(baseSpain);
+            mapView.setMountains(SpainMapData.loadMountains(this));
+            List<RegionItem> mainRivers = new ArrayList<>();
+            for (RegionItem r : SpainMapData.loadRivers(this)) {
+                if (isIncludedInDifficulty(2, r.id, 0)) mainRivers.add(r);
+            }
+            mapView.setRivers(mainRivers);
+            mapView.setCoastMode(true);
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);
             btnDifficultyLevel.setVisibility(View.VISIBLE);
@@ -717,7 +752,9 @@ public class MainActivity extends AppCompatActivity {
                 ? new String[]{"Básico · 3.º–4.º Primaria (6 islas)", "Normal · 5.º–6.º Primaria (9 islas)", "Experto · 1.º–3.º ESO (11 islas)"}
                 : (categoryMode == 8
                 ? new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"}
-                : new String[]{"Básico · 3.º–4.º Primaria (7 relieves)", "Normal · 5.º–6.º Primaria (11 relieves)", "Experto · 1.º–3.º ESO (16 relieves)"}))));
+                : (categoryMode == 9
+                ? new String[]{"Básico · 3.º–4.º Primaria (6 parques)", "Normal · 5.º–6.º Primaria (10 parques)", "Experto · 1.º–3.º ESO (16 parques)"}
+                : new String[]{"Básico · 3.º–4.º Primaria (7 relieves)", "Normal · 5.º–6.º Primaria (11 relieves)", "Experto · 1.º–3.º ESO (16 relieves)"})))));
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
@@ -776,6 +813,11 @@ public class MainActivity extends AppCompatActivity {
             int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
             btnDifficultyLevel.setText("Nivel: " + levelName + " (" + qCount + ") ▾");
             buildExamPool(qCount);
+        } else if (categoryMode == 9) {
+            int limit = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size());
+            activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(limit, allRegions.size())));
+            btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+            mapView.setCoasts(activeRegions);
         }
     }
 
@@ -904,6 +946,10 @@ public class MainActivity extends AppCompatActivity {
         if (resultOverlay != null) {
             resultOverlay.setVisibility(View.GONE);
         }
+        lastExploredItem = null;
+        if (btnKnowMore != null) {
+            btnKnowMore.setVisibility(View.GONE);
+        }
         mapView.clearSolved();
         mapView.setShowLabels(!isPlay);
 
@@ -940,8 +986,11 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier Isla");
                 tvPromptSub.setText("Pulsa en una isla de Baleares o Canarias para ver su nombre.");
             } else if (categoryMode == 8) {
-                tvPromptMain.setText("Examen Final · Reto Mixto");
-                tvPromptSub.setText("Pulsa JUGAR para responder preguntas mezcladas de todos los temas.");
+                tvPromptMain.setText("Examen Final · Reto Mixto Nacional");
+                tvPromptSub.setText("Pulsa JUGAR para responder preguntas mezcladas de todos los temas de España.");
+            } else if (categoryMode == 9) {
+                tvPromptMain.setText("Toca cualquier Parque Nacional");
+                tvPromptSub.setText("Pulsa en un pino verde para ver el Parque Nacional y su ubicación.");
             } else if (categoryMode == 5) {
                 String commLabel = (homeCommunityId != null && !homeCommunityId.isEmpty())
                         ? homeCommunityId.substring(0, 1).toUpperCase() + homeCommunityId.substring(1)
@@ -1017,7 +1066,8 @@ public class MainActivity extends AppCompatActivity {
                     : (subCat == 2 ? "RÍO DE ESPAÑA"
                     : (subCat == 3 ? "CORDILLERA"
                     : (subCat == 4 ? "CABO O GOLFO"
-                    : (subCat == 6 ? "PICO DE ESPAÑA" : "ISLA DE ESPAÑA")))));
+                    : (subCat == 6 ? "PICO DE ESPAÑA"
+                    : (subCat == 9 ? "PARQUE NACIONAL" : "ISLA DE ESPAÑA"))))));
             tvPromptLabel.setText("🎓 EXAMEN · " + subLbl);
             tvPromptMain.setText(currentTarget.name);
             tvPromptSub.setVisibility(View.GONE);
@@ -1054,6 +1104,8 @@ public class MainActivity extends AppCompatActivity {
         if (!playMode) {
             soundEffects.playTap();
             mapView.setSelectedId(tapped.id);
+            lastExploredItem = tapped;
+            if (btnKnowMore != null) btnKnowMore.setVisibility(View.VISIBLE);
             if (categoryMode == 2) {
                 tvPromptLabel.setText("RÍO DE ESPAÑA");
                 tvPromptMain.setText(tapped.name);
@@ -1072,6 +1124,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText(tapped.capital);
             } else if (categoryMode == 7) {
                 tvPromptLabel.setText("ISLA DE ESPAÑA");
+                tvPromptMain.setText(tapped.name);
+                tvPromptSub.setText(tapped.capital);
+            } else if (categoryMode == 9) {
+                tvPromptLabel.setText("PARQUE NACIONAL");
                 tvPromptMain.setText(tapped.name);
                 tvPromptSub.setText(tapped.capital);
             } else {
@@ -1515,6 +1571,130 @@ public class MainActivity extends AppCompatActivity {
         overlay.setVisibility(View.VISIBLE);
     }
 
+    private void showFactDialog(RegionItem item) {
+        View overlay = findViewById(R.id.fact_overlay);
+        if (overlay == null || item == null) return;
+        if (factsJson == null) {
+            try (java.io.InputStream is = getAssets().open("spain_facts.json");
+                 java.util.Scanner s = new java.util.Scanner(is, "UTF-8").useDelimiter("\\A")) {
+                factsJson = new org.json.JSONObject(s.hasNext() ? s.next() : "{}");
+            } catch (Exception e) {
+                factsJson = new org.json.JSONObject();
+            }
+        }
+        TextView tvBadge = findViewById(R.id.tv_fact_badge);
+        TextView tvTitle = findViewById(R.id.tv_fact_title);
+        TextView tvSub = findViewById(R.id.tv_fact_sub);
+        TextView tvSummary = findViewById(R.id.tv_fact_summary);
+        TextView tvHistory = findViewById(R.id.tv_fact_history);
+        TextView tvCuriosity = findViewById(R.id.tv_fact_curiosity);
+        MaterialButton btnClose = findViewById(R.id.btn_fact_close);
+
+        String catBadge = categoryMode == 0 ? "📖 COMUNIDAD AUTÓNOMA"
+                : (categoryMode == 1 ? "📖 PROVINCIA DE ESPAÑA"
+                : (categoryMode == 2 ? "📖 RÍO DE ESPAÑA"
+                : (categoryMode == 3 ? "📖 CORDILLERA / RELIEVE"
+                : (categoryMode == 4 ? "📖 COSTA DE ESPAÑA"
+                : (categoryMode == 6 ? "📖 PICO DE ESPAÑA"
+                : (categoryMode == 7 ? "📖 ISLA DE ESPAÑA"
+                : (categoryMode == 9 ? "📖 PARQUE NACIONAL" : "📖 FICHA DEL ATLAS")))))));
+        tvBadge.setText(catBadge);
+        tvTitle.setText(item.name);
+        String subText = (item.capital != null && !item.capital.isEmpty())
+                ? ((categoryMode == 0 || categoryMode == 1) ? "Capital: " + item.capital : item.capital)
+                : "Geografía de España";
+        tvSub.setText(subText);
+
+        org.json.JSONObject entry = factsJson.optJSONObject(item.id);
+        String summary;
+        String history;
+        String curiosity;
+        if (entry != null) {
+            summary = entry.optString("summary", "");
+            history = entry.optString("history", "");
+            curiosity = entry.optString("curiosity", "");
+        } else {
+            if (categoryMode == 1) {
+                summary = item.name + " es una de las 50 provincias oficiales de España. Su capital es " + item.capital
+                        + (item.ccaa != null && !item.ccaa.isEmpty() ? " y pertenece a " + formatCcaaName(item.ccaa) + "." : ".");
+                history = "La actual división territorial de España en 50 provincias nació en 1833 con la reforma administrativa impulsada por Javier de Burgos.";
+                curiosity = "Truco de estudio: ubícala primero dentro de su Comunidad Autónoma para recordarla siempre en el examen.";
+            } else if (categoryMode == 2) {
+                summary = "El río " + item.name + " forma parte de la red hidrográfica de España (" + subText + ").";
+                history = "Desde la Prehistoria y la época romana, los valles fluviales españoles han guiado las rutas comerciales y el emplazamiento de las grandes ciudades.";
+                curiosity = "Fíjate en la dirección de su corriente animada en el mapa para saber en qué mar u océano desemboca.";
+            } else if (categoryMode == 6) {
+                summary = item.name + " es una de las 16 cumbres clave de España (" + subText + ").";
+                history = "Las grandes cordilleras y picos de la Península actuaron durante siglos como fronteras naturales entre reinos, culturas y climas.";
+                curiosity = "Apóyate en las cordilleras 3D del fondo para asociar cada pico con su sistema montañoso.";
+            } else if (categoryMode == 9) {
+                summary = item.name + " es uno de los 16 Parques Nacionales protegidos de España (" + subText + ").";
+                history = "España fue uno de los primeros países de Europa en proteger sus espacios naturales mediante la Ley de Parques Nacionales de 1916.";
+                curiosity = "Los Parques Nacionales protegen los ecosistemas más valiosos y representativos de nuestra naturaleza.";
+            } else {
+                summary = item.name + " (" + subText + ") es un punto clave del currículo de Geografía de España en Primaria y ESO.";
+                history = "La geografía española explica gran parte de nuestra historia: sus costas, islas y montañas conectaron Europa, África y el Atlántico.";
+                curiosity = "Puedes practicar este elemento en Modo Jugar o en el Examen Final para fijarlo en tu memoria.";
+            }
+        }
+        tvSummary.setText(summary);
+        if (tvHistory != null) {
+            tvHistory.setText("🏛️ Historia: " + history);
+        }
+        tvCuriosity.setText("💡 ¿Sabías que...? " + curiosity);
+        MaterialButton btnSpeak = findViewById(R.id.btn_fact_speak);
+        final String assetAudioPath = "facts_audio/" + item.id + ".ogg";
+        boolean hasRecordedAudio = false;
+        try (android.content.res.AssetFileDescriptor afd = getAssets().openFd(assetAudioPath)) {
+            hasRecordedAudio = (afd.getLength() > 0);
+        } catch (Exception ignored) {
+        }
+        if (btnSpeak != null) {
+            if (hasRecordedAudio) {
+                btnSpeak.setVisibility(View.VISIBLE);
+                attachAliveTouch(btnSpeak);
+                btnSpeak.setOnClickListener(v -> playFactAudio(assetAudioPath));
+            } else {
+                btnSpeak.setVisibility(View.GONE);
+            }
+        }
+        Runnable closeFact = () -> {
+            stopFactAudio();
+            if (tts != null) tts.stop();
+            overlay.setVisibility(View.GONE);
+        };
+        if (btnClose != null) {
+            attachAliveTouch(btnClose);
+            btnClose.setOnClickListener(v -> closeFact.run());
+        }
+        overlay.setOnClickListener(v -> closeFact.run());
+        overlay.setVisibility(View.VISIBLE);
+    }
+
+    private void playFactAudio(String assetPath) {
+        stopFactAudio();
+        try (android.content.res.AssetFileDescriptor afd = getAssets().openFd(assetPath)) {
+            factPlayer = new android.media.MediaPlayer();
+            factPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            factPlayer.setOnCompletionListener(mp -> stopFactAudio());
+            factPlayer.prepare();
+            factPlayer.start();
+        } catch (Exception ignored) {
+            stopFactAudio();
+        }
+    }
+
+    private void stopFactAudio() {
+        if (factPlayer != null) {
+            try {
+                if (factPlayer.isPlaying()) factPlayer.stop();
+                factPlayer.release();
+            } catch (Exception ignored) {
+            }
+            factPlayer = null;
+        }
+    }
+
     private void playVoiceClip(int rawResId) {
         if (voiceEnabled && soundEffects != null && !soundEffects.isMuted()) {
             soundEffects.playVoice(rawResId);
@@ -1702,7 +1882,7 @@ public class MainActivity extends AppCompatActivity {
         if (categoryMode == 0 || categoryMode == 1) {
             return categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
         }
-        if (categoryMode == 2 || categoryMode == 3 || categoryMode == 4 || categoryMode == 6 || categoryMode == 7 || categoryMode == 8) {
+        if (categoryMode == 2 || categoryMode == 3 || categoryMode == 4 || categoryMode == 6 || categoryMode == 7 || categoryMode == 8 || categoryMode == 9) {
             return categoryMode + "_" + difficultyLevel;
         }
         return "5_0";
@@ -1729,6 +1909,9 @@ public class MainActivity extends AppCompatActivity {
         List<RegionItem> islAll = SpainMapData.loadIslands(this);
         int iLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : islAll.size());
         List<RegionItem> islands = new ArrayList<>(islAll.subList(0, Math.min(iLim, islAll.size())));
+        List<RegionItem> parksAll = SpainMapData.loadParks(this);
+        int pkLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : parksAll.size());
+        List<RegionItem> parks = new ArrayList<>(parksAll.subList(0, Math.min(pkLim, parksAll.size())));
 
         examLayerCache.put(0, ccaa);
         examLayerCache.put(1, provs);
@@ -1737,8 +1920,9 @@ public class MainActivity extends AppCompatActivity {
         examLayerCache.put(4, coasts);
         examLayerCache.put(6, peaks);
         examLayerCache.put(7, islands);
+        examLayerCache.put(9, parks);
 
-        int[] cats = {0, 1, 2, 3, 4, 6, 7};
+        int[] cats = {0, 1, 2, 3, 4, 6, 7, 9};
         List<RegionItem> pool = new ArrayList<>();
         for (int cat : cats) {
             List<RegionItem> src = new ArrayList<>(examLayerCache.get(cat));
@@ -1772,7 +1956,7 @@ public class MainActivity extends AppCompatActivity {
             mapView.setRegions(examBaseSpain);
             mapView.setMountainMode(true);
             mapView.setMountains(examLayerCache.get(3));
-        } else if (subCat == 4 || subCat == 6 || subCat == 7) {
+        } else if (subCat == 4 || subCat == 6 || subCat == 7 || subCat == 9) {
             mapView.setRegions(examBaseSpain);
             mapView.setCoastMode(true);
             mapView.setCoasts(examLayerCache.get(subCat));
@@ -1792,6 +1976,7 @@ public class MainActivity extends AppCompatActivity {
             case 6: return "Picos (" + diffName + ")";
             case 7: return "Islas (" + diffName + ")";
             case 8: return "Examen Final (" + diffName + ")";
+            case 9: return "Parques Nac. (" + diffName + ")";
             default: return "Mi Comunidad";
         }
     }

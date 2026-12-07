@@ -419,3 +419,39 @@
 ## Hito v0.9.74 (build 92 · 2026-12-07) — Espectáculo Visual en Picos y Cabos/Golfos
 - **Picos de España con relieve real (`SpainMapView.java`, `MainActivity.java`):** incorporadas las cordilleras 3D atenuadas de fondo detrás de los picos, sombra proyectada en la base, doble ladera (iluminada + sombra 3D), casquete de nieve brillante y **destello dorado animado** en la cima para los «tresmiles» (*Teide, Mulhacén, Aneto, Veleta y Monte Perdido*).
 - **Cabos y Golfos con vida marina (`SpainMapView.java` → `drawCoastFeatureShape`):** añadido **haz de luz de faro** oscilante hacia el mar en todos los cabos y **ondas concéntricas de agua animadas** entrando en los golfos y bahías.
+
+
+## Hito v0.9.75 (build 93 · 2026-12-07) — 8.º Tema: Parques Nacionales de España (16 Parques Oficiales)
+- **Cartografía natural (`assets/spain_parks.json`, `SpainMapData.java` → `loadParks`, `SpainMapView.java`):** incorporados los **16 Parques Nacionales oficiales de España** (*Picos de Europa, Doñana, Teide, Ordesa y Monte Perdido, Sierra Nevada, Timanfaya, Garajonay, Caldera de Taburiente, Sierra de Guadarrama, Tablas de Daimiel, Monfragüe, Cabañeros, Aigüestortes, Islas Atlánticas, Archipiélago de Cabrera y Sierra de las Nieves*) con icono de pino verde 3D y halo esmeralda.
+- **Menú simétrico, niveles y Examen Final (`activity_main.xml`, `MainActivity.java`):** 4 filas simétricas 100 % activas (`Parques Nac. 16` junto a `Islas 11`), 3 niveles escolares (**Básico 6**, **Normal 10**, **Experto 16**), ranking propio (`9_0..9_2`) e integración directa en el **Examen Final (Reto Mixto)** de los 8 temas.
+
+
+## Hito v0.9.76 (build 94 · 2026-12-07) — Reto Mixto Nacional + Hoja de Ruta «Mi Comunidad» y «Mi Mundo» (Próximamente)
+- **Menú estructurado por escalas (`activity_main.xml`, `MainActivity.java`):** renombrado el botón morado a **`🎓 Examen Final · Reto Mixto Nacional`** y colocados justo debajo en fila de 2 columnas atenuadas (`alpha 0.62`) **`⭐ Mi Comunidad · Próximamente`** y **`🌍 Mi Mundo · Próximamente`** con avisos informativos.
+- **📌 Hoja de Ruta Estratégica Guardada (Visión de Lendo para futuras grandes expansiones de LodeGeoQuest):**
+  1. **`⭐ Mi Comunidad` (Mundo Local):** al entrar, el usuario elige su Comunidad Autónoma y **toda la app cambia a esa Comunidad** con sus propios menús completos dedicados (ríos locales, relieve/montes, cabos/costas, comarcas/concejos/ciudades, espacios naturales y su propio reto mixto autonómico).
+  2. **`🌍 Mi Mundo` (Mundo Internacional del currículo español):** al entrar, el usuario elige Europa o los países/continentes que se estudian en la enseñanza obligatoria en España (Primaria y ESO), con sus propios menús completos de países, capitales, ríos, cordilleras, mares y retos mixtos.
+
+
+## Hito v0.9.77 (build 95 · 2026-12-07) — Pack Visual «Atlas Vivo» en Parques, Islas, Cabos y Menú
+- **Parques Nacionales (`SpainMapView.java`, `MainActivity.java`):** incorporados relieve 3D atenuado + grandes ríos de fondo y halo de bosque verde suave alrededor de cada pino.
+- **Islas de España (`SpainMapView.java`):** añadidos dobles anillos de oleaje animado alrededor de cada isla y rótulos marinos **`ISLAS BALEARES`** e **`ISLAS CANARIAS`**.
+- **Cabos y Golfos + Menú (`SpainMapView.java`, `activity_main.xml`):** añadido relieve suave de fondo en la Península, haz de faro más largo y luminoso en cabos, y bordes de color temático (`1.2dp`) en los 8 botones de temas del desplegable.
+
+
+## Hito v0.9.78 (build 96 · 2026-12-07) — Fichas Educativas «📖 Saber más» (100 % Offline) en Modo Explorar
+- **Botón y tarjeta Liquid Glass (`activity_main.xml`, `MainActivity.java` → `showFactDialog`):** añadido el botón compacto **`📖 Saber más`** (`btn_know_more`) visible únicamente en **Modo Explorar** al tocar cualquier elemento, que despliega `fact_overlay` con resumen clave de examen + pastilla dorada **`💡 ¿Sabías que...?`**.
+- **Base de conocimiento offline (`assets/spain_facts.json`):** fichas dedicadas para las grandes CCAA, picos, ríos principales, parques nacionales, islas y accidentes costeros, más respaldo inteligente automático para los ~160 elementos del mapa.
+
+
+## Hito v0.9.79 (build 97 · 2026-12-07) — Bloque «🏛️ Historia» en las Fichas «📖 Saber más»
+- **Geografía + Historia juntas (`assets/spain_facts.json`, `activity_main.xml` → `tv_fact_history`, `MainActivity.java`):** incorporada una pastilla azul **`🏛️ Historia`** en cada ficha emergente con hitos históricos clave (Reino de Asturias 718, Al-Ándalus, Corona de Aragón, capitalidad de Madrid 1561, Iberus/Ebro, Columnas de Hércules, Ley de Parques Nacionales de 1916, división provincial de 1833…) más respaldo automático para el resto de elementos.
+
+
+## Hito v0.9.80 (build 98 · 2026-12-07) — Botón «🔊 Escuchar» en Fichas y 54 Fichas Históricas/Geográficas Únicas
+- **Lectura en voz alta (`activity_main.xml` → `btn_fact_speak`, `MainActivity.java`):** añadido botón **`🔊 Escuchar`** junto a **`¡Entendido!`** en `fact_overlay` para narrar con `TextToSpeech` en español la Geografía, la Historia y la curiosidad (deteniéndose automáticamente al cerrar).
+- **Ampliación de conocimiento (`assets/spain_facts.json`):** ampliado a **54 fichas personalizadas** cubriendo las **19 Comunidades y Ciudades Autónomas**, picos emblemáticos, islas principales, grandes ríos y parques nacionales.
+
+
+## Hito v0.9.81 (build 99 · 2026-12-07) — 54 Audios Neuronales Offline (Ximena) en «📖 Saber más»
+- **Voz natural de estudio (`assets/facts_audio/*.ogg`, `MainActivity.java` → `playFactAudio`, `stopFactAudio`):** sustituidos los avisos robóticos de `TextToSpeech` en **`🔊 Escuchar`** por 54 narraciones neuronales OGG Vorbis (`es-ES-XimenaNeural`, 100 % offline) reproducidas con `MediaPlayer` y parada automática al cerrar, ocultando el botón donde no haya audio grabado.

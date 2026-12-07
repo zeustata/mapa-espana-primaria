@@ -1222,17 +1222,41 @@ public class SpainMapView extends View {
                 drawFloatingBubble(canvas, selectedMountain);
             }
         } else if (coastMode) {
-            // En modo Picos, dibujar las cordilleras 3D atenuadas de fondo para dar contexto geográfico real
+            // Fondo geográfico vivo: cordilleras 3D atenuadas en Picos, Parques y Cabos/Golfos + ríos suaves en Parques
             boolean isPeaksView = !coastItems.isEmpty() && "peak".equals(coastItems.get(0).ccaa);
-            if (isPeaksView && !mountainLitPolys.isEmpty()) {
+            boolean isParksView = !coastItems.isEmpty() && "park".equals(coastItems.get(0).ccaa);
+            boolean isIslandsView = !coastItems.isEmpty() && "island".equals(coastItems.get(0).ccaa);
+            if (!isIslandsView && !mountainLitPolys.isEmpty()) {
+                int aLit = isPeaksView ? 62 : (isParksView ? 52 : 36);
+                int aShade = isPeaksView ? 72 : (isParksView ? 60 : 44);
                 fillPaint.setShader(null);
                 for (int m = 0; m < mountainLitPolys.size() && m < mountainShadePolys.size(); m++) {
-                    fillPaint.setColor(Color.argb(62, 180, 130, 86));
+                    fillPaint.setColor(Color.argb(aLit, 180, 130, 86));
                     canvas.drawPath(mountainLitPolys.get(m), fillPaint);
-                    fillPaint.setColor(Color.argb(72, 120, 72, 38));
+                    fillPaint.setColor(Color.argb(aShade, 120, 72, 38));
                     canvas.drawPath(mountainShadePolys.get(m), fillPaint);
                 }
                 fillPaint.setAlpha(255);
+            }
+            if (isParksView && !riverPaths.isEmpty()) {
+                ccaaLinePaint.setStrokeWidth(2.0f);
+                ccaaLinePaint.setColor(Color.argb(115, 56, 189, 248));
+                for (int r = 0; r < riverPaths.size(); r++) {
+                    canvas.drawPath(riverPaths.get(r), ccaaLinePaint);
+                }
+            }
+            if (isIslandsView) {
+                // Rótulos marinos elegantes para los dos archipiélagos
+                labelPaint.setTextSize(15f);
+                labelHaloPaint.setTextSize(15f);
+                labelPaint.setColor(Color.parseColor("#0284C7"));
+                canvas.drawText("ISLAS BALEARES", 765f, 282f, labelHaloPaint);
+                canvas.drawText("ISLAS BALEARES", 765f, 282f, labelPaint);
+                canvas.drawText("ISLAS CANARIAS", 128f, 560f, labelHaloPaint);
+                canvas.drawText("ISLAS CANARIAS", 128f, 560f, labelPaint);
+                labelPaint.setColor(Color.parseColor("#0F172A"));
+                labelPaint.setTextSize(13f);
+                labelHaloPaint.setTextSize(13f);
             }
             RegionItem selectedCoast = null;
             for (int i = 0; i < coastItems.size(); i++) {
@@ -1959,23 +1983,74 @@ public class SpainMapView extends View {
 
     private void drawCoastFeatureShape(Canvas canvas, RegionItem item, float px, float py, int col, boolean isElim, float pulse) {
         float scale = isElim ? 0.72f : 1.0f;
-        if ("island".equals(item.ccaa)) {
+        if ("park".equals(item.ccaa)) {
             canvas.save();
             canvas.translate(px, py);
             canvas.scale(scale, scale);
             if (!isElim && pulse > 0.01f) {
                 fillPaint.setShader(null);
-                fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 125f), Color.red(col), Color.green(col), Color.blue(col)));
-                canvas.drawCircle(0f, 0f, 9.5f + pulse * 6.0f, fillPaint);
+                // Halo de bosque verde suave alrededor del Parque Nacional
+                fillPaint.setColor(Color.argb(45, 34, 197, 94));
+                canvas.drawCircle(0f, 1f, 16.5f, fillPaint);
+                fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 140f), Color.red(col), Color.green(col), Color.blue(col)));
+                canvas.drawCircle(0f, 0f, 11.5f + pulse * 7.5f, fillPaint);
+                fillPaint.setAlpha(255);
+            }
+            // Sombra en la base
+            fillPaint.setShader(null);
+            fillPaint.setColor(Color.argb(70, 15, 23, 42));
+            canvas.drawOval(-8.5f, 7.5f, 8.5f, 11.2f, fillPaint);
+            // Tronco
+            fillPaint.setColor(isElim ? Color.parseColor("#64748B") : Color.parseColor("#78350F"));
+            canvas.drawRect(-2.0f, 4.0f, 2.0f, 9.2f, fillPaint);
+            // Copa inferior del pino
+            coastShapePath.reset();
+            coastShapePath.moveTo(0f, -5.0f);
+            coastShapePath.lineTo(-9.5f, 5.2f);
+            coastShapePath.lineTo(9.5f, 5.2f);
+            coastShapePath.close();
+            fillPaint.setColor(col);
+            canvas.drawPath(coastShapePath, fillPaint);
+            strokePaint.setStrokeWidth(1.4f);
+            canvas.drawPath(coastShapePath, strokePaint);
+            // Copa superior más luminosa
+            coastShapePath.reset();
+            coastShapePath.moveTo(0f, -12.0f);
+            coastShapePath.lineTo(-6.8f, -1.8f);
+            coastShapePath.lineTo(6.8f, -1.8f);
+            coastShapePath.close();
+            fillPaint.setColor(isElim ? Color.parseColor("#CBD5E1") : Color.parseColor("#4ADE80"));
+            canvas.drawPath(coastShapePath, fillPaint);
+            canvas.drawPath(coastShapePath, strokePaint);
+            canvas.restore();
+            return;
+        }
+        if ("island".equals(item.ccaa)) {
+            canvas.save();
+            canvas.translate(px, py);
+            canvas.scale(scale, scale);
+            if (!isElim && pulse > 0.01f) {
+                // Dos anillos de oleaje animado alrededor de la isla
+                float r1 = 9.5f + pulse * 8.0f;
+                float r2 = 12.5f + ((pulse + 0.5f) % 1.0f) * 8.0f;
+                ccaaLinePaint.setStrokeWidth(1.5f);
+                ccaaLinePaint.setColor(Color.argb(Math.round((1f - pulse) * 165f), 56, 189, 248));
+                canvas.drawCircle(0f, 0f, r1, ccaaLinePaint);
+                ccaaLinePaint.setColor(Color.argb(Math.round((1f - ((pulse + 0.5f) % 1.0f)) * 130f), 186, 230, 253));
+                canvas.drawCircle(0f, 0f, r2, ccaaLinePaint);
+                fillPaint.setShader(null);
+                fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 115f), Color.red(col), Color.green(col), Color.blue(col)));
+                canvas.drawCircle(0f, 0f, 9.5f + pulse * 5.5f, fillPaint);
                 fillPaint.setAlpha(255);
             }
             fillPaint.setShader(null);
             fillPaint.setColor(col);
-            canvas.drawCircle(0f, 0f, 7.8f, fillPaint);
+            canvas.drawCircle(0f, 0f, 8.2f, fillPaint);
             strokePaint.setStrokeWidth(1.8f);
-            canvas.drawCircle(0f, 0f, 7.8f, strokePaint);
+            canvas.drawCircle(0f, 0f, 8.2f, strokePaint);
+            // Estrella/brillo interior
             fillPaint.setColor(Color.WHITE);
-            canvas.drawCircle(-2.0f, -2.0f, 2.0f, fillPaint);
+            canvas.drawCircle(-2.2f, -2.2f, 2.2f, fillPaint);
             canvas.restore();
             return;
         }
@@ -2073,10 +2148,10 @@ public class SpainMapView extends View {
                 canvas.rotate(beamSweep);
                 coastShapePath.reset();
                 coastShapePath.moveTo(5f, 0f);
-                coastShapePath.lineTo(25f, -8.5f);
-                coastShapePath.lineTo(25f, 8.5f);
+                coastShapePath.lineTo(32f, -10.5f);
+                coastShapePath.lineTo(32f, 10.5f);
                 coastShapePath.close();
-                fillPaint.setColor(Color.argb(Math.round(40 + pulse * 75), 254, 240, 138));
+                fillPaint.setColor(Color.argb(Math.round(55 + pulse * 95), 254, 240, 138));
                 canvas.drawPath(coastShapePath, fillPaint);
                 canvas.restore();
             } else if (!isDelta && !isStrait) {
