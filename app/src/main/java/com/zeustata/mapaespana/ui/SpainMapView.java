@@ -1222,6 +1222,18 @@ public class SpainMapView extends View {
                 drawFloatingBubble(canvas, selectedMountain);
             }
         } else if (coastMode) {
+            // En modo Picos, dibujar las cordilleras 3D atenuadas de fondo para dar contexto geográfico real
+            boolean isPeaksView = !coastItems.isEmpty() && "peak".equals(coastItems.get(0).ccaa);
+            if (isPeaksView && !mountainLitPolys.isEmpty()) {
+                fillPaint.setShader(null);
+                for (int m = 0; m < mountainLitPolys.size() && m < mountainShadePolys.size(); m++) {
+                    fillPaint.setColor(Color.argb(62, 180, 130, 86));
+                    canvas.drawPath(mountainLitPolys.get(m), fillPaint);
+                    fillPaint.setColor(Color.argb(72, 120, 72, 38));
+                    canvas.drawPath(mountainShadePolys.get(m), fillPaint);
+                }
+                fillPaint.setAlpha(255);
+            }
             RegionItem selectedCoast = null;
             for (int i = 0; i < coastItems.size(); i++) {
                 RegionItem item = coastItems.get(i);
@@ -1973,37 +1985,71 @@ public class SpainMapView extends View {
             canvas.scale(scale, scale);
             if (!isElim && pulse > 0.01f) {
                 fillPaint.setShader(null);
-                fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 125f), Color.red(col), Color.green(col), Color.blue(col)));
-                canvas.drawCircle(0f, 0f, 10f + pulse * 6.5f, fillPaint);
+                fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 135f), Color.red(col), Color.green(col), Color.blue(col)));
+                canvas.drawCircle(0f, 0f, 11f + pulse * 7.5f, fillPaint);
                 fillPaint.setAlpha(255);
             }
-            // Triángulo principal del pico
-            coastShapePath.reset();
-            coastShapePath.moveTo(0f, -11.5f);
-            coastShapePath.lineTo(-10.5f, 8.5f);
-            coastShapePath.lineTo(10.5f, 8.5f);
-            coastShapePath.close();
+            // Sombra suave en la base
             fillPaint.setShader(null);
+            fillPaint.setColor(Color.argb(75, 15, 23, 42));
+            canvas.drawOval(-11.5f, 6.2f, 11.5f, 11.0f, fillPaint);
+            // Ladera izquierda iluminada
+            coastShapePath.reset();
+            coastShapePath.moveTo(0f, -13.0f);
+            coastShapePath.lineTo(-11.5f, 8.8f);
+            coastShapePath.lineTo(0f, 8.8f);
+            coastShapePath.close();
             fillPaint.setColor(col);
             canvas.drawPath(coastShapePath, fillPaint);
-            // Casquete de nieve en la cumbre
+            // Ladera derecha en sombra 3D
             coastShapePath.reset();
-            coastShapePath.moveTo(0f, -11.5f);
-            coastShapePath.lineTo(-4.4f, -3.0f);
-            coastShapePath.lineTo(-1.4f, -4.4f);
-            coastShapePath.lineTo(0.8f, -2.6f);
-            coastShapePath.lineTo(4.4f, -3.0f);
+            coastShapePath.moveTo(0f, -13.0f);
+            coastShapePath.lineTo(0f, 8.8f);
+            coastShapePath.lineTo(11.5f, 8.8f);
+            coastShapePath.close();
+            fillPaint.setColor(Color.rgb(
+                    Math.max(0, Math.round(Color.red(col) * 0.68f)),
+                    Math.max(0, Math.round(Color.green(col) * 0.68f)),
+                    Math.max(0, Math.round(Color.blue(col) * 0.68f))
+            ));
+            canvas.drawPath(coastShapePath, fillPaint);
+            // Casquete de nieve brillante en la cumbre
+            coastShapePath.reset();
+            coastShapePath.moveTo(0f, -13.0f);
+            coastShapePath.lineTo(-4.8f, -3.2f);
+            coastShapePath.lineTo(-1.5f, -4.8f);
+            coastShapePath.lineTo(1.0f, -2.8f);
+            coastShapePath.lineTo(4.8f, -3.2f);
             coastShapePath.close();
             fillPaint.setColor(isElim ? Color.parseColor("#E2E8F0") : Color.WHITE);
             canvas.drawPath(coastShapePath, fillPaint);
             // Contorno nítido
             coastShapePath.reset();
-            coastShapePath.moveTo(0f, -11.5f);
-            coastShapePath.lineTo(-10.5f, 8.5f);
-            coastShapePath.lineTo(10.5f, 8.5f);
+            coastShapePath.moveTo(0f, -13.0f);
+            coastShapePath.lineTo(-11.5f, 8.8f);
+            coastShapePath.lineTo(11.5f, 8.8f);
             coastShapePath.close();
             strokePaint.setStrokeWidth(1.6f);
             canvas.drawPath(coastShapePath, strokePaint);
+            // Destello dorado en la cima para los "tresmiles" (> 3.000 m)
+            boolean isTresmil = "teide".equals(item.id) || "mulhacen".equals(item.id)
+                    || "aneto".equals(item.id) || "veleta".equals(item.id) || "monte_perdido".equals(item.id);
+            if (isTresmil && !isElim && pulse > 0.01f) {
+                float sp = 2.6f + pulse * 2.4f;
+                fillPaint.setColor(Color.argb(Math.round(145 + pulse * 110), 254, 240, 138));
+                coastShapePath.reset();
+                coastShapePath.moveTo(0f, -14.0f - sp);
+                coastShapePath.lineTo(sp * 0.35f, -14.0f - sp * 0.35f);
+                coastShapePath.lineTo(sp, -14.0f);
+                coastShapePath.lineTo(sp * 0.35f, -14.0f + sp * 0.35f);
+                coastShapePath.lineTo(0f, -14.0f + sp);
+                coastShapePath.lineTo(-sp * 0.35f, -14.0f + sp * 0.35f);
+                coastShapePath.lineTo(-sp, -14.0f);
+                coastShapePath.lineTo(-sp * 0.35f, -14.0f - sp * 0.35f);
+                coastShapePath.close();
+                canvas.drawPath(coastShapePath, fillPaint);
+                fillPaint.setAlpha(255);
+            }
             canvas.restore();
             return;
         }
@@ -2017,9 +2063,32 @@ public class SpainMapView extends View {
         canvas.rotate(angle);
         canvas.scale(scale, scale);
 
-        // Halo pulsante sutil
-        if (!isElim) {
+        // Halo pulsante sutil + efectos marinos vivos (haz de faro en cabos / ondas de agua en golfos)
+        if (!isElim && pulse > 0.01f) {
             fillPaint.setShader(null);
+            if (isCabo) {
+                // Haz de luz de faro girando suavemente hacia el mar
+                float beamSweep = (float) Math.sin(seaPhase * 1.8f + px * 0.05f) * 18f;
+                canvas.save();
+                canvas.rotate(beamSweep);
+                coastShapePath.reset();
+                coastShapePath.moveTo(5f, 0f);
+                coastShapePath.lineTo(25f, -8.5f);
+                coastShapePath.lineTo(25f, 8.5f);
+                coastShapePath.close();
+                fillPaint.setColor(Color.argb(Math.round(40 + pulse * 75), 254, 240, 138));
+                canvas.drawPath(coastShapePath, fillPaint);
+                canvas.restore();
+            } else if (!isDelta && !isStrait) {
+                // Ondas concéntricas de agua animadas entrando en el golfo/bahía
+                float w1 = 8f + pulse * 9f;
+                float w2 = 13f + ((pulse + 0.5f) % 1.0f) * 9f;
+                ccaaLinePaint.setStrokeWidth(1.6f);
+                ccaaLinePaint.setColor(Color.argb(Math.round((1f - pulse) * 160f), 125, 211, 252));
+                canvas.drawArc(-w1, -w1, w1, w1, -65f, 130f, false, ccaaLinePaint);
+                ccaaLinePaint.setColor(Color.argb(Math.round((1f - ((pulse + 0.5f) % 1.0f)) * 130f), 186, 230, 253));
+                canvas.drawArc(-w2, -w2, w2, w2, -55f, 110f, false, ccaaLinePaint);
+            }
             fillPaint.setColor(Color.argb(Math.round((1f - pulse) * 125f), Color.red(col), Color.green(col), Color.blue(col)));
             canvas.drawCircle(0f, 0f, 10f + pulse * 6.5f, fillPaint);
             fillPaint.setAlpha(255);

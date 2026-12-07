@@ -605,6 +605,7 @@ public class MainActivity extends AppCompatActivity {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
             allRegions = SpainMapData.loadPeaks(this);
             mapView.setRegions(baseSpain);
+            mapView.setMountains(SpainMapData.loadMountains(this));
             mapView.setCoastMode(true);
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);

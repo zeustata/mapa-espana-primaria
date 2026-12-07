@@ -414,3 +414,8 @@
 
 ## Hito v0.9.73 (build 91 · 2026-12-07) — Blindaje Móvil Horizontal del Menú de Temas (ScrollView + Compactación)
 - **Cero recortes en horizontal (`activity_main.xml` → `topic_overlay_card`):** compactadas las 4 filas de temas a `44dp` y envuelto el panel en un `ScrollView` de respaldo para garantizar que **`🎓 Examen Final · Reto Mixto`** y **`Cerrar`** se muestren completos en cualquier smartphone horizontal.
+
+
+## Hito v0.9.74 (build 92 · 2026-12-07) — Espectáculo Visual en Picos y Cabos/Golfos
+- **Picos de España con relieve real (`SpainMapView.java`, `MainActivity.java`):** incorporadas las cordilleras 3D atenuadas de fondo detrás de los picos, sombra proyectada en la base, doble ladera (iluminada + sombra 3D), casquete de nieve brillante y **destello dorado animado** en la cima para los «tresmiles» (*Teide, Mulhacén, Aneto, Veleta y Monte Perdido*).
+- **Cabos y Golfos con vida marina (`SpainMapView.java` → `drawCoastFeatureShape`):** añadido **haz de luz de faro** oscilante hacia el mar en todos los cabos y **ondas concéntricas de agua animadas** entrando en los golfos y bahías.
