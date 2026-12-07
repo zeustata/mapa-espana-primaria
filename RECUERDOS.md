@@ -340,3 +340,8 @@
 - **Audio optimizado 100 % offline (`res/raw/bgm_play.ogg`, `627 KB`, `56 s`):** banda sonora instrumental generada con **Flow Music** (plan de pago activo de Lendo, licencia comercial) optimizada en local con `ffmpeg` a bucle OGG Vorbis sin cortes (*crossfade* 2 s, normalizada `-18 LUFS`, `96 kbps`).
 - **Reproducción exclusiva en Modo Jugar y *ducking* (`audio/SoundEffects.java`, `MainActivity.java`):** la música suena únicamente durante **Modo Jugar** (`20 %`), baja automáticamente al `6 %` mientras habla la voz guía femenina (*ducking*), se detiene al volver a **Explorar** o al terminar la partida y se pausa/reanuda con el ciclo de vida (`onPause` / `onResume`).
 - **Control independiente (`activity_main.xml`, `MainActivity.java`):** añadido el conmutador **`Música al jugar: Activada / Desactivada`** (`music_enabled_v1`) en `⚙️ Ajustes`, separado de **Sonidos** y **Voz guía**.
+
+
+## Hito v0.9.59 (build 77 · 2026-12-07) — Cronómetro Discreto en Modo Jugar y Desempate por Tiempo en el Ranking
+- **Cronómetro sin presión (`activity_main.xml`, `MainActivity.java`):** añadido `⏱ 0:00` en gris suave junto al marcador de Modo Jugar (sin altura extra en móviles horizontales), basado en `SystemClock.elapsedRealtime()` con pausa automática en segundo plano (`onPause` / `onResume`).
+- **Desempate en Ranking familiar (`ExplorerProfile`, `loadProfiles`, `saveProfiles`, `refreshRankingCard`):** cada perfil guarda `bestTimes` ligado a su mejor nota por categoría (`t0..t5`, compatible con perfiles previos). El podio ordena por mayor nota primero y menor tiempo en caso de empate (`10,0 · ⏱ 0:48`), actualizando récord también al igualar la mejor nota en menos tiempo y mostrando el tiempo en el banner final.

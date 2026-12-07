@@ -60,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPromptMain;
     private TextView tvPromptSub;
     private TextView tvScore;
+    private TextView tvTimer;
     private ProgressBar pbProgress;
     private View resultOverlay;
     private MaterialCardView cardResultBanner;
@@ -89,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
         String avatar;
         String homeCommunityId = "";
         float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f, -1f};
+        int[] bestTimes = new int[]{-1, -1, -1, -1, -1, -1};
 
         ExplorerProfile(String id, String name, String avatar) {
             this.id = id;
@@ -110,6 +112,19 @@ public class MainActivity extends AppCompatActivity {
     private boolean askCapitalsMode = false;
     private boolean jokerUsedThisQuestion = false;
     private int hintStageThisQuestion = 0;
+    private long playAccumulatedMs = 0L;
+    private long playResumeRealtimeMs = 0L;
+    private boolean timerRunning = false;
+    private final android.os.Handler timerHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable timerTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (timerRunning) {
+                updateTimerLabel();
+                timerHandler.postDelayed(this, 500L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -210,6 +225,7 @@ public class MainActivity extends AppCompatActivity {
         tvPromptMain = findViewById(R.id.tv_prompt_main);
         tvPromptSub = findViewById(R.id.tv_prompt_sub);
         tvScore = findViewById(R.id.tv_score);
+        tvTimer = findViewById(R.id.tv_timer);
         pbProgress = findViewById(R.id.pb_game_progress);
         resultOverlay = findViewById(R.id.result_overlay);
         cardResultBanner = findViewById(R.id.card_result_banner);
@@ -293,6 +309,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        pausePlayTimer();
         if (soundEffects != null) {
             soundEffects.onPause();
         }
@@ -301,6 +318,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumePlayTimer();
         if (soundEffects != null) {
             soundEffects.onResume();
         }
@@ -309,6 +327,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        timerRunning = false;
+        timerHandler.removeCallbacks(timerTickRunnable);
         if (soundEffects != null) {
             soundEffects.release();
         }
@@ -800,6 +820,8 @@ public class MainActivity extends AppCompatActivity {
         containerPlayHud.setVisibility(isPlay ? View.VISIBLE : View.GONE);
 
         if (!isPlay) {
+            pausePlayTimer();
+            playAccumulatedMs = 0L;
             if (soundEffects != null) soundEffects.stopPlayMusic();
             currentTarget = null;
             mapView.clearEliminated();
@@ -826,6 +848,7 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
             }
         } else {
+            startPlayTimer();
             if (soundEffects != null) soundEffects.startPlayMusic();
             score = 0;
             weightedScore = 0.0;
@@ -961,6 +984,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showResultBanner(boolean lost, double grade) {
+        int elapsedSec = stopPlayTimerAndGetSeconds();
         if (soundEffects != null) soundEffects.stopPlayMusic();
         String emoji;
         String title;
@@ -977,9 +1001,13 @@ public class MainActivity extends AppCompatActivity {
             soundEffects.playVictory();
             ExplorerProfile ap = getActiveProfile();
             float prevBest = (ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) ? ap.grades[categoryMode] : -1f;
-            boolean isNewRecord = grade > prevBest;
+            int prevTime = (ap != null && categoryMode >= 0 && categoryMode < ap.bestTimes.length) ? ap.bestTimes[categoryMode] : -1;
+            boolean betterGrade = grade > prevBest + 0.005;
+            boolean sameGradeFaster = (Math.abs(grade - prevBest) <= 0.005) && (prevTime <= 0 || elapsedSec < prevTime);
+            boolean isNewRecord = betterGrade || sameGradeFaster;
             if (isNewRecord && ap != null && categoryMode >= 0 && categoryMode < ap.grades.length) {
                 ap.grades[categoryMode] = (float) grade;
+                ap.bestTimes[categoryMode] = elapsedSec;
                 saveProfiles();
                 refreshCategoryMedals();
                 refreshRankingCard();
@@ -1040,7 +1068,7 @@ public class MainActivity extends AppCompatActivity {
         tvResultTitle.setText(title);
         tvResultTitle.setTextColor(accent);
         cardResultBanner.setStrokeColor(accent);
-        tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10", grade));
+        tvResultGrade.setText(String.format(Locale.forLanguageTag("es-ES"), "Nota: %.1f / 10  ·  ⏱ %s", grade, formatTime(elapsedSec)));
         tvResultDetail.setText("Aciertos: " + score + " / " + activeRegions.size() + " · Fallos: " + mistakes + "\n" + extra);
 
         resultOverlay.setAlpha(0f);
@@ -1062,6 +1090,59 @@ public class MainActivity extends AppCompatActivity {
             tvScore.setTextColor(Color.parseColor("#4ADE80"));
         }
         pbProgress.setProgress(score);
+    }
+
+    private void startPlayTimer() {
+        playAccumulatedMs = 0L;
+        playResumeRealtimeMs = android.os.SystemClock.elapsedRealtime();
+        timerRunning = true;
+        updateTimerLabel();
+        timerHandler.removeCallbacks(timerTickRunnable);
+        timerHandler.postDelayed(timerTickRunnable, 500L);
+    }
+
+    private void pausePlayTimer() {
+        if (timerRunning) {
+            playAccumulatedMs += Math.max(0L, android.os.SystemClock.elapsedRealtime() - playResumeRealtimeMs);
+            timerRunning = false;
+            timerHandler.removeCallbacks(timerTickRunnable);
+        }
+    }
+
+    private void resumePlayTimer() {
+        if (playMode && !timerRunning && (resultOverlay == null || resultOverlay.getVisibility() != View.VISIBLE)) {
+            playResumeRealtimeMs = android.os.SystemClock.elapsedRealtime();
+            timerRunning = true;
+            updateTimerLabel();
+            timerHandler.removeCallbacks(timerTickRunnable);
+            timerHandler.postDelayed(timerTickRunnable, 500L);
+        }
+    }
+
+    private int stopPlayTimerAndGetSeconds() {
+        pausePlayTimer();
+        return (int) Math.max(1L, Math.round(playAccumulatedMs / 1000.0));
+    }
+
+    private int getCurrentElapsedSeconds() {
+        long totalMs = playAccumulatedMs;
+        if (timerRunning) {
+            totalMs += Math.max(0L, android.os.SystemClock.elapsedRealtime() - playResumeRealtimeMs);
+        }
+        return (int) (totalMs / 1000L);
+    }
+
+    private void updateTimerLabel() {
+        if (tvTimer != null) {
+            tvTimer.setText("⏱ " + formatTime(getCurrentElapsedSeconds()));
+        }
+    }
+
+    private static String formatTime(int totalSeconds) {
+        int safe = Math.max(0, totalSeconds);
+        int mins = safe / 60;
+        int secs = safe % 60;
+        return String.format(Locale.US, "%d:%02d", mins, secs);
     }
 
     private void showRulesDialog(boolean startAfter) {
@@ -1181,7 +1262,10 @@ public class MainActivity extends AppCompatActivity {
             attachAliveTouch(btnResetRanking);
             btnResetRanking.setOnClickListener(v -> {
                 for (ExplorerProfile p : profiles) {
-                    for (int c = 0; c < 4; c++) p.grades[c] = -1f;
+                    for (int c = 0; c < p.grades.length; c++) {
+                        p.grades[c] = -1f;
+                        p.bestTimes[c] = -1;
+                    }
                 }
                 prefs.edit()
                         .remove("best_grade_0").remove("best_grade_1")
@@ -1294,6 +1378,7 @@ public class MainActivity extends AppCompatActivity {
                     p.homeCommunityId = o.optString("home_ccaa", "");
                     for (int c = 0; c < p.grades.length; c++) {
                         p.grades[c] = (float) o.optDouble("g" + c, -1.0);
+                        p.bestTimes[c] = o.optInt("t" + c, -1);
                     }
                     profiles.add(p);
                 }
@@ -1333,6 +1418,7 @@ public class MainActivity extends AppCompatActivity {
                 o.put("home_ccaa", p.homeCommunityId != null ? p.homeCommunityId : "");
                 for (int c = 0; c < p.grades.length; c++) {
                     o.put("g" + c, p.grades[c]);
+                    o.put("t" + c, p.bestTimes[c]);
                 }
                 arr.put(o);
             }
@@ -1367,7 +1453,19 @@ public class MainActivity extends AppCompatActivity {
                 ranked.add(p);
             }
         }
-        Collections.sort(ranked, (a, b) -> Float.compare(b.grades[categoryMode], a.grades[categoryMode]));
+        Collections.sort(ranked, (a, b) -> {
+            float ga = a.grades[categoryMode];
+            float gb = b.grades[categoryMode];
+            if (Math.abs(gb - ga) > 0.005f) {
+                return Float.compare(gb, ga);
+            }
+            int ta = a.bestTimes[categoryMode];
+            int tb = b.bestTimes[categoryMode];
+            if (ta > 0 && tb > 0) return Integer.compare(ta, tb);
+            if (ta > 0) return -1;
+            if (tb > 0) return 1;
+            return 0;
+        });
         if (ranked.isEmpty()) {
             tvBody.setText("¡Juega una partida para estrenar el podio!");
             return;
@@ -1381,6 +1479,9 @@ public class MainActivity extends AppCompatActivity {
             String pName = (p.name == null || p.name.trim().isEmpty()) ? "Usuario" : p.name.trim();
             sb.append(medals[i]).append(" ").append(p.avatar).append(" ").append(pName)
                     .append("  ·  ").append(String.format(Locale.forLanguageTag("es-ES"), "%.1f", p.grades[categoryMode]));
+            if (p.bestTimes[categoryMode] > 0) {
+                sb.append(" · ⏱ ").append(formatTime(p.bestTimes[categoryMode]));
+            }
             if (p.id.equals(activeProfileId)) sb.append(" ★");
         }
         tvBody.setText(sb.toString());
