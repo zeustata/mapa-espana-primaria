@@ -455,3 +455,7 @@
 
 ## Hito v0.9.81 (build 99 · 2026-12-07) — 54 Audios Neuronales Offline (Ximena) en «📖 Saber más»
 - **Voz natural de estudio (`assets/facts_audio/*.ogg`, `MainActivity.java` → `playFactAudio`, `stopFactAudio`):** sustituidos los avisos robóticos de `TextToSpeech` en **`🔊 Escuchar`** por 54 narraciones neuronales OGG Vorbis (`es-ES-XimenaNeural`, 100 % offline) reproducidas con `MediaPlayer` y parada automática al cerrar, ocultando el botón donde no haya audio grabado.
+
+
+## Hito v0.9.82 (build 100 · 2026-12-07) — Unificación Total de Voz Neuronal Ximena en Modo Jugar
+- **16 clips de juego regenerados (`res/raw/voice_*.mp3`):** sustituidos todos los avisos de dirección, rachas, vidas bajas, repaso y victoria por la voz neuronal oficial de **Ximena** (`es-ES-XimenaNeural`), unificando al 100 % la identidad sonora de **LodeGeoQuest** entre Modo Jugar y las fichas **`📖 Saber más`**.
