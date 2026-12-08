@@ -489,3 +489,7 @@
 ## Hito v0.9.87 (build 105 · 2026-12-08) — Panel Oscuro Liquid Glass para Dimensiones y Todo «Próximamente» (Incluida Asturias)
 - **Armonía visual integral (`activity_main.xml` → `dimension_overlay`, `MainActivity.java` → `showDimensionPicker`):** sustituido el diálogo blanco estándar de Android por un panel oscuro *Liquid Glass* en rejilla compacta (3 columnas para las 19 CCAA y 2 columnas para Mi Mundo) con scroll suave y botón `Cerrar` en cabecera.
 - **Todo en `Próximamente` (`GeoDimension.java`):** Asturias pasa también a `ready = false` hasta diseñar en detalle sus capas propias junto a Lendo.
+
+
+## Hito v0.9.88 (build 106 · 2026-12-08) — Botones «Mi Comunidad» y «Mi Mundo» Bloqueados en «Próximamente» (Motor Preparado en Reposo)
+- **Bloqueo limpio (`MainActivity.java` → `showTopicPicker`):** `⭐ Mi Comunidad · Próx.` y `🌍 Mi Mundo · Próx.` quedan atenuados (`alpha 0.62`) sin entrar ni abrir desplegables todavía, mostrando únicamente el aviso de *Próximamente*, mientras toda la infraestructura (`GeoDimension`, `dimension_overlay` *Liquid Glass* y banderas vectoriales) queda lista para activarse cuando se diseñe cada dimensión.

@@ -398,24 +398,26 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMyComm = findViewById(R.id.btn_pick_my_community);
         if (btnMyComm != null) {
             btnMyComm.setVisibility(View.VISIBLE);
-            btnMyComm.setAlpha(1.0f);
-            btnMyComm.setText("⭐ Mi Comunidad (19)");
+            btnMyComm.setAlpha(0.62f);
+            btnMyComm.setText("⭐ Mi Comunidad · Próx.");
             attachAliveTouch(btnMyComm);
-            btnMyComm.setOnClickListener(v -> {
-                overlay.setVisibility(View.GONE);
-                showDimensionPicker(true);
-            });
+            btnMyComm.setOnClickListener(v -> Toast.makeText(
+                    this,
+                    "¡Próximamente! Mi Comunidad con su propia bandera y mapas dedicados.",
+                    Toast.LENGTH_SHORT
+            ).show());
         }
         MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
         if (btnMyWorld != null) {
             btnMyWorld.setVisibility(View.VISIBLE);
-            btnMyWorld.setAlpha(0.85f);
+            btnMyWorld.setAlpha(0.62f);
             btnMyWorld.setText("🌍 Mi Mundo · Próx.");
             attachAliveTouch(btnMyWorld);
-            btnMyWorld.setOnClickListener(v -> {
-                overlay.setVisibility(View.GONE);
-                showDimensionPicker(false);
-            });
+            btnMyWorld.setOnClickListener(v -> Toast.makeText(
+                    this,
+                    "¡Próximamente! Mi Mundo: Europa y países del currículo con su propia bandera.",
+                    Toast.LENGTH_SHORT
+            ).show());
         }
         MaterialButton btnClose = findViewById(R.id.btn_pick_close);
         if (btnClose != null) {
