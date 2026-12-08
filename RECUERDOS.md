@@ -493,3 +493,14 @@
 
 ## Hito v0.9.88 (build 106 · 2026-12-08) — Botones «Mi Comunidad» y «Mi Mundo» Bloqueados en «Próximamente» (Motor Preparado en Reposo)
 - **Bloqueo limpio (`MainActivity.java` → `showTopicPicker`):** `⭐ Mi Comunidad · Próx.` y `🌍 Mi Mundo · Próx.` quedan atenuados (`alpha 0.62`) sin entrar ni abrir desplegables todavía, mostrando únicamente el aviso de *Próximamente*, mientras toda la infraestructura (`GeoDimension`, `dimension_overlay` *Liquid Glass* y banderas vectoriales) queda lista para activarse cuando se diseñe cada dimensión.
+
+
+## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
+- **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
+- **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
+  - Mapa propio a pantalla completa (`1000 × 760`) + bandera oficial en cabecera + botón rápido `🇪🇸 Volver a España`.
+  - Capas adaptadas a cada territorio: Comarcas/Provincias/Islas + Concejos/Ciudades clave + Ríos + Relieve/Picos + Costa/Cabos/Rías *(solo si tiene mar)* + Espacios Naturales + **🎓 Examen Final Autonómico (3 niveles)** + **Ranking propio de la Comunidad** (`ccaa_<id>_*`).
+- **Ecosistema internacional (`🌍 Mi Mundo`):**
+  - **Europa:** Países y Capitales (3 niveles), Ríos, Cordilleras y Picos, Mares/Penínsulas/Cabos/Islas + **🎓 Examen Final de Europa** + **Ranking Europeo** (`eu_*`).
+  - **Mapamundi:** Continentes y Océanos, Grandes Países y Capitales (América, África, Asia, Oceanía), Grandes Ríos y Cordilleras del Mundo + **🎓 Examen Final Mundial** + **Ranking Mundial** (`world_*`).
+- **Control de peso Google Play:** cartografía JSON simplificada (~2–3 MB total) y audios neuronales de Ximena en OGG mono ligero (~35–40 KB/audio) para mantener el AAB holgado y 100 % offline.
