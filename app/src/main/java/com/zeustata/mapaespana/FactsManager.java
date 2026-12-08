@@ -73,7 +73,15 @@ public final class FactsManager {
                 ? ((categoryMode == 0 || categoryMode == 1) ? "Capital: " + item.capital : item.capital)
                 : "Geografía de España";
 
-        JSONObject entry = factsJson.optJSONObject(item.id);
+        String factKey = item.id;
+        String scopedKey = null;
+        if (categoryMode == 2) scopedKey = "river_" + item.id;
+        else if (categoryMode == 3) scopedKey = "mtn_" + item.id;
+        if (scopedKey != null && factsJson.has(scopedKey)) {
+            factKey = scopedKey;
+        }
+
+        JSONObject entry = factsJson.optJSONObject(factKey);
         String summary;
         String history;
         String curiosity;
@@ -104,7 +112,7 @@ public final class FactsManager {
             curiosity = "Puedes practicar este elemento en Modo Jugar o en el Examen Final para fijarlo en tu memoria.";
         }
 
-        String assetAudioPath = "facts_audio/" + item.id + ".ogg";
+        String assetAudioPath = "facts_audio/" + factKey + ".ogg";
         boolean hasRecordedAudio = false;
         try (AssetFileDescriptor afd = appContext.getAssets().openFd(assetAudioPath)) {
             hasRecordedAudio = (afd.getLength() > 0);

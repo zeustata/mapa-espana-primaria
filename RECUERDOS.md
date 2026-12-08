@@ -471,3 +471,8 @@
 - **Desacoplamiento de `MainActivity.java`:** extraídos `FactsManager.java` (gestor de fichas «📖 Saber más» y ciclo de vida de `MediaPlayer`) y `ProfileStore.java` (perfiles familiares y récords offline), reduciendo `MainActivity.java` en ~200 líneas.
 - **Fix fuga de audio en segundo plano (`MainActivity.java` → `onPause` / `onDestroy`):** añadido `factsManager.stopAudio()` para detener y liberar la narración automáticamente al bloquear el móvil o cambiar de app.
 - **Cobertura 100 % en España (`assets/spain_facts.json` + `assets/facts_audio/*.ogg`):** añadidas las **111 fichas nuevas** de Geografía, Historia y Curiosidades y generadas sus **111 narraciones neuronales con Ximena (`es-ES-XimenaNeural`)** en OGG Vorbis mono ligero, alcanzando **165 claves únicas / 176 de 176 elementos (100 %)** cubiertos en los 8 temas nacionales.
+
+
+## Hito v0.9.85 (build 103 · 2026-12-08) — Fix Cruces de ID en «📖 Saber más» (Río Aragón, Montes de León y Montes de Toledo)
+- **Resolución por tema (`FactsManager.java`):** comprobación prioritaria de clave con prefijo (`river_<id>` en Ríos, `mtn_<id>` en Cordilleras) antes del respaldo por `item.id`.
+- **3 fichas y 3 audios neuronales de Ximena añadidos (`spain_facts.json` + `facts_audio/`):** `river_aragon`, `mtn_leon` y `mtn_toledo` (`168` claves únicas, cero cruces entre temas).

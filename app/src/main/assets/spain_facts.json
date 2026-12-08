@@ -823,5 +823,20 @@
     "summary": "El Parque Nacional más joven de España (declarado en 2021), situado en las montañas de la provincia de Málaga.",
     "history": "Su nombre viene de los antiguos pozos de nieve donde se guardaba el hielo del invierno para llevarlo a la costa en verano.",
     "curiosity": "Protege los mayores bosques de pinsapos del mundo, un abeto único que sobrevive desde la última glaciación."
+  },
+  "river_aragon": {
+    "summary": "Afluente importante del río Ebro por la margen izquierda (vertiente mediterránea); nace en los Pirineos de Huesca y recorre Navarra.",
+    "history": "Este río dio su nombre al antiguo Condado y posterior Reino de Aragón durante la Edad Media.",
+    "curiosity": "Sus aguas alimentan el gran embalse de Yesa, conocido como el mar del Pirineo."
+  },
+  "mtn_leon": {
+    "summary": "Cordillera situada entre Galicia y Castilla y León que separa la Meseta del Macizo Galaico, con cumbres que superan los 2.100 metros.",
+    "history": "En sus estribaciones los romanos excavaron Las Médulas, la mayor mina de oro a cielo abierto del Imperio.",
+    "curiosity": "Su pico más emblemático es el Teleno (2.188 m), montaña sagrada para los antiguos astures."
+  },
+  "mtn_toledo": {
+    "summary": "Sistema montañoso antiguo y de poca altura situado en el centro de la Submeseta Sur, entre las cuencas de los ríos Tajo y Guadiana.",
+    "history": "Sus espesos bosques mediterráneos fueron durante siglos tierras de paso y caza entre Toledo y Extremadura.",
+    "curiosity": "Albergan el Parque Nacional de Cabañeros y su cumbre más alta es Las Villuercas (1.601 m)."
   }
 }
