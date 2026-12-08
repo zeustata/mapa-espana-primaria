@@ -552,39 +552,91 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showDimensionPicker(boolean isCommunity) {
+        View overlay = findViewById(R.id.dimension_overlay);
+        View card = findViewById(R.id.dimension_overlay_card);
+        TextView tvTitle = findViewById(R.id.tv_dimension_title);
+        LinearLayout grid = findViewById(R.id.dimension_grid_container);
+        MaterialButton btnClose = findViewById(R.id.btn_dimension_close);
+        if (overlay == null || grid == null) return;
+
         List<GeoDimension.DimensionItem> items = isCommunity
                 ? GeoDimension.getCommunities()
                 : GeoDimension.getWorldRegions();
-        String[] labels = new String[items.size()];
-        for (int i = 0; i < items.size(); i++) {
-            GeoDimension.DimensionItem it = items.get(i);
-            labels[i] = it.flagEmoji + "  " + it.name + (it.ready ? "  ·  ✅ ACTIVA" : "  ·  ⏳ Próximamente");
+        if (tvTitle != null) {
+            tvTitle.setText(isCommunity
+                    ? "⭐ Mi Comunidad (19) · Próximamente"
+                    : "🌍 Mi Mundo · Próximamente");
         }
-        String title = isCommunity
-                ? "⭐ Mi Comunidad (elige dimensión)"
-                : "🌍 Mi Mundo (Fase 2 · Próximamente)";
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setItems(labels, (d, which) -> {
-                    GeoDimension.DimensionItem chosen = items.get(which);
-                    if (chosen.ready && isCommunity) {
-                        homeCommunityId = chosen.id;
-                        ExplorerProfile active = getActiveProfile();
-                        if (active != null) {
-                            active.homeCommunityId = chosen.id;
-                            saveProfiles();
-                        }
-                        setCategory(5);
-                    } else {
-                        Toast.makeText(
-                                this,
-                                chosen.name + " · ¡Próximamente disponible con su bandera y mapas propios!",
-                                Toast.LENGTH_SHORT
-                        ).show();
+        grid.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        int cols = isCommunity ? 3 : 2;
+        LinearLayout row = null;
+        for (int i = 0; i < items.size(); i++) {
+            if (i % cols == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                rlp.bottomMargin = Math.round(6f * d);
+                row.setLayoutParams(rlp);
+                grid.addView(row);
+            }
+            GeoDimension.DimensionItem it = items.get(i);
+            MaterialButton b = new MaterialButton(this);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, Math.round(42f * d), 1f);
+            if (i % cols != cols - 1) blp.rightMargin = Math.round(6f * d);
+            b.setLayoutParams(blp);
+            b.setInsetTop(0);
+            b.setInsetBottom(0);
+            b.setPadding(Math.round(8f * d), 0, Math.round(8f * d), 0);
+            b.setAllCaps(false);
+            b.setMaxLines(1);
+            b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b.setTextSize(11.5f);
+            b.setTextColor(Color.parseColor("#E2E8F0"));
+            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1E293B")));
+            b.setStrokeColor(ColorStateList.valueOf(Color.parseColor(isCommunity ? "#5538BDF8" : "#55A855F7")));
+            b.setStrokeWidth(Math.round(1f * d));
+            b.setCornerRadius(Math.round(10f * d));
+            b.setText(it.flagEmoji + " " + it.name);
+            b.setAlpha(it.ready ? 1.0f : 0.78f);
+            attachAliveTouch(b);
+            b.setOnClickListener(v -> {
+                if (it.ready && isCommunity) {
+                    overlay.setVisibility(View.GONE);
+                    homeCommunityId = it.id;
+                    ExplorerProfile active = getActiveProfile();
+                    if (active != null) {
+                        active.homeCommunityId = it.id;
+                        saveProfiles();
                     }
-                })
-                .setNegativeButton("Cerrar", null)
-                .show();
+                    setCategory(5);
+                } else {
+                    Toast.makeText(
+                            this,
+                            it.name + " · ¡Próximamente con su propia bandera y mapas!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            });
+            row.addView(b);
+        }
+        int rem = items.size() % cols;
+        if (rem != 0 && row != null) {
+            for (int k = rem; k < cols; k++) {
+                View spacer = new View(this);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, 1, 1f);
+                if (k != cols - 1) slp.rightMargin = Math.round(6f * d);
+                spacer.setLayoutParams(slp);
+                row.addView(spacer);
+            }
+        }
+        if (btnClose != null) {
+            attachAliveTouch(btnClose);
+            btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        }
+        overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
+        showOverlayAnimated(overlay, card);
     }
 
     private void setCategory(int mode) {

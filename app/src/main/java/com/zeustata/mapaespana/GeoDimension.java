@@ -37,7 +37,7 @@ public final class GeoDimension {
 
     public static List<DimensionItem> getCommunities() {
         return Arrays.asList(
-                new DimensionItem("asturias", "Principado de Asturias", "Comarcas · Ríos · Picos · Costa · Parques", "🟦", R.drawable.ic_flag_asturias, true),
+                new DimensionItem("asturias", "Principado de Asturias", "Comarcas, ríos, picos y costa · Próximamente", "🟦", R.drawable.ic_flag_asturias, false),
                 new DimensionItem("andalucia", "Andalucía", "8 provincias · Próximamente", "🟩", 0, false),
                 new DimensionItem("aragon", "Aragón", "3 provincias · Próximamente", "🟨", 0, false),
                 new DimensionItem("baleares", "Islas Baleares", "Archipiélago · Próximamente", "🟪", 0, false),
