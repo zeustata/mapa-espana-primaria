@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <!-- Bandera de España -->
+    <path android:fillColor="#AA151B" android:pathData="M0,0h36v6h-36z"/>
+    <path android:fillColor="#F1BF00" android:pathData="M0,6h36v12h-36z"/>
+    <path android:fillColor="#AA151B" android:pathData="M0,18h36v6h-36z"/>
+    <!-- Escudo simplificado -->
+    <path android:fillColor="#AA151B" android:pathData="M9,9h4v5c0,1.2 -1,2 -2,2s-2,-0.8 -2,-2z"/>
+    <path android:fillColor="#F1BF00" android:pathData="M9.6,8h2.8v1h-2.8z"/>
+</vector>

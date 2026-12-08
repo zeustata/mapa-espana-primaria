@@ -476,3 +476,11 @@
 ## Hito v0.9.85 (build 103 · 2026-12-08) — Fix Cruces de ID en «📖 Saber más» (Río Aragón, Montes de León y Montes de Toledo)
 - **Resolución por tema (`FactsManager.java`):** comprobación prioritaria de clave con prefijo (`river_<id>` en Ríos, `mtn_<id>` en Cordilleras) antes del respaldo por `item.id`.
 - **3 fichas y 3 audios neuronales de Ximena añadidos (`spain_facts.json` + `facts_audio/`):** `river_aragon`, `mtn_leon` y `mtn_toledo` (`168` claves únicas, cero cruces entre temas).
+
+
+## Hito v0.9.86 (build 104 · 2026-12-08) — Motor de Dimensiones (Fase 1): Bandera Dinámica, Selector de 19 CCAA (Asturias Activa) y Selector Mi Mundo (Próximamente)
+- **Modelo de dimensiones y banderas vectoriales (`GeoDimension.java`, `ic_flag_spain.xml`, `ic_flag_asturias.xml`, `ic_flag_europe.xml`):** estructura centralizada para **España**, **Mi Comunidad (19 CCAA)** y **Mi Mundo (Europa + Continentes)**.
+- **Bandera dinámica y retorno en 1 toque (`activity_main.xml` → `iv_dimension_flag` + `btn_back_spain`, `MainActivity.java` → `updateDimensionHeader`):** cambia automáticamente a la bandera oficial de Asturias al entrar en su dimensión y muestra el botón flotante **`🇪🇸 Volver a España`** en la esquina inferior izquierda.
+- **Selectores preparados (`MainActivity.java` → `showDimensionPicker`):**
+  - **`⭐ Mi Comunidad (19)`:** muestra las 19 Comunidades Autónomas con **Principado de Asturias ✅ ACTIVA** (100 % jugable con su mapa y elementos locales) y las otras 18 preparadas con **`⏳ Próximamente`**.
+  - **`🌍 Mi Mundo · Próx.`:** abre el selector preparado con Europa y los continentes del currículo marcados como **`⏳ Próximamente`** listos para la Fase 2.

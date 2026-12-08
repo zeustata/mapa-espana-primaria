@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <!-- Bandera de Europa -->
+    <path android:fillColor="#003399" android:pathData="M0,0h36v24h-36z"/>
+    <!-- Círculo de estrellas doradas -->
+    <path android:fillColor="#FFCC00" android:pathData="M18,5.2a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M18,17.0a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M12.1,11.1a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M23.9,11.1a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M13.8,6.9a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M22.2,6.9a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M13.8,15.3a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+    <path android:fillColor="#FFCC00" android:pathData="M22.2,15.3a0.9,0.9 0 1,0 0,1.8a0.9,0.9 0 1,0 0,-1.8z"/>
+</vector>

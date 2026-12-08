@@ -46,6 +46,28 @@
             app:iconPadding="5dp"
             app:iconSize="15dp"
             app:iconTint="#0F172A" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_back_spain"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="12dp"
+            android:layout_marginBottom="12dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="🇪🇸 Volver a España"
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:backgroundTint="#CC0F172A"
+            app:cornerRadius="18dp"
+            app:strokeColor="#8038BDF8"
+            app:strokeWidth="1dp" />
     </FrameLayout>
 
     <!-- Panel flotante Liquid Glass superpuesto sobre el mar -->
@@ -89,6 +111,15 @@
                     android:textColor="#FACC15"
                     android:textSize="18sp"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/iv_dimension_flag"
+                    android:layout_width="24dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="Bandera de la dimensión activa"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_flag_spain" />
 
                 <TextView
                     android:id="@+id/tv_app_title"

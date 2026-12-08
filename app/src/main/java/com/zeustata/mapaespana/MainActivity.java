@@ -398,24 +398,24 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMyComm = findViewById(R.id.btn_pick_my_community);
         if (btnMyComm != null) {
             btnMyComm.setVisibility(View.VISIBLE);
-            btnMyComm.setAlpha(0.62f);
+            btnMyComm.setAlpha(1.0f);
+            btnMyComm.setText("⭐ Mi Comunidad (19)");
             attachAliveTouch(btnMyComm);
-            btnMyComm.setOnClickListener(v -> android.widget.Toast.makeText(
-                    this,
-                    "¡Próximamente! Elige tu Comunidad Autónoma con sus propios menús de ríos, relieve, costas y concejos.",
-                    android.widget.Toast.LENGTH_SHORT
-            ).show());
+            btnMyComm.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showDimensionPicker(true);
+            });
         }
         MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
         if (btnMyWorld != null) {
             btnMyWorld.setVisibility(View.VISIBLE);
-            btnMyWorld.setAlpha(0.62f);
+            btnMyWorld.setAlpha(0.85f);
+            btnMyWorld.setText("🌍 Mi Mundo · Próx.");
             attachAliveTouch(btnMyWorld);
-            btnMyWorld.setOnClickListener(v -> android.widget.Toast.makeText(
-                    this,
-                    "¡Próximamente! Mi Mundo: Europa y países del currículo español con sus propios menús.",
-                    android.widget.Toast.LENGTH_SHORT
-            ).show());
+            btnMyWorld.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showDimensionPicker(false);
+            });
         }
         MaterialButton btnClose = findViewById(R.id.btn_pick_close);
         if (btnClose != null) {
@@ -534,8 +534,62 @@ public class MainActivity extends AppCompatActivity {
         return "";
     }
 
+    private void updateDimensionHeader() {
+        android.widget.ImageView ivFlag = findViewById(R.id.iv_dimension_flag);
+        MaterialButton btnBackSpain = findViewById(R.id.btn_back_spain);
+        boolean inCommunity = (categoryMode == 5);
+        if (ivFlag != null) {
+            if (inCommunity && GeoDimension.WORLD_ASTURIAS.equals(homeCommunityId)) {
+                ivFlag.setImageResource(R.drawable.ic_flag_asturias);
+            } else {
+                ivFlag.setImageResource(R.drawable.ic_flag_spain);
+            }
+        }
+        if (btnBackSpain != null) {
+            btnBackSpain.setVisibility(inCommunity ? View.VISIBLE : View.GONE);
+            btnBackSpain.setOnClickListener(v -> setCategory(0));
+        }
+    }
+
+    private void showDimensionPicker(boolean isCommunity) {
+        List<GeoDimension.DimensionItem> items = isCommunity
+                ? GeoDimension.getCommunities()
+                : GeoDimension.getWorldRegions();
+        String[] labels = new String[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            GeoDimension.DimensionItem it = items.get(i);
+            labels[i] = it.flagEmoji + "  " + it.name + (it.ready ? "  ·  ✅ ACTIVA" : "  ·  ⏳ Próximamente");
+        }
+        String title = isCommunity
+                ? "⭐ Mi Comunidad (elige dimensión)"
+                : "🌍 Mi Mundo (Fase 2 · Próximamente)";
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setItems(labels, (d, which) -> {
+                    GeoDimension.DimensionItem chosen = items.get(which);
+                    if (chosen.ready && isCommunity) {
+                        homeCommunityId = chosen.id;
+                        ExplorerProfile active = getActiveProfile();
+                        if (active != null) {
+                            active.homeCommunityId = chosen.id;
+                            saveProfiles();
+                        }
+                        setCategory(5);
+                    } else {
+                        Toast.makeText(
+                                this,
+                                chosen.name + " · ¡Próximamente disponible con su bandera y mapas propios!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                })
+                .setNegativeButton("Cerrar", null)
+                .show();
+    }
+
     private void setCategory(int mode) {
         this.categoryMode = mode;
+        updateDimensionHeader();
         this.selectedCcaaFilter = null;
         if (mode == 1) {
             this.selectedCcaaLabel = "Toda España (50)";

@@ -1,0 +1,72 @@
+package com.zeustata.mapaespana;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Definición del Motor de Dimensiones de LodeGeoQuest:
+ * - ESPAÑA (dimensión nacional completa)
+ * - MI COMUNIDAD (19 CCAA con bandera propia; Asturias activa como piloto, resto Próximamente)
+ * - MI MUNDO (Europa y continentes/países del currículo; preparados con Próximamente para Fase 2)
+ */
+public final class GeoDimension {
+
+    public static final String WORLD_SPAIN = "spain";
+    public static final String WORLD_ASTURIAS = "asturias";
+
+    public static final class DimensionItem {
+        public final String id;
+        public final String name;
+        public final String subtitle;
+        public final String flagEmoji;
+        public final int flagDrawableRes;
+        public final boolean ready;
+
+        public DimensionItem(String id, String name, String subtitle, String flagEmoji, int flagDrawableRes, boolean ready) {
+            this.id = id;
+            this.name = name;
+            this.subtitle = subtitle;
+            this.flagEmoji = flagEmoji;
+            this.flagDrawableRes = flagDrawableRes;
+            this.ready = ready;
+        }
+    }
+
+    private GeoDimension() {
+    }
+
+    public static List<DimensionItem> getCommunities() {
+        return Arrays.asList(
+                new DimensionItem("asturias", "Principado de Asturias", "Comarcas · Ríos · Picos · Costa · Parques", "🟦", R.drawable.ic_flag_asturias, true),
+                new DimensionItem("andalucia", "Andalucía", "8 provincias · Próximamente", "🟩", 0, false),
+                new DimensionItem("aragon", "Aragón", "3 provincias · Próximamente", "🟨", 0, false),
+                new DimensionItem("baleares", "Islas Baleares", "Archipiélago · Próximamente", "🟪", 0, false),
+                new DimensionItem("canarias", "Islas Canarias", "8 islas · Próximamente", "🟦", 0, false),
+                new DimensionItem("cantabria", "Cantabria", "Comarcas y costa · Próximamente", "⬜", 0, false),
+                new DimensionItem("castilla_leon", "Castilla y León", "9 provincias · Próximamente", "🟥", 0, false),
+                new DimensionItem("castilla_mancha", "Castilla-La Mancha", "5 provincias · Próximamente", "🟥", 0, false),
+                new DimensionItem("cataluna", "Cataluña", "4 provincias · Próximamente", "🟨", 0, false),
+                new DimensionItem("extremadura", "Extremadura", "2 provincias · Próximamente", "🟩", 0, false),
+                new DimensionItem("galicia", "Galicia", "4 provincias · Próximamente", "⬜", 0, false),
+                new DimensionItem("madrid", "Comunidad de Madrid", "Comarcas y sierra · Próximamente", "🟥", 0, false),
+                new DimensionItem("murcia", "Región de Murcia", "Comarcas y costa · Próximamente", "🟥", 0, false),
+                new DimensionItem("navarra", "Comunidad Foral de Navarra", "Merindades y Pirineos · Próximamente", "🟥", 0, false),
+                new DimensionItem("pais_vasco", "País Vasco", "3 territorios · Próximamente", "🟩", 0, false),
+                new DimensionItem("rioja", "La Rioja", "Valle del Ebro y sierras · Próximamente", "🟥", 0, false),
+                new DimensionItem("valencia", "Comunitat Valenciana", "3 provincias · Próximamente", "🟨", 0, false),
+                new DimensionItem("ceuta", "Ceuta", "Ciudad Autónoma · Próximamente", "⬛", 0, false),
+                new DimensionItem("melilla", "Melilla", "Ciudad Autónoma · Próximamente", "🟦", 0, false)
+        );
+    }
+
+    public static List<DimensionItem> getWorldRegions() {
+        return Arrays.asList(
+                new DimensionItem("europe", "Europa", "Países, capitales, ríos y cordilleras · Próximamente", "🇪🇺", R.drawable.ic_flag_europe, false),
+                new DimensionItem("world_continents", "Continentes y Océanos", "Mapamundi físico y político · Próximamente", "🌍", 0, false),
+                new DimensionItem("america", "América", "Países hispanohablantes y relieve · Próximamente", "🌎", 0, false),
+                new DimensionItem("africa", "África", "Países clave, Nilo y Sahara · Próximamente", "🌍", 0, false),
+                new DimensionItem("asia", "Asia", "Grandes países, Himalaya y ríos · Próximamente", "🌏", 0, false),
+                new DimensionItem("oceania", "Oceanía", "Australia, Nueva Zelanda e islas · Próximamente", "🌏", 0, false)
+        );
+    }
+}
