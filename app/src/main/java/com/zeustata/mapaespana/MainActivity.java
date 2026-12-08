@@ -24,6 +24,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.zeustata.mapaespana.audio.SoundEffects;
+import com.zeustata.mapaespana.ProfileStore.ExplorerProfile;
 import com.zeustata.mapaespana.data.SpainMapData;
 import com.zeustata.mapaespana.data.SpainMapData.RegionItem;
 import com.zeustata.mapaespana.ui.SpainMapView;
@@ -53,8 +54,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnHint;
     private MaterialButton btnKnowMore;
     private RegionItem lastExploredItem = null;
-    private org.json.JSONObject factsJson = null;
-    private android.media.MediaPlayer factPlayer = null;
+    private FactsManager factsManager;
     private MaterialButton btnBackTopics;
     private View containerExploreTopics;
     private View containerPlayHud;
@@ -90,23 +90,6 @@ public class MainActivity extends AppCompatActivity {
     private String homeCommunityId = "";
     private String activeProfileId = "p_1";
     private final List<ExplorerProfile> profiles = new ArrayList<>();
-
-    private static final class ExplorerProfile {
-        String id;
-        String name;
-        String avatar;
-        String homeCommunityId = "";
-        float[] grades = new float[]{-1f, -1f, -1f, -1f, -1f, -1f};
-        int[] bestTimes = new int[]{-1, -1, -1, -1, -1, -1};
-        final java.util.Map<String, Float> subGrades = new java.util.HashMap<>();
-        final java.util.Map<String, Integer> subTimes = new java.util.HashMap<>();
-
-        ExplorerProfile(String id, String name, String avatar) {
-            this.id = id;
-            this.name = name;
-            this.avatar = avatar;
-        }
-    }
     private RegionItem currentTarget = null;
     private final java.util.Map<RegionItem, Integer> examItemCats = new java.util.IdentityHashMap<>();
     private final java.util.Map<Integer, List<RegionItem>> examLayerCache = new java.util.HashMap<>();
@@ -171,6 +154,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         mapView = findViewById(R.id.spain_map_view);
+        factsManager = new FactsManager(this);
         mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         btnModePlay = findViewById(R.id.btn_mode_play);
         btnTopicPicker = findViewById(R.id.btn_topic_picker);
@@ -354,6 +338,9 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         cancelCountdown();
         pausePlayTimer();
+        if (factsManager != null) {
+            factsManager.stopAudio();
+        }
         if (soundEffects != null) {
             soundEffects.onPause();
         }
@@ -374,6 +361,9 @@ public class MainActivity extends AppCompatActivity {
         cancelCountdown();
         timerRunning = false;
         timerHandler.removeCallbacks(timerTickRunnable);
+        if (factsManager != null) {
+            factsManager.stopAudio();
+        }
         if (soundEffects != null) {
             soundEffects.release();
         }
@@ -1569,15 +1559,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void showFactDialog(RegionItem item) {
         View overlay = findViewById(R.id.fact_overlay);
-        if (overlay == null || item == null) return;
-        if (factsJson == null) {
-            try (java.io.InputStream is = getAssets().open("spain_facts.json");
-                 java.util.Scanner s = new java.util.Scanner(is, "UTF-8").useDelimiter("\\A")) {
-                factsJson = new org.json.JSONObject(s.hasNext() ? s.next() : "{}");
-            } catch (Exception e) {
-                factsJson = new org.json.JSONObject();
-            }
-        }
+        if (overlay == null || item == null || factsManager == null) return;
+        String formattedCcaa = (item.ccaa != null && !item.ccaa.isEmpty()) ? formatCcaaName(item.ccaa) : "";
+        FactsManager.FactContent fact = factsManager.resolveFact(item, categoryMode, formattedCcaa);
+
         TextView tvBadge = findViewById(R.id.tv_fact_badge);
         TextView tvTitle = findViewById(R.id.tv_fact_title);
         TextView tvSub = findViewById(R.id.tv_fact_sub);
@@ -1586,76 +1571,26 @@ public class MainActivity extends AppCompatActivity {
         TextView tvCuriosity = findViewById(R.id.tv_fact_curiosity);
         MaterialButton btnClose = findViewById(R.id.btn_fact_close);
 
-        String catBadge = categoryMode == 0 ? "📖 COMUNIDAD AUTÓNOMA"
-                : (categoryMode == 1 ? "📖 PROVINCIA DE ESPAÑA"
-                : (categoryMode == 2 ? "📖 RÍO DE ESPAÑA"
-                : (categoryMode == 3 ? "📖 CORDILLERA / RELIEVE"
-                : (categoryMode == 4 ? "📖 COSTA DE ESPAÑA"
-                : (categoryMode == 6 ? "📖 PICO DE ESPAÑA"
-                : (categoryMode == 7 ? "📖 ISLA DE ESPAÑA"
-                : (categoryMode == 9 ? "📖 PARQUE NACIONAL" : "📖 FICHA DEL ATLAS")))))));
-        tvBadge.setText(catBadge);
-        tvTitle.setText(item.name);
-        String subText = (item.capital != null && !item.capital.isEmpty())
-                ? ((categoryMode == 0 || categoryMode == 1) ? "Capital: " + item.capital : item.capital)
-                : "Geografía de España";
-        tvSub.setText(subText);
-
-        org.json.JSONObject entry = factsJson.optJSONObject(item.id);
-        String summary;
-        String history;
-        String curiosity;
-        if (entry != null) {
-            summary = entry.optString("summary", "");
-            history = entry.optString("history", "");
-            curiosity = entry.optString("curiosity", "");
-        } else {
-            if (categoryMode == 1) {
-                summary = item.name + " es una de las 50 provincias oficiales de España. Su capital es " + item.capital
-                        + (item.ccaa != null && !item.ccaa.isEmpty() ? " y pertenece a " + formatCcaaName(item.ccaa) + "." : ".");
-                history = "La actual división territorial de España en 50 provincias nació en 1833 con la reforma administrativa impulsada por Javier de Burgos.";
-                curiosity = "Truco de estudio: ubícala primero dentro de su Comunidad Autónoma para recordarla siempre en el examen.";
-            } else if (categoryMode == 2) {
-                summary = "El río " + item.name + " forma parte de la red hidrográfica de España (" + subText + ").";
-                history = "Desde la Prehistoria y la época romana, los valles fluviales españoles han guiado las rutas comerciales y el emplazamiento de las grandes ciudades.";
-                curiosity = "Fíjate en la dirección de su corriente animada en el mapa para saber en qué mar u océano desemboca.";
-            } else if (categoryMode == 6) {
-                summary = item.name + " es una de las 16 cumbres clave de España (" + subText + ").";
-                history = "Las grandes cordilleras y picos de la Península actuaron durante siglos como fronteras naturales entre reinos, culturas y climas.";
-                curiosity = "Apóyate en las cordilleras 3D del fondo para asociar cada pico con su sistema montañoso.";
-            } else if (categoryMode == 9) {
-                summary = item.name + " es uno de los 16 Parques Nacionales protegidos de España (" + subText + ").";
-                history = "España fue uno de los primeros países de Europa en proteger sus espacios naturales mediante la Ley de Parques Nacionales de 1916.";
-                curiosity = "Los Parques Nacionales protegen los ecosistemas más valiosos y representativos de nuestra naturaleza.";
-            } else {
-                summary = item.name + " (" + subText + ") es un punto clave del currículo de Geografía de España en Primaria y ESO.";
-                history = "La geografía española explica gran parte de nuestra historia: sus costas, islas y montañas conectaron Europa, África y el Atlántico.";
-                curiosity = "Puedes practicar este elemento en Modo Jugar o en el Examen Final para fijarlo en tu memoria.";
-            }
-        }
-        tvSummary.setText(summary);
+        tvBadge.setText(fact.badge);
+        tvTitle.setText(fact.title);
+        tvSub.setText(fact.subtitle);
+        tvSummary.setText(fact.summary);
         if (tvHistory != null) {
-            tvHistory.setText("🏛️ Historia: " + history);
+            tvHistory.setText("🏛️ Historia: " + fact.history);
         }
-        tvCuriosity.setText("💡 ¿Sabías que...? " + curiosity);
+        tvCuriosity.setText("💡 ¿Sabías que...? " + fact.curiosity);
         MaterialButton btnSpeak = findViewById(R.id.btn_fact_speak);
-        final String assetAudioPath = "facts_audio/" + item.id + ".ogg";
-        boolean hasRecordedAudio = false;
-        try (android.content.res.AssetFileDescriptor afd = getAssets().openFd(assetAudioPath)) {
-            hasRecordedAudio = (afd.getLength() > 0);
-        } catch (Exception ignored) {
-        }
         if (btnSpeak != null) {
-            if (hasRecordedAudio) {
+            if (fact.hasAudio) {
                 btnSpeak.setVisibility(View.VISIBLE);
                 attachAliveTouch(btnSpeak);
-                btnSpeak.setOnClickListener(v -> playFactAudio(assetAudioPath));
+                btnSpeak.setOnClickListener(v -> factsManager.playAudio(fact.audioAssetPath));
             } else {
                 btnSpeak.setVisibility(View.GONE);
             }
         }
         Runnable closeFact = () -> {
-            stopFactAudio();
+            factsManager.stopAudio();
             if (tts != null) tts.stop();
             overlay.setVisibility(View.GONE);
         };
@@ -1665,30 +1600,6 @@ public class MainActivity extends AppCompatActivity {
         }
         overlay.setOnClickListener(v -> closeFact.run());
         overlay.setVisibility(View.VISIBLE);
-    }
-
-    private void playFactAudio(String assetPath) {
-        stopFactAudio();
-        try (android.content.res.AssetFileDescriptor afd = getAssets().openFd(assetPath)) {
-            factPlayer = new android.media.MediaPlayer();
-            factPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            factPlayer.setOnCompletionListener(mp -> stopFactAudio());
-            factPlayer.prepare();
-            factPlayer.start();
-        } catch (Exception ignored) {
-            stopFactAudio();
-        }
-    }
-
-    private void stopFactAudio() {
-        if (factPlayer != null) {
-            try {
-                if (factPlayer.isPlaying()) factPlayer.stop();
-                factPlayer.release();
-            } catch (Exception ignored) {
-            }
-            factPlayer = null;
-        }
     }
 
     private void playVoiceClip(int rawResId) {
@@ -1762,66 +1673,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadProfiles() {
         profiles.clear();
-        String raw = prefs.getString("profiles_json", null);
         activeProfileId = prefs.getString("active_profile_id", "p_1");
-        if (raw != null && !raw.isEmpty()) {
-            try {
-                org.json.JSONArray arr = new org.json.JSONArray(raw);
-                for (int i = 0; i < arr.length(); i++) {
-                    org.json.JSONObject o = arr.getJSONObject(i);
-                    ExplorerProfile p = new ExplorerProfile(
-                            o.optString("id", "p_" + (i + 1)),
-                            o.optString("name", ""),
-                            o.optString("avatar", "👦")
-                    );
-                    p.homeCommunityId = o.optString("home_ccaa", "");
-                    for (int c = 0; c < p.grades.length; c++) {
-                        p.grades[c] = (float) o.optDouble("g" + c, -1.0);
-                        p.bestTimes[c] = o.optInt("t" + c, -1);
-                    }
-                    org.json.JSONObject sg = o.optJSONObject("sub_grades");
-                    org.json.JSONObject st = o.optJSONObject("sub_times");
-                    if (sg != null) {
-                        java.util.Iterator<String> it = sg.keys();
-                        while (it.hasNext()) {
-                            String k = it.next();
-                            p.subGrades.put(k, (float) sg.optDouble(k, -1.0));
-                        }
-                    }
-                    if (st != null) {
-                        java.util.Iterator<String> it = st.keys();
-                        while (it.hasNext()) {
-                            String k = it.next();
-                            p.subTimes.put(k, st.optInt(k, -1));
-                        }
-                    }
-                    // Migración automática de récords previos a su modalidad base
-                    String[] baseKeys = {"0_ter", "1_ter", "2_0", "3_0", "4_0", "5_0"};
-                    for (int c = 0; c < baseKeys.length && c < p.grades.length; c++) {
-                        if (p.grades[c] >= 0f && !p.subGrades.containsKey(baseKeys[c])) {
-                            p.subGrades.put(baseKeys[c], p.grades[c]);
-                            if (p.bestTimes[c] > 0) {
-                                p.subTimes.put(baseKeys[c], p.bestTimes[c]);
-                            }
-                        }
-                    }
-                    profiles.add(p);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        if (profiles.isEmpty()) {
-            // Rescatar usuario y récords anteriores automáticamente
-            String oldName = prefs.getString("player_name", "");
-            String oldAvatar = prefs.getString("player_avatar", "👦");
-            ExplorerProfile first = new ExplorerProfile("p_1", oldName, oldAvatar);
-            for (int c = 0; c < 4; c++) {
-                first.grades[c] = prefs.getFloat("best_grade_" + c, -1f);
-            }
-            profiles.add(first);
-            activeProfileId = first.id;
-            saveProfiles();
-        }
+        profiles.addAll(ProfileStore.load(prefs));
         ExplorerProfile active = getActiveProfile();
         if (active == null) {
             active = profiles.get(0);
@@ -1830,41 +1683,13 @@ public class MainActivity extends AppCompatActivity {
         playerName = active.name;
         playerAvatar = active.avatar;
         homeCommunityId = active.homeCommunityId != null ? active.homeCommunityId : "";
+        if (prefs.getString("profiles_json", null) == null) {
+            saveProfiles();
+        }
     }
 
     private void saveProfiles() {
-        try {
-            org.json.JSONArray arr = new org.json.JSONArray();
-            for (ExplorerProfile p : profiles) {
-                org.json.JSONObject o = new org.json.JSONObject();
-                o.put("id", p.id);
-                o.put("name", p.name);
-                o.put("avatar", p.avatar);
-                o.put("home_ccaa", p.homeCommunityId != null ? p.homeCommunityId : "");
-                for (int c = 0; c < p.grades.length; c++) {
-                    o.put("g" + c, p.grades[c]);
-                    o.put("t" + c, p.bestTimes[c]);
-                }
-                org.json.JSONObject sg = new org.json.JSONObject();
-                for (java.util.Map.Entry<String, Float> e : p.subGrades.entrySet()) {
-                    sg.put(e.getKey(), e.getValue());
-                }
-                org.json.JSONObject st = new org.json.JSONObject();
-                for (java.util.Map.Entry<String, Integer> e : p.subTimes.entrySet()) {
-                    st.put(e.getKey(), e.getValue());
-                }
-                o.put("sub_grades", sg);
-                o.put("sub_times", st);
-                arr.put(o);
-            }
-            prefs.edit()
-                    .putString("profiles_json", arr.toString())
-                    .putString("active_profile_id", activeProfileId)
-                    .putString("player_name", playerName)
-                    .putString("player_avatar", playerAvatar)
-                    .apply();
-        } catch (Exception ignored) {
-        }
+        ProfileStore.save(prefs, profiles, activeProfileId, playerName, playerAvatar);
     }
 
     private ExplorerProfile getActiveProfile() {

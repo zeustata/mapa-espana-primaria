@@ -268,5 +268,560 @@
     "summary": "Único Parque Nacional de Cataluña, situado en los Pirineos de Lleida, famoso por sus más de 200 lagos glaciares (estanys).",
     "history": "Declarado Parque Nacional en 1955; su nombre significa «aguas torcidas» por los meandros de sus arroyos de alta montaña.",
     "curiosity": "Sus cumbres graníticas superan los 3.000 metros y albergan sarrios (rebecos) y marmotas."
+  },
+  "a_coruna": {
+    "summary": "Provincia del noroeste de Galicia bañada por el océano Atlántico y el mar Cantábrico. Su capital es A Coruña y alberga Santiago de Compostela.",
+    "history": "Los romanos construyeron aquí la Torre de Hércules en el siglo I, y desde la Edad Media es el destino final del Camino de Santiago.",
+    "curiosity": "La Torre de Hércules es el faro romano en funcionamiento más antiguo del mundo."
+  },
+  "girona": {
+    "summary": "Provincia del noreste de Cataluña, fronteriza con Francia y bañada por la Costa Brava en el mar Mediterráneo. Su capital es Girona.",
+    "history": "Aquí se fundó Empúries, una de las principales colonias griegas y romanas de la Península Ibérica.",
+    "curiosity": "En su costa se encuentra el Cabo de Creus, el punto más oriental de la España peninsular."
+  },
+  "pontevedra": {
+    "summary": "Provincia atlántica del suroeste de Galicia famosa por sus Rías Baixas. Su capital es Pontevedra y su ciudad más poblada es Vigo.",
+    "history": "Sus rías protegidas fueron enclave comercial fenicio, romano y medieval, y escenario de la batalla naval de Rande en 1702.",
+    "curiosity": "Frente a su costa están las Islas Cíes, que forman parte del Parque Nacional de las Islas Atlánticas."
+  },
+  "malaga": {
+    "summary": "Provincia costera de Andalucía bañada por el mar Mediterráneo (Costa del Sol). Su capital es Málaga.",
+    "history": "Fundada por los fenicios como Malaka hace casi 3.000 años, conserva un teatro romano y la alcazaba musulmana.",
+    "curiosity": "Es la provincia natal del pintor Pablo Picasso y cuenta con más de 300 días de sol al año."
+  },
+  "almeria": {
+    "summary": "Provincia del sureste de Andalucía bañada por el mar Mediterráneo. Su capital es Almería y tiene el clima más árido de Europa.",
+    "history": "Fue un puerto clave de Al-Ándalus con su imponente Alcazaba, la mayor fortaleza musulmana construida en España.",
+    "curiosity": "En el desierto de Tabernas se rodaron decenas de famosas películas del Oeste."
+  },
+  "albacete": {
+    "summary": "Provincia del sureste de Castilla-La Mancha situada en la llanura manchega y las sierras de Alcaraz y Segura. Su capital es Albacete.",
+    "history": "Nació como alquería andalusí (Al-Basit, la llanura) y creció como nudo de caminos entre la Meseta y el Levante.",
+    "curiosity": "Es mundialmente conocida por su tradición artesanal en cuchillería y navajas."
+  },
+  "avila": {
+    "summary": "Provincia de Castilla y León situada en el Sistema Central. Su capital, Ávila, es la capital de provincia más alta de España (1.131 m).",
+    "history": "Fue repoblada en el siglo XI y rodeada por una muralla medieval de más de dos kilómetros y medio que sigue intacta.",
+    "curiosity": "Las murallas de Ávila tienen 87 torreones y son Patrimonio de la Humanidad."
+  },
+  "alava": {
+    "summary": "Provincia más extensa del País Vasco, en el interior entre la cordillera Cantábrica y el valle del Ebro. Su capital es Vitoria-Gasteiz.",
+    "history": "Vitoria fue fundada en 1181 por el rey Sancho VI de Navarra y hoy es también la sede oficial de las instituciones vascas.",
+    "curiosity": "Vitoria-Gasteiz está rodeada por un gran Anillo Verde de parques y humedales."
+  },
+  "badajoz": {
+    "summary": "Es la provincia más extensa de toda España, situada en el sur de Extremadura y recorrida por el río Guadiana. Su capital es Badajoz.",
+    "history": "Alberga Mérida (Emerita Augusta), fundada en el año 25 a. C. como capital de la provincia romana de Lusitania.",
+    "curiosity": "El Teatro Romano de Mérida sigue usándose cada verano para representar obras clásicas."
+  },
+  "alicante": {
+    "summary": "Provincia del sur de la Comunidad Valenciana bañada por el mar Mediterráneo (Costa Blanca). Su capital es Alicante.",
+    "history": "Tierra de iberos (donde se halló la Dama de Elche), romanos y musulmanes, con el castillo de Santa Bárbara dominando su bahía.",
+    "curiosity": "El Palmeral de Elche es el mayor bosque de palmeras de toda Europa."
+  },
+  "ourense": {
+    "summary": "Única provincia interior de Galicia, atravesada por el río Miño y rodeada de montañas. Su capital es Ourense.",
+    "history": "Los romanos la bautizaron como Auriense por sus aguas termales y el oro que arrastraban sus ríos.",
+    "curiosity": "Tiene fuentes termales naturales que brotan a más de 60 grados en plena ciudad."
+  },
+  "barcelona": {
+    "summary": "Provincia costera de Cataluña bañada por el mar Mediterráneo y recorrida por el río Llobregat. Su capital es Barcelona.",
+    "history": "Fundada por los romanos como Barcino, vivió un gran auge medieval y el esplendor modernista del siglo XIX con Antoni Gaudí.",
+    "curiosity": "La basílica de la Sagrada Familia lleva en construcción desde 1882 y es el monumento más visitado de España."
+  },
+  "burgos": {
+    "summary": "Provincia del noreste de Castilla y León, atravesada por los ríos Duero y Ebro. Su capital es Burgos.",
+    "history": "Fue capital del Reino de Castilla, tierra del Cid Campeador y guarda en Atapuerca los restos humanos más antiguos de Europa Occidental.",
+    "curiosity": "La Catedral de Burgos es una de las grandes joyas del arte gótico europeo."
+  },
+  "caceres": {
+    "summary": "Provincia del norte de Extremadura, atravesada por el río Tajo y fronteriza con Portugal. Su capital es Cáceres.",
+    "history": "Su casco antiguo medieval y renacentista se conserva casi intacto desde el siglo XVI, y Trujillo fue cuna de grandes exploradores.",
+    "curiosity": "En su territorio está el Parque Nacional de Monfragüe, paraíso de aves rapaces."
+  },
+  "cadiz": {
+    "summary": "Provincia más meridional de la Península, en Andalucía, bañada por el Atlántico y el Mediterráneo en el Estrecho de Gibraltar. Capital: Cádiz.",
+    "history": "Cádiz (Gadir), fundada por los fenicios hacia el 1100 a. C., es la ciudad más antigua de Occidente y sede de la Constitución de 1812.",
+    "curiosity": "Desde su costa se puede ver África al otro lado del Estrecho de Gibraltar."
+  },
+  "castellon": {
+    "summary": "Provincia del norte de la Comunidad Valenciana que combina costas mediterráneas y sierras del Sistema Ibérico. Capital: Castellón de la Plana.",
+    "history": "Conserva arte rupestre levantino y fortalezas templarias como el castillo de Peñíscola junto al mar.",
+    "curiosity": "Su pico más emblemático, el Peñagolosa, es llamado el gigante de piedra valenciano."
+  },
+  "ciudad_real": {
+    "summary": "Provincia del sur de Castilla-La Mancha en plena llanura manchega, recorrida por el río Guadiana. Su capital es Ciudad Real.",
+    "history": "Fue escenario de la batalla de las Navas de Tolosa (1212) y conserva en Almagro el único corral de comedias intacto del siglo XVII.",
+    "curiosity": "Alberga dos Parques Nacionales: las Tablas de Daimiel y Cabañeros."
+  },
+  "jaen": {
+    "summary": "Provincia del noreste de Andalucía, puerta natural entre la Meseta y el valle del Guadalquivir. Su capital es Jaén.",
+    "history": "Tierra de castillos fronterizos medievales y de las ciudades renacentistas de Úbeda y Baeza, Patrimonio de la Humanidad.",
+    "curiosity": "Es la mayor productora de aceite de oliva del mundo, con más de 60 millones de olivos."
+  },
+  "cordoba": {
+    "summary": "Provincia del centro-norte de Andalucía, atravesada de este a oeste por el río Guadalquivir. Su capital es Córdoba.",
+    "history": "Fue capital de la Bética romana y del poderoso Califato de Córdoba en el siglo X, uno de los mayores centros culturales del mundo.",
+    "curiosity": "La Mezquita-Catedral de Córdoba tiene más de 850 columnas de mármol y granito."
+  },
+  "cuenca": {
+    "summary": "Provincia del este de Castilla-La Mancha situada entre la Serranía de Cuenca y La Mancha. Su capital es Cuenca.",
+    "history": "Conquistada por Alfonso VIII en 1177, su ciudad histórica se levanta sobre una hoz excavada por los ríos Júcar y Huécar.",
+    "curiosity": "Es famosa por sus Casas Colgadas suspendidas sobre el barranco y por la Ciudad Encantada."
+  },
+  "granada": {
+    "summary": "Provincia del sureste de Andalucía que reúne la alta montaña de Sierra Nevada y la costa mediterránea. Su capital es Granada.",
+    "history": "Fue el último reino musulmán de la Península Ibérica hasta 1492, dejando el conjunto palaciego de la Alhambra.",
+    "curiosity": "En un mismo día puedes ver nieve en Sierra Nevada y llegar a la playa en menos de una hora."
+  },
+  "guadalajara": {
+    "summary": "Provincia del norte de Castilla-La Mancha, atravesada por el alto Tajo y el Sistema Ibérico. Su capital es Guadalajara.",
+    "history": "Fue centro de poder de la familia Mendoza en el Renacimiento, que levantó el Palacio del Infantado.",
+    "curiosity": "Sus campos de Brihuega se tiñen cada verano de morado por la floración de la lavanda."
+  },
+  "guipuzcoa": {
+    "summary": "Es la provincia más pequeña de España, situada en el noreste del País Vasco junto al mar Cantábrico y Francia. Capital: San Sebastián.",
+    "history": "Sus puertos pesqueros y astilleros fueron clave en la navegación atlántica desde la Edad Media.",
+    "curiosity": "La Bahía de la Concha en San Sebastián es considerada una de las playas urbanas más bonitas de Europa."
+  },
+  "huelva": {
+    "summary": "Provincia del suroeste de Andalucía bañada por el océano Atlántico y fronteriza con Portugal. Su capital es Huelva.",
+    "history": "Desde el puerto de Palos de la Frontera partió Cristóbal Colón en agosto de 1492 rumbo a América.",
+    "curiosity": "Las aguas del río Tinto tienen un color rojizo único por los minerales naturales de su cauce."
+  },
+  "huesca": {
+    "summary": "Provincia del norte de Aragón que ocupa el corazón de los Pirineos centrales. Su capital es Huesca.",
+    "history": "En sus valles pirenaicos nació el Condado y luego Reino de Aragón durante la Edad Media.",
+    "curiosity": "Alberga el pico Aneto (3.404 m), el más alto de los Pirineos, y el Parque Nacional de Ordesa."
+  },
+  "leon": {
+    "summary": "Provincia del noroeste de Castilla y León, rodeada por la Cordillera Cantábrica y los Montes de León. Su capital es León.",
+    "history": "Nació como campamento de la Legio VII romana y fue capital del Reino de León, donde se celebraron las Cortes de 1188.",
+    "curiosity": "Las Médulas son la mayor mina de oro a cielo abierto de todo el Imperio romano."
+  },
+  "lleida": {
+    "summary": "Única provincia interior de Cataluña, que va desde los Pirineos hasta la llanura del río Segre. Su capital es Lleida.",
+    "history": "Fue la antigua Ilerda ibérica y romana, y conserva en el Valle de Boí un conjunto único de iglesias románicas.",
+    "curiosity": "Alberga el Parque Nacional de Aigüestortes, con cerca de 200 lagos de alta montaña."
+  },
+  "la_rioja": {
+    "summary": "Provincia uniprovincial del norte de España situada en el valle del río Ebro y la sierra de la Demanda. Capital: Logroño.",
+    "history": "En los monasterios de San Millán de la Cogolla se escribieron en el siglo X las Glosas Emilianenses, primeras palabras en castellano.",
+    "curiosity": "Su territorio es famoso mundialmente por la cultura del vino y por sus yacimientos de huellas de dinosaurios."
+  },
+  "soria": {
+    "summary": "Provincia del este de Castilla y León, elevada y fría, donde nace el río Duero en los Picos de Urbión. Capital: Soria.",
+    "history": "Muy cerca de la capital se alzó Numancia, la ciudad celtíbera que resistió heroicamente a Roma en el siglo II a. C.",
+    "curiosity": "Es la provincia menos poblada de España, lo que conserva bosques y cielos nocturnos espectaculares."
+  },
+  "lugo": {
+    "summary": "Provincia del noreste de Galicia con costa en el mar Cantábrico (A Mariña) e interior montañoso. Su capital es Lugo.",
+    "history": "Fundada como Lucus Augusti por los romanos, conserva intacta su muralla romana del siglo III.",
+    "curiosity": "La Muralla de Lugo es la única muralla romana del mundo que se conserva completa en todo su perímetro."
+  },
+  "palencia": {
+    "summary": "Provincia del norte de Castilla y León que une la Montaña Palentina con la Tierra de Campos. Capital: Palencia.",
+    "history": "Albergó en 1212 el Estudio General de Palencia, considerado la primera universidad fundada en España.",
+    "curiosity": "Es la provincia española con mayor concentración de iglesias de arte románico."
+  },
+  "salamanca": {
+    "summary": "Provincia del suroeste de Castilla y León, fronteriza con Portugal y atravesada por el río Tormes. Capital: Salamanca.",
+    "history": "Su Universidad, fundada en 1218 por Alfonso IX, es la más antigua en activo de España y una de las primeras de Europa.",
+    "curiosity": "En la fachada de la Universidad de Salamanca se esconde una famosa rana tallada en piedra que todos los estudiantes buscan."
+  },
+  "segovia": {
+    "summary": "Provincia del sur de Castilla y León al pie de la Sierra de Guadarrama. Su capital es Segovia.",
+    "history": "Conserva el Acueducto romano del siglo I-II, el Alcázar medieval y fue lugar de proclamación de Isabel la Católica en 1474.",
+    "curiosity": "El Acueducto de Segovia tiene 167 arcos de piedra colocados sin ningún tipo de cemento ni argamasa."
+  },
+  "sevilla": {
+    "summary": "Provincia del oeste de Andalucía atravesada por el río Guadalquivir. Su capital, Sevilla, es también capital de Andalucía.",
+    "history": "Durante los siglos XVI y XVII fue el gran puerto de conexión entre Europa y América a través de la Casa de Contratación.",
+    "curiosity": "La Giralda fue originalmente el alminar de la mezquita almohade antes de convertirse en campanario de la catedral."
+  },
+  "toledo": {
+    "summary": "Provincia del centro de España en Castilla-La Mancha, atravesada por el río Tajo. Su capital, Toledo, es la capital autonómica.",
+    "history": "Fue capital del reino visigodo y conocida en la Edad Media como la Ciudad de las Tres Culturas (cristiana, judía y musulmana).",
+    "curiosity": "La Escuela de Traductores de Toledo difundió la ciencia y la filosofía antigua por toda Europa."
+  },
+  "tarragona": {
+    "summary": "Provincia del sur de Cataluña bañada por el mar Mediterráneo (Costa Dorada) y atravesada por el tramo final del Ebro. Capital: Tarragona.",
+    "history": "Tarraco fue la primera gran base romana en Hispania y capital de la provincia Tarraconense.",
+    "curiosity": "Conserva un anfiteatro romano construido justo frente al mar Mediterráneo."
+  },
+  "teruel": {
+    "summary": "Provincia del sur de Aragón situada en el Sistema Ibérico, con pueblos de montaña y gran patrimonio mudéjar. Capital: Teruel.",
+    "history": "Sus torres de arte mudéjar medieval son Patrimonio de la Humanidad y la ciudad es célebre por la leyenda de los Amantes de Teruel.",
+    "curiosity": "En sus tierras se hallaron los restos del dinosaurio más grande descubierto en Europa, el Turiasaurus."
+  },
+  "valladolid": {
+    "summary": "Provincia del centro de Castilla y León atravesada por los ríos Duero y Pisuerga. Su capital, Valladolid, es sede autonómica.",
+    "history": "Fue corte real de Castilla, lugar de la boda de los Reyes Católicos y ciudad donde falleció Cristóbal Colón en 1506.",
+    "curiosity": "Es la única provincia de la España peninsular que no tiene montañas importantes en su interior."
+  },
+  "vizcaya": {
+    "summary": "Provincia del País Vasco bañada por el mar Cantábrico y atravesada por la ría del Nervión. Su capital es Bilbao.",
+    "history": "Desde la Edad Media su comercio marítimo de hierro y lana la convirtió en un motor económico del norte peninsular.",
+    "curiosity": "El Puente Colgante de Vizcaya (1893) fue el primer puente transbordador del mundo y sigue en uso."
+  },
+  "zamora": {
+    "summary": "Provincia del oeste de Castilla y León, fronteriza con Portugal y atravesada por el río Duero. Su capital es Zamora.",
+    "history": "Fue plaza fuerte estratégica en la Edad Media, rodeada de murallas que le valieron el lema de 'No se ganó Zamora en una hora'.",
+    "curiosity": "En su noroeste está el Lago de Sanabria, el mayor lago de origen glaciar de la Península Ibérica."
+  },
+  "zaragoza": {
+    "summary": "Provincia central de Aragón atravesada por el río Ebro. Su capital, Zaragoza, es también la capital de Aragón.",
+    "history": "Fundada por el emperador César Augusto (Caesaraugusta), conserva el palacio musulmán de la Aljafería y la Basílica del Pilar.",
+    "curiosity": "Zaragoza está situada casi a la misma distancia de Madrid, Barcelona, Valencia y Bilbao."
+  },
+  "las_palmas": {
+    "summary": "Provincia oriental de las Islas Canarias, formada por Gran Canaria, Lanzarote, Fuerteventura y La Graciosa. Capital: Las Palmas de Gran Canaria.",
+    "history": "Fue escala obligada de las expediciones hacia América y conserva el casco histórico colonial de Vegueta.",
+    "curiosity": "En Fuerteventura y Gran Canaria existen dunas de arena dorada junto al océano Atlántico."
+  },
+  "sc_tenerife": {
+    "summary": "Provincia occidental de las Islas Canarias, integrada por Tenerife, La Palma, La Gomera y El Hierro. Capital: Santa Cruz de Tenerife.",
+    "history": "La ciudad de San Cristóbal de La Laguna sirvió de modelo urbanístico para muchas ciudades fundadas en América.",
+    "curiosity": "Es la única provincia de España que cuenta con tres Parques Nacionales: Teide, Garajonay y Caldera de Taburiente."
+  },
+  "navia": {
+    "summary": "Río de la vertiente cantábrica que nace en Lugo y desemboca formando una hermosa ría en el occidente de Asturias.",
+    "history": "Sus aguas encajonadas entre montañas fueron aprovechadas en el siglo XX para construir grandes embalses hidroeléctricos.",
+    "curiosity": "Atraviesa valles muy profundos donde convivieron antiguos castros celtas como el de Coaña."
+  },
+  "nervion": {
+    "summary": "Río de la vertiente cantábrica que nace en el límite entre Burgos y Álava y desemboca en el Cantábrico por la ría de Bilbao.",
+    "history": "Su ría navegable impulsó el comercio marítimo y la gran industria siderúrgica y naval de Vizcaya.",
+    "curiosity": "En su cabecera forma el Salto del Nervión, la cascada más alta de España con más de 220 metros de caída."
+  },
+  "bidasoa": {
+    "summary": "Río corto y caudaloso de la vertiente cantábrica que nace en Navarra y desemboca entre Hondarribia y Hendaya.",
+    "history": "En su tramo final marca la frontera natural entre España y Francia; en la Isla de los Faisanes se firmó la Paz de los Pirineos en 1659.",
+    "curiosity": "La Isla de los Faisanes cambia de soberanía entre España y Francia cada seis meses."
+  },
+  "ter": {
+    "summary": "Río de la vertiente mediterránea que nace en los Pirineos orientales (Girona) y desemboca en el Mediterráneo frente a las Islas Medes.",
+    "history": "Sus aguas movieron durante el siglo XIX numerosas colonias textiles que impulsaron la industria catalana.",
+    "curiosity": "Atraviesa el casco histórico de Girona bajo puentes famosos como el diseñado por Gustave Eiffel."
+  },
+  "llobregat": {
+    "summary": "Río de la vertiente mediterránea que nace en el Prepirineo catalán y desemboca en un fértil delta al sur de Barcelona.",
+    "history": "Fue un eje industrial y agrícola vital para el crecimiento del área metropolitana de Barcelona.",
+    "curiosity": "El aeropuerto de Barcelona se construyó precisamente sobre los terrenos llanos del Delta del Llobregat."
+  },
+  "turia": {
+    "summary": "Río de la vertiente mediterránea que nace en los Montes Universales (Teruel) y desemboca en el Mediterráneo en Valencia.",
+    "history": "Tras la gran riada de 1957, su cauce fue desviado al sur de Valencia para proteger la ciudad.",
+    "curiosity": "El antiguo cauce seco que cruzaba Valencia es hoy el Jardín del Turia, uno de los mayores parques urbanos de España."
+  },
+  "jucar": {
+    "summary": "Uno de los grandes ríos de la vertiente mediterránea; nace en la Serranía de Cuenca y desemboca en Cullera (Valencia).",
+    "history": "Sus aguas riegan desde época musulmana las fértiles huertas y arrozales de la Ribera valenciana.",
+    "curiosity": "A su paso por Cuenca y Alcalá del Júcar excava espectaculares hoces y cañones en la roca."
+  },
+  "segura": {
+    "summary": "Río de la vertiente mediterránea que nace en la Sierra de Segura (Jaén), recorre Murcia y desemboca en Guardamar (Alicante).",
+    "history": "Su sistema tradicional de acequias heredado de Al-Ándalus convirtió la Vega del Segura en la 'Huerta de Europa'.",
+    "curiosity": "Es uno de los ríos mejor aprovechados para el regadío de todo el continente europeo."
+  },
+  "eo": {
+    "summary": "Río de la vertiente cantábrica que nace en Lugo y forma la Ría del Eo, frontera natural entre Galicia y Asturias.",
+    "history": "Su estuario fue desde antiguo vía de transporte de madera y mineral de hierro hacia los puertos cantábricos.",
+    "curiosity": "La Ría del Eo es Reserva de la Biosfera y refugio de miles de aves migratorias."
+  },
+  "sella": {
+    "summary": "Río de la vertiente cantábrica que nace en los Picos de Europa (León) y desemboca en Ribadesella (Asturias).",
+    "history": "En sus orillas se encuentran cuevas prehistóricas como Tito Bustillo, con pinturas rupestres de más de 14.000 años.",
+    "curiosity": "Cada agosto acoge el Descenso Internacional del Sella, la fiesta de piragüismo más famosa de España."
+  },
+  "deva": {
+    "summary": "Río de la vertiente cantábrica que nace en Fuente Dé (Cantabria) y marca en su tramo final el límite con Asturias.",
+    "history": "Atraviesa el Desfiladero de la Hermida, paso histórico natural hacia el valle de Liébana.",
+    "curiosity": "Sus aguas limpias de alta montaña son uno de los mejores hábitats para el salmón atlántico."
+  },
+  "tambre": {
+    "summary": "Río gallego de la vertiente atlántica que recorre la provincia de A Coruña y desemboca en la Ría de Muros e Noia.",
+    "history": "Atraviesa puentes medievales como Ponte Maceira, paso histórico de los peregrinos hacia Finisterre.",
+    "curiosity": "Sus aguas tranquilas discurren entre bosques atlánticos de robles y abedules."
+  },
+  "odiel": {
+    "summary": "Río andaluz de la vertiente atlántica que recorre Huelva y se une al río Tinto formando la Ría de Huelva.",
+    "history": "En su estuario se asentaron Tartessos y comerciantes fenicios que exportaban metales por todo el Mediterráneo.",
+    "curiosity": "Las Marismas del Odiel son uno de los humedales costeros más ricos en flamencos y espátulas."
+  },
+  "guadalete": {
+    "summary": "Río andaluz de la vertiente atlántica que nace en la Sierra de Grazalema y desemboca en la Bahía de Cádiz.",
+    "history": "En sus cercanías tuvo lugar en el año 711 la batalla de Guadalete, que marcó el fin del reino visigodo.",
+    "curiosity": "Nace en Grazalema, el punto donde más llueve de toda la Península Ibérica."
+  },
+  "guadalhorce": {
+    "summary": "Principal río de la provincia de Málaga, de la vertiente mediterránea, que desemboca junto a la ciudad de Málaga.",
+    "history": "Su valle fue ruta natural de comunicación entre la costa malagueña y el interior de Andalucía desde época romana.",
+    "curiosity": "Atraviesa el impresionante Desfiladero de los Gaitanes, por donde discurre el famoso Caminito del Rey."
+  },
+  "almanzora": {
+    "summary": "Río de la vertiente mediterránea que recorre el norte de la provincia de Almería hasta desembocar en el Mediterráneo.",
+    "history": "Su nombre proviene del árabe Al-Mansura y su valle es famoso desde la antigüedad por el mármol blanco de Macael.",
+    "curiosity": "Al ser un río de clima semiárido, lleva poca agua la mayor parte del año pero crece con fuerza cuando hay lluvias torrenciales."
+  },
+  "mijares": {
+    "summary": "Río de la vertiente mediterránea que nace en la Sierra de Gúdar (Teruel) y desemboca en el Mediterráneo en Castellón.",
+    "history": "Sus aguas han regado tradicionalmente los campos de naranjos de la Plana de Castellón.",
+    "curiosity": "Su desembocadura forma un espacio protegido con lagunas costeras lleno de aves acuáticas."
+  },
+  "sil": {
+    "summary": "El afluente más caudaloso del río Miño (vertiente atlántica); nace en la Cordillera Cantábrica (León) y atraviesa Galicia.",
+    "history": "Los romanos extrajeron toneladas de oro de sus terrazas fluviales, y en sus orillas surgieron monasterios medievales en la Ribeira Sacra.",
+    "curiosity": "Un famoso dicho gallego asegura que 'el Miño lleva la fama y el Sil lleva el agua', porque el Sil aporta más caudal al unirse."
+  },
+  "esla": {
+    "summary": "Gran afluente del río Duero por su margen derecha (vertiente atlántica); nace en la Cordillera Cantábrica y recorre León y Zamora.",
+    "history": "Sus vegas fértiles sostuvieron importantes poblaciones romanas y medievales en el Reino de León.",
+    "curiosity": "En su desembocadura en el Duero aporta tanto caudal que casi iguala al del propio Duero."
+  },
+  "pisuerga": {
+    "summary": "Importante afluente del Duero por la derecha (vertiente atlántica); nace en la Montaña Palentina y atraviesa Valladolid.",
+    "history": "En el siglo XVIII sus aguas alimentaron el Canal de Castilla, la gran obra de ingeniería ilustrada para transportar cereal.",
+    "curiosity": "El refrán 'aprovechando que el Pisuerga pasa por Valladolid' nació precisamente gracias a este río."
+  },
+  "jarama": {
+    "summary": "Principal afluente del río Tajo en la Comunidad de Madrid (vertiente atlántica); nace en la Sierra de Ayllón y desemboca en Aranjuez.",
+    "history": "Recibe al río Manzanares (el río de Madrid) y riega los jardines reales históricos de Aranjuez.",
+    "curiosity": "Su nombre es también muy conocido por dar nombre al histórico circuito de automovilismo de Madrid."
+  },
+  "genil": {
+    "summary": "El afluente más largo e importante del río Guadalquivir (vertiente atlántica); nace en Sierra Nevada y pasa por Granada.",
+    "history": "Alimentó las acequias y jardines de la Alhambra y la fértil Vega de Granada durante el periodo nazarí.",
+    "curiosity": "Recibe agua del deshielo de las nieves más altas de la Península Ibérica, en el Mulhacén y el Veleta."
+  },
+  "jalon": {
+    "summary": "Afluente del río Ebro por la margen derecha (vertiente mediterránea); nace en Soria y recorre Zaragoza hasta desembocar en el Ebro.",
+    "history": "Su valle ha sido desde época romana el corredor natural que conecta el valle del Ebro con la Meseta central.",
+    "curiosity": "Por el valle del Jalón discurren hoy tanto la autovía como el tren de alta velocidad entre Madrid y Zaragoza."
+  },
+  "segre": {
+    "summary": "Afluente más largo del río Ebro por la margen izquierda (vertiente mediterránea); nace en los Pirineos y atraviesa Lleida.",
+    "history": "Cruza comarcas pirenaicas y la llanura de Lleida, siendo clave para el regadío de frutales en Cataluña.",
+    "curiosity": "Antes de unirse al Ebro en Mequinenza recibe las aguas del Cinca, formando un gran nudo fluvial."
+  },
+  "pirineos": {
+    "summary": "Gran cordillera del norte de España que forma la frontera natural con Francia y Andorra, desde el Cantábrico hasta el Mediterráneo.",
+    "history": "Durante siglos actuó como barrera natural entre la Península y Europa, aunque sus puertos fueron cruzados por romanos y peregrinos.",
+    "curiosity": "Su pico más alto es el Aneto (3.404 m) y conserva los últimos glaciares activos de España."
+  },
+  "cantabrica": {
+    "summary": "Cordillera paralela al mar Cantábrico que recorre Galicia, Asturias, Cantabria, León y Palencia, culminando en los Picos de Europa.",
+    "history": "Sirvió de refugio natural en el siglo VIII para el nacimiento del Reino de Asturias.",
+    "curiosity": "Su pico más alto es Torre Cerredo (2.650 m) y actúa como barrera climática entre la España verde y la Meseta seca."
+  },
+  "galaico": {
+    "summary": "Conjunto de montañas antiguas y redondeadas del noroeste peninsular situado en Galicia y el límite con León y Zamora.",
+    "history": "Sus materiales son de los más antiguos de la Península y sus valles albergaron numerosos castros celtas.",
+    "curiosity": "Su cumbre más alta es Peña Trevinca (2.127 m), compartida entre Galicia y Castilla y León."
+  },
+  "vascos": {
+    "summary": "Montañas de altitud media situadas entre la Cordillera Cantábrica y los Pirineos, en el País Vasco y Navarra.",
+    "history": "Sus verdes valles y puertos históricos conectaron el interior castellano con los puertos pesqueros del Cantábrico.",
+    "curiosity": "Su pico más alto es el Aitxuri (1.551 m), en la sierra de Aizkorri."
+  },
+  "iberico": {
+    "summary": "Gran sistema montañoso que bordea la Meseta por el este, desde La Rioja y Burgos hasta Teruel, Cuenca y Castellón.",
+    "history": "En sus sierras nacen algunos de los ríos más importantes de España, como el Duero, el Tajo, el Júcar y el Turia.",
+    "curiosity": "Su cumbre más alta es el Moncayo (2.314 m), entre Aragón y Castilla y León."
+  },
+  "costero_catalana": {
+    "summary": "Sistema de montañas paralelas a la costa mediterránea de Cataluña que separa la Depresión del Ebro del mar.",
+    "history": "Alberga la montaña sagrada de Montserrat y pasos históricos hacia los puertos mediterráneos.",
+    "curiosity": "Su pico más alto es el Turó de l'Home (1.706 m), en el macizo del Montseny."
+  },
+  "central": {
+    "summary": "Cordillera que divide la Meseta Central por la mitad en Submeseta Norte y Submeseta Sur, con sierras como Gredos y Guadarrama.",
+    "history": "Sus puertos de montaña fueron durante siglos el paso obligado entre las dos Castillas.",
+    "curiosity": "Su cumbre más alta es el Pico Almanzor (2.592 m), en la Sierra de Gredos (Ávila)."
+  },
+  "sierra_morena": {
+    "summary": "Escalón montañoso que cierra la Meseta por el sur y separa Castilla-La Mancha y Extremadura de Andalucía.",
+    "history": "Su paso natural de Despeñaperros fue escenario de batallas decisivas como las Navas de Tolosa (1212).",
+    "curiosity": "Es uno de los grandes refugios del lince ibérico y del águila imperial en España."
+  },
+  "subbetica": {
+    "summary": "Alineación interior de los Sistemas Béticos que se extiende desde Cádiz hasta Murcia y Alicante, al norte de la Penibética.",
+    "history": "Sus sierras calizas formaron la frontera natural entre Castilla y el Reino Nazarí de Granada.",
+    "curiosity": "Su pico más alto es La Sagra (2.383 m), en el norte de la provincia de Granada."
+  },
+  "penibetica": {
+    "summary": "Alineación más elevada y cercana al Mediterráneo de los Sistemas Béticos, donde se encuentra Sierra Nevada.",
+    "history": "Sus cumbres nevadas fueron bautizadas por los romanos como Mons Solarius y por los musulmanes como Yabal Sulayr.",
+    "curiosity": "Alberga el Mulhacén (3.479 m), la montaña más alta de toda la Península Ibérica."
+  },
+  "tramuntana": {
+    "summary": "Cordillera que recorre el noroeste de la isla de Mallorca formando acantilados espectaculares frente al mar Mediterráneo.",
+    "history": "Sus bancales de piedra seca y sistemas hidráulicos medievales le valieron ser declarada Patrimonio de la Humanidad.",
+    "curiosity": "Su pico más alto es el Puig Major (1.445 m), la mayor altitud de las Islas Baleares."
+  },
+  "depresion_ebro": {
+    "summary": "Gran llanura triangular del noreste peninsular encerrada entre los Pirineos, el Sistema Ibérico y la Cordillera Costero-Catalana.",
+    "history": "Hace millones de años fue un enorme lago interior antes de que el río Ebro se abriera paso hacia el Mediterráneo.",
+    "curiosity": "Hoy es una de las zonas agrícolas y de comunicaciones más importantes de España."
+  },
+  "depresion_guadalquivir": {
+    "summary": "Amplia llanura triangular del sur peninsular, abierta al océano Atlántico, entre Sierra Morena y los Sistemas Béticos.",
+    "history": "Fue un antiguo golfo marino que se rellenó con sedimentos del río Guadalquivir, creando tierras muy fértiles.",
+    "curiosity": "En su tramo final forma las marismas de Doñana, uno de los humedales más valiosos de Europa."
+  },
+  "golfo_vizcaya": {
+    "summary": "Gran golfo del océano Atlántico (y mar Cantábrico) situado entre la costa norte de España y el oeste de Francia.",
+    "history": "Ha sido una de las rutas marítimas más transitadas y temidas por los navegantes europeos desde la Edad Media.",
+    "curiosity": "Sus aguas profundas albergan ballenas, delfines y grandes caladeros de pesca."
+  },
+  "penas": {
+    "summary": "El cabo más septentrional de Asturias, con acantilados de más de 100 metros sobre el mar Cantábrico.",
+    "history": "Su faro, inaugurado en 1852, es el más potente e importante del litoral asturiano.",
+    "curiosity": "Es un Paisaje Protegido y un mirador privilegiado para observar aves marinas migratorias."
+  },
+  "golfo_cadiz": {
+    "summary": "Amplio golfo del océano Atlántico en el suroeste de la Península, entre el Cabo de San Vicente (Portugal) y el Estrecho de Gibraltar.",
+    "history": "De sus puertos partieron las grandes flotas que conectaron España con América durante tres siglos.",
+    "curiosity": "En él desembocan ríos tan importantes como el Guadiana y el Guadalquivir."
+  },
+  "gata": {
+    "summary": "Cabo volcánico del sureste peninsular en la provincia de Almería, que marca el inicio del mar de Alborán.",
+    "history": "Sus aguas y torres vigía protegieron la costa mediterránea de incursiones piratas durante siglos.",
+    "curiosity": "El Parque Natural de Cabo de Gata-Níjar es uno de los pocos espacios costeros de origen volcánico de la Península."
+  },
+  "creus": {
+    "summary": "Cabo rocoso situado en Girona (Cataluña), donde los Pirineos se hunden directamente en el mar Mediterráneo.",
+    "history": "Sus formas caprichosas esculpidas por el viento de tramontana inspiraron muchas obras del pintor Salvador Dalí.",
+    "curiosity": "Es el punto más al este de toda la España peninsular: el primero donde sale el sol en la Península."
+  },
+  "golfo_valencia": {
+    "summary": "Gran entrante del mar Mediterráneo en el este peninsular, entre el Delta del Ebro y el Cabo de la Nao.",
+    "history": "Sus playas abiertas y puertos naturales favorecieron el comercio desde época ibera y romana.",
+    "curiosity": "En sus costas se encuentra la Albufera de Valencia, una gran laguna costera de agua dulce."
+  },
+  "estaca_bares": {
+    "summary": "Cabo situado en el norte de A Coruña (Galicia), que marca la separación oficial entre el océano Atlántico y el mar Cantábrico.",
+    "history": "Su faro guía a los barcos en uno de los pasillos marítimos con más tráfico de Europa.",
+    "curiosity": "Es el punto más al norte de toda la Península Ibérica."
+  },
+  "delta_ebro": {
+    "summary": "Gran llanura triangular formada por los sedimentos del río Ebro al desembocar en el mar Mediterráneo (Tarragona).",
+    "history": "Se formó principalmente en los últimos siglos gracias a los materiales arrastrados por el río desde los Pirineos.",
+    "curiosity": "Es famoso por sus inmensos campos de arroz y por sus colonias de flamencos rosas."
+  },
+  "palos": {
+    "summary": "Cabo rocoso del mar Mediterráneo en la Región de Murcia, justo al sur del Mar Menor.",
+    "history": "En la antigüedad los romanos dedicaron este promontorio al dios Saturno y hoy lo corona un gran faro del siglo XIX.",
+    "curiosity": "Sus fondos marinos son una reserva protegida considerada uno de los mejores lugares de Europa para bucear."
+  },
+  "bahia_palma": {
+    "summary": "Amplia bahía situada al suroeste de la isla de Mallorca (Islas Baleares), donde se levanta la ciudad de Palma.",
+    "history": "Fue puerto estratégico de romanos, musulmanes y de la Corona de Aragón en el Mediterráneo occidental.",
+    "curiosity": "Su catedral gótica se refleja directamente sobre el mar frente a la bahía."
+  },
+  "matxitxako": {
+    "summary": "Cabo del mar Cantábrico en la costa de Vizcaya (País Vasco), muy cerca de San Juan de Gaztelugatxe.",
+    "history": "Sus aguas fueron escenario de batallas navales y rutas balleneras de los marinos vascos.",
+    "curiosity": "Es el punto más saliente de la costa vasca y un lugar ideal para avistar cetáceos."
+  },
+  "nao": {
+    "summary": "Cabo del mar Mediterráneo en la provincia de Alicante, que cierra por el sur el Golfo de Valencia.",
+    "history": "Su nombre recuerda a las antiguas naos o barcos que lo usaban como referencia al navegar hacia las Baleares.",
+    "curiosity": "Es el punto de la Península Ibérica más cercano a la isla de Ibiza."
+  },
+  "tarifa": {
+    "summary": "Punta situada en la provincia de Cádiz, en pleno Estrecho de Gibraltar, donde se encuentran el Atlántico y el Mediterráneo.",
+    "history": "Fue puerta de entrada histórica entre África y Europa y conserva el castillo medieval de Guzmán el Bueno.",
+    "curiosity": "Es el punto más al sur de toda la Europa continental, a solo 14 kilómetros de África."
+  },
+  "trafalgar": {
+    "summary": "Pequeño cabo arenoso de la costa atlántica de Cádiz, coronado por un faro emblemático.",
+    "history": "Frente a sus aguas se libró en 1805 la famosa batalla naval de Trafalgar entre la flota británica y la franco-española.",
+    "curiosity": "La famosa plaza londinense de Trafalgar Square lleva el nombre de este cabo gaditano."
+  },
+  "teleno": {
+    "summary": "Cumbre más alta de los Montes de León (2.188 m), situada en la provincia de León.",
+    "history": "Los antiguos astures y romanos lo consideraban una montaña sagrada dedicada al dios de la guerra Marte Tileno.",
+    "curiosity": "En sus laderas todavía se distinguen los canales romanos que llevaban agua hasta las minas de oro de Las Médulas."
+  },
+  "veleta": {
+    "summary": "Segunda montaña más alta de Sierra Nevada y cuarta de España, con 3.396 metros de altitud, en Granada.",
+    "history": "Su silueta piramidal es visible desde gran parte de Granada y fue referencia para los viajeros de Al-Ándalus.",
+    "curiosity": "Muy cerca de su cima llega la carretera asfaltada más alta de Europa."
+  },
+  "monte_perdido": {
+    "summary": "Tercer pico más alto de los Pirineos (3.355 m), situado en Huesca dentro del Parque Nacional de Ordesa.",
+    "history": "Fue coronado por primera vez en 1802 y dio origen al pirineísmo científico europeo.",
+    "curiosity": "Es el macizo montañoso de roca caliza más alto de toda Europa."
+  },
+  "manzaneda": {
+    "summary": "Cumbre emblemática del Macizo Galaico (1.778 m) situada en la provincia de Ourense (Galicia).",
+    "history": "Sus laderas de granito y bosques de robles han sido refugio de pastores y ganadería tradicional gallega.",
+    "curiosity": "Alberga la única estación de esquí de toda Galicia."
+  },
+  "aitxuri": {
+    "summary": "Pico más alto de los Montes Vascos y del País Vasco, con 1.551 metros, en la sierra de Aizkorri (Guipúzcoa).",
+    "history": "Domina el paso histórico del túnel natural de San Adrián, por donde cruzaba el Camino de Santiago interior.",
+    "curiosity": "Su nombre en euskera significa 'peña blanca', por el color claro de su roca caliza."
+  },
+  "penagolosa": {
+    "summary": "Cumbre más emblemática de Castellón y del Sistema Ibérico valenciano, con 1.813 metros de altitud.",
+    "history": "A sus pies se celebra desde la Edad Media una famosa romería hasta el santuario de Sant Joan de Penyagolosa.",
+    "curiosity": "Aunque está cerca del mar Mediterráneo, en invierno suele cubrirse de nieve."
+  },
+  "formentera": {
+    "summary": "La isla habitada más pequeña de las Islas Baleares, situada al sur de Ibiza en el mar Mediterráneo.",
+    "history": "Conserva torres de defensa costera y molinos de viento tradicionales usados durante siglos para moler trigo.",
+    "curiosity": "Sus aguas son tan transparentes gracias a las praderas submarinas de posidonia oceánica, Patrimonio de la Humanidad."
+  },
+  "la_palma": {
+    "summary": "Isla noroccidental de Canarias conocida como 'La Isla Bonita' por sus bosques verdes y su espectacular relieve volcánico.",
+    "history": "Fue un importante puerto azucarero y comercial hacia América desde el siglo XVI.",
+    "curiosity": "En su cumbre del Roque de los Muchachos están algunos de los telescopios astronómicos más avanzados del mundo."
+  },
+  "la_gomera": {
+    "summary": "Isla circular y montañosa de Canarias con profundos barrancos y bosques milenarios de laurisilva.",
+    "history": "Fue la última escala de Cristóbal Colón en 1492 antes de cruzar el océano Atlántico.",
+    "curiosity": "El Silbo Gomero es un lenguaje silbado único en el mundo capaz de escucharse a kilómetros de distancia."
+  },
+  "el_hierro": {
+    "summary": "La isla más occidental y meridional de España, en el archipiélago canario, declarada Reserva de la Biosfera.",
+    "history": "Durante siglos, hasta el siglo XIX, los navegantes europeos usaron su Punta de Orchilla como el Meridiano Cero del mundo.",
+    "curiosity": "Es pionera mundial en autoabastecerse con energías renovables gracias a su central hidroeólica."
+  },
+  "pn_sierra_nevada": {
+    "summary": "El Parque Nacional más extenso de España, situado entre Granada y Almería, con las cumbres más altas de la Península.",
+    "history": "Declarado Parque Nacional en 1999, protege ecosistemas únicos desde los valles mediterráneos hasta los 3.479 metros del Mulhacén.",
+    "curiosity": "Alberga más de 60 especies de plantas exclusivas que no crecen en ningún otro lugar del planeta."
+  },
+  "taburiente": {
+    "summary": "Parque Nacional situado en el centro de la isla de La Palma (Canarias), formado por un gigantesco cráter erosivo de 8 km de diámetro.",
+    "history": "Declarado en 1954, fue el último refugio de los antiguos habitantes prehispánicos de la isla (los benahoaritas).",
+    "curiosity": "En su interior brota la Cascada de Colores, teñida de amarillo y naranja por el hierro del agua."
+  },
+  "guadarrama": {
+    "summary": "Parque Nacional de alta montaña situado entre Madrid y Segovia, en el corazón del Sistema Central.",
+    "history": "Declarado en 2013, sus pinares y cumbres como Peñalara inspiraron a pintores, escritores y montañeros durante siglos.",
+    "curiosity": "Es el Parque Nacional más cercano a la capital de España y alberga lagunas de origen glaciar."
+  },
+  "cabaneros": {
+    "summary": "Parque Nacional situado entre Ciudad Real y Toledo que protege uno de los mejores bosques mediterráneos de Europa.",
+    "history": "Se salvó de convertirse en campo de tiro gracias a la movilización ciudadana y fue declarado Parque Nacional en 1995.",
+    "curiosity": "Es conocido como el 'Serengueti español' por sus grandes llanuras (rañas) llenas de ciervos."
+  },
+  "islas_atlanticas": {
+    "summary": "Parque Nacional marítimo-terrestre de Galicia formado por los archipiélagos de Cíes, Ons, Sálvora y Cortegada.",
+    "history": "Declarado en 2002, sus islas sirvieron de refugio a monjes medievales y marineros en las Rías Baixas.",
+    "curiosity": "La playa de Rodas en las Islas Cíes fue elegida por la prensa internacional como la mejor playa del mundo."
+  },
+  "cabrera": {
+    "summary": "Parque Nacional marítimo-terrestre formado por un pequeño archipiélago al sur de Mallorca (Islas Baleares).",
+    "history": "Declarado en 1991, su castillo del siglo XIV vigilaba el paso de barcos y piratas en el Mediterráneo.",
+    "curiosity": "Más del 85 % de su superficie es mar protegido con aguas cristalinas y praderas de posidonia."
+  },
+  "sierra_nieves": {
+    "summary": "El Parque Nacional más joven de España (declarado en 2021), situado en las montañas de la provincia de Málaga.",
+    "history": "Su nombre viene de los antiguos pozos de nieve donde se guardaba el hielo del invierno para llevarlo a la costa en verano.",
+    "curiosity": "Protege los mayores bosques de pinsapos del mundo, un abeto único que sobrevive desde la última glaciación."
   }
 }

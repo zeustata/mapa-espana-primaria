@@ -464,3 +464,10 @@
 ## Hito v0.9.83 (build 101 · 2026-12-07) — Fix Crítico Examen Final (Comodín 50 % + Anti-Colisión de IDs)
 - **Corrección de capa en Examen Final (`MainActivity.java` → `btnHint.setOnClickListener`):** eliminada la llamada errónea a `buildExamPool(qCount)` al pulsar el botón **Comodín 50 %**, que vaciaba `examItemCats` a mitad de partida y hacía que las preguntas siguientes (p. ej. una provincia como *Málaga*) cayeran al tema por defecto `0` (**Comunidad Autónoma**) con la capa de mapa equivocada.
 - **Blindaje anti-colisión (`MainActivity.java` → `examItemCats`):** migrado `examItemCats` de `HashMap<String, Integer>` a `IdentityHashMap<RegionItem, Integer>` para evitar cualquier cruce de categorías si dos temas distintos comparten el mismo `id` en un mismo examen.
+
+
+
+## Hito v0.9.84 (build 102 · 2026-12-08) — Refactorización Limpia, Fix Fuga de Audio y 100 % Fichas + Audios Ximena en España
+- **Desacoplamiento de `MainActivity.java`:** extraídos `FactsManager.java` (gestor de fichas «📖 Saber más» y ciclo de vida de `MediaPlayer`) y `ProfileStore.java` (perfiles familiares y récords offline), reduciendo `MainActivity.java` en ~200 líneas.
+- **Fix fuga de audio en segundo plano (`MainActivity.java` → `onPause` / `onDestroy`):** añadido `factsManager.stopAudio()` para detener y liberar la narración automáticamente al bloquear el móvil o cambiar de app.
+- **Cobertura 100 % en España (`assets/spain_facts.json` + `assets/facts_audio/*.ogg`):** añadidas las **111 fichas nuevas** de Geografía, Historia y Curiosidades y generadas sus **111 narraciones neuronales con Ximena (`es-ES-XimenaNeural`)** en OGG Vorbis mono ligero, alcanzando **165 claves únicas / 176 de 176 elementos (100 %)** cubiertos en los 8 temas nacionales.
