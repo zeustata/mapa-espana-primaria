@@ -119,6 +119,26 @@ public final class EcosystemSpec {
         );
     }
 
+    public static EcosystemSpec regionalInterior(String id, String name, int flagRes, String baseLabel) {
+        String dir = "worlds/" + id + "/";
+        return new EcosystemSpec(
+                id,
+                name,
+                "ccaa_" + id + "_",
+                flagRes,
+                false,
+                true,
+                dir + "comarcas.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, baseLabel, dir + "comarcas.json", "poly"),
+                        new TopicDef(2, "Ríos", dir + "rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
+                )
+        );
+    }
+
     public static EcosystemSpec forWorld(String worldId) {
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
         if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
@@ -128,6 +148,13 @@ public final class EcosystemSpec {
         if (GeoDimension.WORLD_VALENCIA.equals(worldId)) return regionalComarcas("valencia", "Comunitat Valenciana", R.drawable.ic_flag_valencia, "Cabos y Golfos");
         if (GeoDimension.WORLD_ANDALUCIA.equals(worldId)) return regionalComarcas("andalucia", "Andalucía", R.drawable.ic_flag_andalucia, "Cabos y Golfos");
         if (GeoDimension.WORLD_MURCIA.equals(worldId)) return regionalComarcas("murcia", "Región de Murcia", R.drawable.ic_flag_murcia, "Cabos y Bahías");
+        if (GeoDimension.WORLD_ARAGON.equals(worldId)) return regionalInterior("aragon", "Aragón", R.drawable.ic_flag_aragon, "Comarcas");
+        if (GeoDimension.WORLD_NAVARRA.equals(worldId)) return regionalInterior("navarra", "Navarra", R.drawable.ic_flag_navarra, "Merindades");
+        if (GeoDimension.WORLD_RIOJA.equals(worldId)) return regionalInterior("rioja", "La Rioja", R.drawable.ic_flag_rioja, "Comarcas");
+        if (GeoDimension.WORLD_MADRID.equals(worldId)) return regionalInterior("madrid", "Comunidad de Madrid", R.drawable.ic_flag_madrid, "Comarcas");
+        if (GeoDimension.WORLD_EXTREMADURA.equals(worldId)) return regionalInterior("extremadura", "Extremadura", R.drawable.ic_flag_extremadura, "Comarcas");
+        if (GeoDimension.WORLD_CASTILLA_MANCHA.equals(worldId)) return regionalInterior("castilla_mancha", "Castilla-La Mancha", R.drawable.ic_flag_castilla_mancha, "Comarcas");
+        if (GeoDimension.WORLD_CASTILLA_LEON.equals(worldId)) return regionalInterior("castilla_leon", "Castilla y León", R.drawable.ic_flag_castilla_leon, "Comarcas");
         return spain();
     }
 

@@ -401,6 +401,10 @@ public class MainActivity extends AppCompatActivity {
                     b.setVisibility(View.VISIBLE);
                     b.setText("⛰️ Cordilleras");
                 } else if (cat == 4) {
+                    if (!activeSpec.hasCoast) {
+                        b.setVisibility(View.GONE);
+                        continue;
+                    }
                     b.setVisibility(View.VISIBLE);
                     b.setText("⚓ " + activeSpec.getCoastLabel());
                 } else if (cat == 6) {
@@ -2075,7 +2079,7 @@ public class MainActivity extends AppCompatActivity {
             examLayerCache.put(4, coasts);
             examLayerCache.put(6, peaks);
 
-            int[] cats = {0, 2, 3, 4, 6};
+            int[] cats = spec.hasCoast ? new int[]{0, 2, 3, 4, 6} : new int[]{0, 2, 3, 6};
             List<RegionItem> pool = new ArrayList<>();
             for (int cat : cats) {
                 List<RegionItem> src = new ArrayList<>(cat == 0 ? baseItems : examLayerCache.get(cat));

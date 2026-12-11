@@ -567,6 +567,13 @@
 - **Unificación de 5 parejas divididas (`assets/worlds/valencia/comarcas.json`):** fusionadas *L'Horta Oest + L'Horta Sud* en **`L'Horta Sud`** (conforme a la supresión oficial de 2023), *Alzira + Carlet* en **`La Ribera Alta`**, *Este + Ontinyent* en **`La Vall d'Albaida`**, *Requena + Utiel* en **`La Plana de Utiel-Requena`** y *Baix Maestrat + Vinaròs* en **`El Baix Maestrat`** (30 comarcas limpias sin subdivisiones artificiales).
 
 
+## Hito v0.9.98 (build 116 · 2026-12-11) — 7 CCAA del Interior Desbloqueadas (Aragón, Navarra, La Rioja, Madrid, Extremadura, Castilla-La Mancha y Castilla y León)
+- **Soporte `hasCoast = false` (`EcosystemSpec.java`, `MainActivity.java`):** las Comunidades del interior ocultan automáticamente la capa de costa (`⚓ Cabos`) tanto en el selector de temas como en el Examen Final.
+- **7 nuevas CCAA completas (15 de 19 activas) con bandera oficial vectorial + vecinos reales (`neighbors.json`) y toponimia limpia:**
+  - **Aragón** (33 comarcas oficiales IGN, 3 niveles), **Navarra** (5 merindades oficiales IGN), **La Rioja** (10 comarcas), **Comunidad de Madrid** (11 comarcas), **Extremadura** (15 comarcas), **Castilla-La Mancha** (43 comarcas, 3 niveles) y **Castilla y León** (103 comarcas, 3 niveles).
+- **Auditoría general 15/15 superada:** `0` polígonos vacíos, `0` coordenadas fuera de pantalla y vecinos reales en todas las CCAA.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
