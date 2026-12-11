@@ -628,7 +628,7 @@ public class MainActivity extends AppCompatActivity {
         if (tvTitle != null) {
             tvTitle.setText(isCommunity
                     ? "⭐ Mi Comunidad · Elige tu territorio"
-                    : "🌍 Mi Mundo · Próximamente");
+                    : "🌍 Mi Mundo · Elige tu continente");
         }
         grid.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
@@ -666,13 +666,15 @@ public class MainActivity extends AppCompatActivity {
             b.setAlpha(it.ready ? 1.0f : 0.72f);
             attachAliveTouch(b);
             b.setOnClickListener(v -> {
-                if (it.ready && isCommunity) {
+                if (it.ready) {
                     overlay.setVisibility(View.GONE);
-                    homeCommunityId = it.id;
-                    ExplorerProfile active = getActiveProfile();
-                    if (active != null) {
-                        active.homeCommunityId = it.id;
-                        saveProfiles();
+                    if (isCommunity) {
+                        homeCommunityId = it.id;
+                        ExplorerProfile active = getActiveProfile();
+                        if (active != null) {
+                            active.homeCommunityId = it.id;
+                            saveProfiles();
+                        }
                     }
                     enterWorld(it.id);
                 } else {
