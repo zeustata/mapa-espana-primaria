@@ -555,6 +555,14 @@
 - **Contexto terrestre real (`neighbors.json` en las 6 CCAA):** generados los territorios limítrofes reales desde `esp_com_99.gpkg` (incluido el enclave del **Condado de Treviño / Burgos** en medio de Álava, Navarra, Cantabria, La Rioja, etc.), eliminando cualquier hueco con mar interior.
 
 
+## Hito v0.9.96 (build 114 · 2026-12-11) — Auditoría Pedagógica: Comarcas Reales en Murcia (9), Cantabria (12), C. Valenciana (35) y País Vasco (3 Territorios)
+- **Eliminación de etiquetas agrarias de 1999 (`comarcas_ganaderas.gpkg` + normalización toponímica):**
+  - **Región de Murcia (9 comarcas reales):** *Altiplano, Noroeste, Río Mula, Huerta de Murcia, Bajo Guadalentín, Alto Guadalentín, Fuente Álamo - Mazarrón, Campo de Cartagena y Mar Menor* (eliminados *«Río Segura»*, *«Centro»* y *«Nordeste»*).
+  - **Cantabria (12 comarcas/valles reales):** *Liébana, Campoo, Santander, Besaya, Costa Occidental, Saja-Nansa, Valle de Buelna, Valle de Toranzo, Valles Pasiegos, Trasmiera, Asón-Agüera y Costa Oriental*.
+  - **Comunitat Valenciana (35 comarcas reales en 3 niveles):** toponimia oficial limpia (corregidos acentos y codificación).
+  - **País Vasco (3 Territorios Históricos oficiales):** *Álava (Araba), Bizkaia (Vizcaya) y Gipuzkoa (Guipúzcoa)*.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
