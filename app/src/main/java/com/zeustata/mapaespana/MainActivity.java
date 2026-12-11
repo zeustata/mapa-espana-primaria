@@ -1241,7 +1241,17 @@ public class MainActivity extends AppCompatActivity {
             mapView.clearEliminated();
             mapView.setActiveCcaaFilter(selectedCcaaFilter);
             tvPromptSub.setVisibility(View.GONE);
-            mapView.setMutedPlayIds(null);
+            if (isRegionalWorld() && categoryMode == 0 && difficultyLevel < 2) {
+                java.util.Set<String> activeIds = new java.util.HashSet<>();
+                for (RegionItem r : activeRegions) activeIds.add(r.id);
+                java.util.Set<String> muted = new java.util.HashSet<>();
+                for (RegionItem r : allRegions) {
+                    if (!activeIds.contains(r.id)) muted.add(r.id);
+                }
+                mapView.setMutedPlayIds(muted);
+            } else {
+                mapView.setMutedPlayIds(null);
+            }
             tvPromptLabel.setText("MODO EXPLORAR");
             if (categoryMode == 2) {
                 tvPromptMain.setText("Toca cualquier Río");

@@ -534,6 +534,11 @@
   - **Experto (1.º–3.º ESO):** las **53 comarcas oficiales** completas, con atenuación visual de las no activas al jugar en Básico/Normal e integración directa en el Examen Final de Galicia.
 
 
+## Hito v0.9.93 (build 111 · 2026-12-11) — Fix Niveles y Etiquetas con Zoom en Concejos (Asturias) y Comarcas (Galicia)
+- **Atenuación coherente en Explorar y Jugar (`MainActivity.java` → `setMode`):** aplicado `mapView.setMutedPlayIds(muted)` también en **Modo Explorar** para Concejos de Asturias y Comarcas de Galicia cuando `difficultyLevel < 2` (Básico y Normal).
+- **Respeto estricto de nivel al hacer zoom (`SpainMapView.java`):** sustituido el filtro fijo `!"basic".equals(item.ccaa) && userScale < 1.35f` por `if (mutedPlayIds.contains(item.id)) continue;`, evitando que aparezcan etiquetas fuera de nivel al hacer zoom en Básico y mostrando directamente las etiquetas activas de Normal y Experto.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

@@ -1465,7 +1465,7 @@ public class SpainMapView extends View {
                         || "alava".equals(item.id) || "las_palmas".equals(item.id)
                         || "sc_tenerife".equals(item.id);
                 if (showLabels || solvedIds.contains(item.id)) {
-                    if (!spainDecorations && !"basic".equals(item.ccaa) && userScale < 1.35f && !solvedIds.contains(item.id)) {
+                    if (mutedPlayIds.contains(item.id)) {
                         continue;
                     }
                     if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
