@@ -98,29 +98,49 @@ public final class EcosystemSpec {
         );
     }
 
-    public static EcosystemSpec galiciaTemplate() {
+    public static EcosystemSpec regionalComarcas(String id, String name, int flagRes, String coastLabel) {
+        String dir = "worlds/" + id + "/";
         return new EcosystemSpec(
-                "galicia",
-                "Galicia",
-                "ccaa_galicia_",
-                R.drawable.ic_flag_galicia,
+                id,
+                name,
+                "ccaa_" + id + "_",
+                flagRes,
                 true,
                 true,
-                "worlds/galicia/comarcas.json",
-                "worlds/galicia/neighbors.json",
+                dir + "comarcas.json",
+                dir + "neighbors.json",
                 Arrays.asList(
-                        new TopicDef(0, "Comarcas", "worlds/galicia/comarcas.json", "poly"),
-                        new TopicDef(2, "Ríos", "worlds/galicia/rivers.json", "river"),
-                        new TopicDef(3, "Cordilleras", "worlds/galicia/mountains.json", "mountain"),
-                        new TopicDef(4, "Cabos y Rías", "worlds/galicia/coasts.json", "coast"),
-                        new TopicDef(6, "Picos", "worlds/galicia/peaks.json", "peak")
+                        new TopicDef(0, "Comarcas", dir + "comarcas.json", "poly"),
+                        new TopicDef(2, "Ríos", dir + "rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
+                        new TopicDef(4, coastLabel, dir + "coasts.json", "coast"),
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
                 )
         );
     }
 
     public static EcosystemSpec forWorld(String worldId) {
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
-        if (GeoDimension.WORLD_GALICIA.equals(worldId)) return galiciaTemplate();
+        if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
+        if (GeoDimension.WORLD_CANTABRIA.equals(worldId)) return regionalComarcas("cantabria", "Cantabria", R.drawable.ic_flag_cantabria, "Cabos y Bahías");
+        if (GeoDimension.WORLD_PAIS_VASCO.equals(worldId)) return regionalComarcas("pais_vasco", "País Vasco", R.drawable.ic_flag_pais_vasco, "Cabos y Rías");
+        if (GeoDimension.WORLD_CATALUNA.equals(worldId)) return regionalComarcas("cataluna", "Cataluña", R.drawable.ic_flag_cataluna, "Cabos y Golfos");
+        if (GeoDimension.WORLD_VALENCIA.equals(worldId)) return regionalComarcas("valencia", "Comunitat Valenciana", R.drawable.ic_flag_valencia, "Cabos y Golfos");
+        if (GeoDimension.WORLD_ANDALUCIA.equals(worldId)) return regionalComarcas("andalucia", "Andalucía", R.drawable.ic_flag_andalucia, "Cabos y Golfos");
+        if (GeoDimension.WORLD_MURCIA.equals(worldId)) return regionalComarcas("murcia", "Región de Murcia", R.drawable.ic_flag_murcia, "Cabos y Bahías");
         return spain();
+    }
+
+    public String getBaseLabel() {
+        return topics != null && !topics.isEmpty() ? topics.get(0).label : "Comarcas";
+    }
+
+    public String getCoastLabel() {
+        if (topics != null) {
+            for (TopicDef t : topics) {
+                if (t.topicIndex == 4) return t.label;
+            }
+        }
+        return "Cabos";
     }
 }

@@ -539,6 +539,17 @@
 - **Respeto estricto de nivel al hacer zoom (`SpainMapView.java`):** sustituido el filtro fijo `!"basic".equals(item.ccaa) && userScale < 1.35f` por `if (mutedPlayIds.contains(item.id)) continue;`, evitando que aparezcan etiquetas fuera de nivel al hacer zoom en Básico y mostrando directamente las etiquetas activas de Normal y Experto.
 
 
+## Hito v0.9.94 (build 112 · 2026-12-11) — 6 Nuevas CCAA Desbloqueadas (Cantabria, País Vasco, Cataluña, C. Valenciana, Andalucía y Murcia) + Motor 100 % Dinámico
+- **Cartografía oficial 100 % offline (`assets/worlds/<id>/`, fuentes abiertas IGN/INE `comarcas_ign.gpkg` y `esp_com_99.gpkg`):**
+  - **Cantabria:** 6 comarcas, 8 ríos, 6 sierras, 8 picos, 8 cabos/bahías + `ic_flag_cantabria.xml`.
+  - **País Vasco:** 7 comarcas, 8 ríos, 6 sierras, 8 picos, 8 cabos/rías + `ic_flag_pais_vasco.xml`.
+  - **Cataluña:** 42 comarcas (3 niveles), 10 ríos, 8 sierras, 10 picos, 8 cabos/golfos + `ic_flag_cataluna.xml`.
+  - **Comunitat Valenciana:** 25 comarcas (3 niveles), 8 ríos, 6 sierras, 8 picos, 8 cabos/golfos + `ic_flag_valencia.xml`.
+  - **Andalucía:** 62 comarcas (3 niveles), 10 ríos, 8 sierras, 10 picos, 8 cabos/golfos + `ic_flag_andalucia.xml`.
+  - **Región de Murcia:** 6 comarcas, 6 ríos, 6 sierras, 8 picos, 8 cabos/bahías + `ic_flag_murcia.xml`.
+- **Motor 100 % dinámico (`EcosystemSpec.java`, `GeoDimension.java`, `MainActivity.java`):** eliminadas las ramas específicas por comunidad; `MainActivity` lee dinámicamente etiquetas, contadores de dificultad, bandera, ranking `ccaa_<id>_*` y Examen Final para las **8 CCAA activas** (*Asturias, Galicia, Cantabria, País Vasco, Cataluña, Comunitat Valenciana, Andalucía y Región de Murcia*).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

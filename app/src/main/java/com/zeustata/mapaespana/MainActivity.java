@@ -382,7 +382,7 @@ public class MainActivity extends AppCompatActivity {
         View card = findViewById(R.id.topic_overlay_card);
         if (overlay == null) return;
         boolean regional = isRegionalWorld();
-        boolean gal = isGaliciaWorld();
+        EcosystemSpec activeSpec = getActiveSpec();
         int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts, R.id.btn_pick_peaks, R.id.btn_pick_islands, R.id.btn_pick_exam, R.id.btn_pick_parks};
         int[] btnCats = {0, 1, 2, 3, 4, 6, 7, 8, 9};
         String[] spainLabels = {"🗺️ Comunidades", "📍 Provincias", "🌊 Ríos", "⛰️ Cordilleras", "⚓ Cabos y Golfos", "🏔️ Picos", "🏝️ Islas", "🎓 Examen Final · Reto Mixto Nacional", "🌲 Parques Nac."};
@@ -393,7 +393,7 @@ public class MainActivity extends AppCompatActivity {
             if (regional) {
                 if (cat == 0) {
                     b.setVisibility(View.VISIBLE);
-                    b.setText(gal ? "🏛️ Comarcas" : "🏛️ Concejos");
+                    b.setText("🏛️ " + activeSpec.getBaseLabel());
                 } else if (cat == 2) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🌊 Ríos");
@@ -402,13 +402,13 @@ public class MainActivity extends AppCompatActivity {
                     b.setText("⛰️ Cordilleras");
                 } else if (cat == 4) {
                     b.setVisibility(View.VISIBLE);
-                    b.setText(gal ? "⚓ Cabos y Rías" : "⚓ Cabos");
+                    b.setText("⚓ " + activeSpec.getCoastLabel());
                 } else if (cat == 6) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🏔️ Picos");
                 } else if (cat == 8) {
                     b.setVisibility(View.VISIBLE);
-                    b.setText(gal ? "🎓 Examen Final · Galicia" : "🎓 Examen Final · Asturias");
+                    b.setText("🎓 Examen Final · " + activeSpec.name);
                 } else {
                     b.setVisibility(View.GONE);
                     continue;
@@ -580,7 +580,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isRegionalWorld() {
-        return isAsturiasWorld() || isGaliciaWorld();
+        return !GeoDimension.WORLD_SPAIN.equals(activeWorldId);
     }
 
     private EcosystemSpec getActiveSpec() {
@@ -737,9 +737,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         String[] topicTitles = regional
-                ? (gal
-                    ? new String[]{"Comarcas", "Comarcas", "Ríos", "Cordilleras", "Cabos y Rías", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"}
-                    : new String[]{"Concejos", "Concejos", "Ríos", "Cordilleras", "Cabos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"})
+                ? new String[]{getActiveSpec().getBaseLabel(), getActiveSpec().getBaseLabel(), "Ríos", "Cordilleras", getActiveSpec().getCoastLabel(), "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"}
                 : new String[]{"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques Nacionales"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
@@ -956,19 +954,30 @@ public class MainActivity extends AppCompatActivity {
         final String[] labels;
         if (isRegionalWorld()) {
             if (categoryMode == 0) {
-                labels = isGaliciaWorld()
-                        ? new String[]{"Básico · 3.º–4.º Primaria (16 comarcas)", "Normal · 5.º–6.º Primaria (29 comarcas)", "Experto · 1.º–3.º ESO (53 comarcas)"}
-                        : new String[]{"Básico · 3.º–4.º Primaria (16 concejos)", "Normal · 5.º–6.º Primaria (36 concejos)", "Experto · 1.º–3.º ESO (78 concejos)"};
+                int bCnt = 0, nCnt = 0;
+                for (RegionItem r : allRegions) {
+                    if ("basic".equals(r.ccaa)) { bCnt++; nCnt++; }
+                    else if ("normal".equals(r.ccaa)) { nCnt++; }
+                }
+                String u = getActiveSpec().getBaseLabel().toLowerCase();
+                labels = new String[]{
+                        "Básico · 3.º–4.º Primaria (" + bCnt + " " + u + ")",
+                        "Normal · 5.º–6.º Primaria (" + nCnt + " " + u + ")",
+                        "Experto · 1.º–3.º ESO (" + allRegions.size() + " " + u + ")"
+                };
             } else if (categoryMode == 2) {
-                labels = new String[]{"Básico · 3.º–4.º Primaria (6 ríos)", "Normal · 5.º–6.º Primaria (10 ríos)", "Experto · 1.º–3.º ESO (14 ríos)"};
+                int t = allRegions.size();
+                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(6, t) + " ríos)", "Normal · 5.º–6.º Primaria (" + Math.min(10, t) + " ríos)", "Experto · 1.º–3.º ESO (" + t + " ríos)"};
             } else if (categoryMode == 3) {
-                labels = new String[]{"Básico · 3.º–4.º Primaria (5 cordilleras)", "Normal · 5.º–6.º Primaria (8 cordilleras)", "Experto · 1.º–3.º ESO (10 cordilleras)"};
+                int t = allRegions.size();
+                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(5, t) + " cordilleras)", "Normal · 5.º–6.º Primaria (" + Math.min(8, t) + " cordilleras)", "Experto · 1.º–3.º ESO (" + t + " cordilleras)"};
             } else if (categoryMode == 4) {
-                labels = isGaliciaWorld()
-                        ? new String[]{"Básico · 3.º–4.º Primaria (5 cabos/rías)", "Normal · 5.º–6.º Primaria (8 cabos/rías)", "Experto · 1.º–3.º ESO (12 cabos/rías)"}
-                        : new String[]{"Básico · 3.º–4.º Primaria (5 cabos)", "Normal · 5.º–6.º Primaria (8 cabos)", "Experto · 1.º–3.º ESO (10 cabos)"};
+                int t = allRegions.size();
+                String cl = getActiveSpec().getCoastLabel().toLowerCase();
+                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(5, t) + " " + cl + ")", "Normal · 5.º–6.º Primaria (" + Math.min(8, t) + " " + cl + ")", "Experto · 1.º–3.º ESO (" + t + " " + cl + ")"};
             } else if (categoryMode == 6) {
-                labels = new String[]{"Básico · 3.º–4.º Primaria (6 picos)", "Normal · 5.º–6.º Primaria (9 picos)", "Experto · 1.º–3.º ESO (12 picos)"};
+                int t = allRegions.size();
+                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(6, t) + " picos)", "Normal · 5.º–6.º Primaria (" + Math.min(9, t) + " picos)", "Experto · 1.º–3.º ESO (" + t + " picos)"};
             } else {
                 labels = new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"};
             }
@@ -1260,7 +1269,7 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier Cordillera");
                 tvPromptSub.setText("Pulsa sobre un sistema montañoso para ver su nombre y pico más alto.");
             } else if (categoryMode == 4) {
-                tvPromptMain.setText(isGaliciaWorld() ? "Toca cualquier Cabo o Ría" : (isAsturiasWorld() ? "Toca cualquier Cabo" : "Toca cualquier Cabo o Golfo"));
+                tvPromptMain.setText(isRegionalWorld() ? "Toca cualquier punto de " + getActiveSpec().getCoastLabel() : "Toca cualquier Cabo o Golfo");
                 tvPromptSub.setText("Pulsa en la costa para ver su nombre.");
             } else if (categoryMode == 6) {
                 tvPromptMain.setText("Toca cualquier Pico");
@@ -1286,7 +1295,7 @@ public class MainActivity extends AppCompatActivity {
                 if (isAsturiasWorld()) {
                     tvPromptMain.setText("Toca cualquier Concejo");
                     tvPromptSub.setText("Pulsa en el mapa para ver el nombre del concejo.");
-                } else if (isGaliciaWorld()) {
+                } else if (isRegionalWorld()) {
                     tvPromptMain.setText("Toca cualquier Comarca");
                     tvPromptSub.setText("Pulsa en el mapa para ver el nombre de la comarca y su provincia.");
                 } else {

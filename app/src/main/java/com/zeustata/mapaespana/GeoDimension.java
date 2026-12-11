@@ -14,6 +14,12 @@ public final class GeoDimension {
     public static final String WORLD_SPAIN = "spain";
     public static final String WORLD_ASTURIAS = "asturias";
     public static final String WORLD_GALICIA = "galicia";
+    public static final String WORLD_CANTABRIA = "cantabria";
+    public static final String WORLD_PAIS_VASCO = "pais_vasco";
+    public static final String WORLD_CATALUNA = "cataluna";
+    public static final String WORLD_VALENCIA = "valencia";
+    public static final String WORLD_ANDALUCIA = "andalucia";
+    public static final String WORLD_MURCIA = "murcia";
 
     public static final class DimensionItem {
         public final String id;
@@ -39,22 +45,22 @@ public final class GeoDimension {
     public static List<DimensionItem> getCommunities() {
         return Arrays.asList(
                 new DimensionItem("asturias", "Principado de Asturias", "78 concejos, cordilleras, ríos y cabos", "🟦", R.drawable.ic_flag_asturias, true),
-                new DimensionItem("andalucia", "Andalucía", "8 provincias · Próximamente", "🟩", 0, false),
+                new DimensionItem("andalucia", "Andalucía", "62 comarcas, ríos, sierras y costa", "🟩", R.drawable.ic_flag_andalucia, true),
                 new DimensionItem("aragon", "Aragón", "3 provincias · Próximamente", "🟨", 0, false),
                 new DimensionItem("baleares", "Islas Baleares", "Archipiélago · Próximamente", "🟪", 0, false),
                 new DimensionItem("canarias", "Islas Canarias", "8 islas · Próximamente", "🟦", 0, false),
-                new DimensionItem("cantabria", "Cantabria", "Comarcas y costa · Próximamente", "⬜", 0, false),
+                new DimensionItem("cantabria", "Cantabria", "Comarcas, ríos, Picos y costa", "⬜", R.drawable.ic_flag_cantabria, true),
                 new DimensionItem("castilla_leon", "Castilla y León", "9 provincias · Próximamente", "🟥", 0, false),
                 new DimensionItem("castilla_mancha", "Castilla-La Mancha", "5 provincias · Próximamente", "🟥", 0, false),
-                new DimensionItem("cataluna", "Cataluña", "4 provincias · Próximamente", "🟨", 0, false),
+                new DimensionItem("cataluna", "Cataluña", "42 comarcas, Pirineos, ríos y costa", "🟨", R.drawable.ic_flag_cataluna, true),
                 new DimensionItem("extremadura", "Extremadura", "2 provincias · Próximamente", "🟩", 0, false),
                 new DimensionItem("galicia", "Galicia", "53 comarcas, rías, ríos y sierras", "🟦", R.drawable.ic_flag_galicia, true),
                 new DimensionItem("madrid", "Comunidad de Madrid", "Comarcas y sierra · Próximamente", "🟥", 0, false),
-                new DimensionItem("murcia", "Región de Murcia", "Comarcas y costa · Próximamente", "🟥", 0, false),
+                new DimensionItem("murcia", "Región de Murcia", "Comarcas, Segura, sierras y costa", "🟥", R.drawable.ic_flag_murcia, true),
                 new DimensionItem("navarra", "Comunidad Foral de Navarra", "Merindades y Pirineos · Próximamente", "🟥", 0, false),
-                new DimensionItem("pais_vasco", "País Vasco", "3 territorios · Próximamente", "🟩", 0, false),
+                new DimensionItem("pais_vasco", "País Vasco", "Comarcas, montes, ríos y costa", "🟩", R.drawable.ic_flag_pais_vasco, true),
                 new DimensionItem("rioja", "La Rioja", "Valle del Ebro y sierras · Próximamente", "🟥", 0, false),
-                new DimensionItem("valencia", "Comunitat Valenciana", "3 provincias · Próximamente", "🟨", 0, false),
+                new DimensionItem("valencia", "Comunitat Valenciana", "25 comarcas, ríos, sierras y costa", "🟨", R.drawable.ic_flag_valencia, true),
                 new DimensionItem("ceuta", "Ceuta", "Ciudad Autónoma · Próximamente", "⬛", 0, false),
                 new DimensionItem("melilla", "Melilla", "Ciudad Autónoma · Próximamente", "🟦", 0, false)
         );
