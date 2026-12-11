@@ -139,6 +139,43 @@ public final class EcosystemSpec {
         );
     }
 
+    public static EcosystemSpec regionalArchipelago(String id, String name, int flagRes, String coastLabel) {
+        String dir = "worlds/" + id + "/";
+        return new EcosystemSpec(
+                id,
+                name,
+                "ccaa_" + id + "_",
+                flagRes,
+                true,
+                true,
+                dir + "comarcas.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, "Islas", dir + "comarcas.json", "poly"),
+                        new TopicDef(3, "Sierras", dir + "mountains.json", "mountain"),
+                        new TopicDef(4, coastLabel, dir + "coasts.json", "coast"),
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
+                )
+        );
+    }
+
+    public static EcosystemSpec regionalCity(String id, String name, int flagRes) {
+        String dir = "worlds/" + id + "/";
+        return new EcosystemSpec(
+                id,
+                name,
+                "ccaa_" + id + "_",
+                flagRes,
+                true,
+                true,
+                dir + "comarcas.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(4, "Lugares Emblemáticos", dir + "coasts.json", "coast")
+                )
+        );
+    }
+
     public static EcosystemSpec forWorld(String worldId) {
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
         if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
@@ -155,7 +192,24 @@ public final class EcosystemSpec {
         if (GeoDimension.WORLD_EXTREMADURA.equals(worldId)) return regionalInterior("extremadura", "Extremadura", R.drawable.ic_flag_extremadura, "Comarcas");
         if (GeoDimension.WORLD_CASTILLA_MANCHA.equals(worldId)) return regionalInterior("castilla_mancha", "Castilla-La Mancha", R.drawable.ic_flag_castilla_mancha, "Comarcas");
         if (GeoDimension.WORLD_CASTILLA_LEON.equals(worldId)) return regionalInterior("castilla_leon", "Castilla y León", R.drawable.ic_flag_castilla_leon, "Comarcas");
+        if (GeoDimension.WORLD_BALEARES.equals(worldId)) return regionalArchipelago("baleares", "Islas Baleares", R.drawable.ic_flag_baleares, "Cabos y Bahías");
+        if (GeoDimension.WORLD_CANARIAS.equals(worldId)) return regionalArchipelago("canarias", "Islas Canarias", R.drawable.ic_flag_canarias, "Puntas y Cabos");
+        if (GeoDimension.WORLD_CEUTA.equals(worldId)) return regionalCity("ceuta", "Ceuta", R.drawable.ic_flag_ceuta);
+        if (GeoDimension.WORLD_MELILLA.equals(worldId)) return regionalCity("melilla", "Melilla", R.drawable.ic_flag_melilla);
         return spain();
+    }
+
+    public boolean hasTopic(int topicIndex) {
+        if (topics != null) {
+            for (TopicDef t : topics) {
+                if (t.topicIndex == topicIndex) return true;
+            }
+        }
+        return false;
+    }
+
+    public int getDefaultTopicIndex() {
+        return (topics != null && !topics.isEmpty()) ? topics.get(0).topicIndex : 0;
     }
 
     public String getBaseLabel() {

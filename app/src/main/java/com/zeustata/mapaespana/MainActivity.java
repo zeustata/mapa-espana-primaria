@@ -391,26 +391,22 @@ public class MainActivity extends AppCompatActivity {
             MaterialButton b = findViewById(btnIds[i]);
             if (b == null) continue;
             if (regional) {
-                if (cat == 0) {
+                if (cat == 0 && activeSpec.hasTopic(0)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🏛️ " + activeSpec.getBaseLabel());
-                } else if (cat == 2) {
+                } else if (cat == 2 && activeSpec.hasTopic(2)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🌊 Ríos");
-                } else if (cat == 3) {
+                } else if (cat == 3 && activeSpec.hasTopic(3)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("⛰️ Cordilleras");
-                } else if (cat == 4) {
-                    if (!activeSpec.hasCoast) {
-                        b.setVisibility(View.GONE);
-                        continue;
-                    }
+                } else if (cat == 4 && activeSpec.hasTopic(4)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("⚓ " + activeSpec.getCoastLabel());
-                } else if (cat == 6) {
+                } else if (cat == 6 && activeSpec.hasTopic(6)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🏔️ Picos");
-                } else if (cat == 8) {
+                } else if (cat == 8 && activeSpec.topics.size() > 1) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🎓 Examen Final · " + activeSpec.name);
                 } else {
@@ -603,7 +599,7 @@ public class MainActivity extends AppCompatActivity {
             mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         }
         mapView.resetZoom();
-        setCategory(0);
+        setCategory(getActiveSpec().getDefaultTopicIndex());
     }
 
     private void updateDimensionHeader() {
@@ -2099,7 +2095,14 @@ public class MainActivity extends AppCompatActivity {
             examLayerCache.put(4, coasts);
             examLayerCache.put(6, peaks);
 
-            int[] cats = spec.hasCoast ? new int[]{0, 2, 3, 4, 6} : new int[]{0, 2, 3, 6};
+            List<Integer> catList = new ArrayList<>();
+            if (spec.hasTopic(0)) catList.add(0);
+            if (spec.hasTopic(2)) catList.add(2);
+            if (spec.hasTopic(3)) catList.add(3);
+            if (spec.hasTopic(4)) catList.add(4);
+            if (spec.hasTopic(6)) catList.add(6);
+            int[] cats = new int[catList.size()];
+            for (int i = 0; i < catList.size(); i++) cats[i] = catList.get(i);
             List<RegionItem> pool = new ArrayList<>();
             for (int cat : cats) {
                 List<RegionItem> src = new ArrayList<>(cat == 0 ? baseItems : examLayerCache.get(cat));
