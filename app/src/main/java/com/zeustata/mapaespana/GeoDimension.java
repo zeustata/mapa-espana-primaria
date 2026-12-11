@@ -29,6 +29,7 @@ public final class GeoDimension {
     public static final String WORLD_CASTILLA_LEON = "castilla_leon";
     public static final String WORLD_BALEARES = "baleares";
     public static final String WORLD_CANARIAS = "canarias";
+    public static final String WORLD_EUROPE = "europe";
 
     public static final class DimensionItem {
         public final String id;
@@ -75,7 +76,7 @@ public final class GeoDimension {
 
     public static List<DimensionItem> getWorldRegions() {
         return Arrays.asList(
-                new DimensionItem("europe", "Europa", "Países, capitales, ríos y cordilleras · Próximamente", "🇪🇺", R.drawable.ic_flag_europe, false),
+                new DimensionItem("europe", "Europa", "43 países, capitales, ríos y cordilleras", "🇪🇺", R.drawable.ic_flag_europe, true),
                 new DimensionItem("world_continents", "Continentes y Océanos", "Mapamundi físico y político · Próximamente", "🌍", 0, false),
                 new DimensionItem("america", "América", "Países hispanohablantes y relieve · Próximamente", "🌎", 0, false),
                 new DimensionItem("africa", "África", "Países clave, Nilo y Sahara · Próximamente", "🌍", 0, false),

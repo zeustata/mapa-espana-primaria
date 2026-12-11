@@ -443,14 +443,13 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
         if (btnMyWorld != null) {
             btnMyWorld.setVisibility(regional ? View.GONE : View.VISIBLE);
-            btnMyWorld.setAlpha(0.62f);
-            btnMyWorld.setText("🌍 Mi Mundo · Próx.");
+            btnMyWorld.setAlpha(1.0f);
+            btnMyWorld.setText("🌍 Mi Mundo");
             attachAliveTouch(btnMyWorld);
-            btnMyWorld.setOnClickListener(v -> Toast.makeText(
-                    this,
-                    "¡Próximamente! Mi Mundo: Europa y países del currículo con su propia bandera.",
-                    Toast.LENGTH_SHORT
-            ).show());
+            btnMyWorld.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showDimensionPicker(false);
+            });
         }
         MaterialButton btnClose = findViewById(R.id.btn_pick_close);
         if (btnClose != null) {
@@ -752,7 +751,9 @@ public class MainActivity extends AppCompatActivity {
                 R.drawable.ic_mountain_relief
         };
         if (btnAskMode != null) {
-            btnAskMode.setVisibility((!regional && (mode == 0 || mode == 1)) ? View.VISIBLE : View.GONE);
+            boolean showAsk = (!regional && (mode == 0 || mode == 1))
+                    || (GeoDimension.WORLD_EUROPE.equals(activeWorldId) && mode == 0);
+            btnAskMode.setVisibility(showAsk ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
         if (btnExitCommunity != null) {
@@ -1312,7 +1313,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier punto de " + commLabel);
                 tvPromptSub.setText("Pulsa en el mapa para explorar ríos, cabos, montes y ciudades.");
             } else {
-                if (isAsturiasWorld()) {
+                if (GeoDimension.WORLD_EUROPE.equals(activeWorldId)) {
+                    tvPromptMain.setText("Toca cualquier País");
+                    tvPromptSub.setText("Pulsa en el mapa para ver el país y su capital.");
+                } else if (isAsturiasWorld()) {
                     tvPromptMain.setText("Toca cualquier Concejo");
                     tvPromptSub.setText("Pulsa en el mapa para ver el nombre del concejo.");
                 } else if (isRegionalWorld()) {

@@ -589,6 +589,14 @@
 - **Botón `📖 Saber más` inteligente (build 120):** en `⭐ Mi Comunidad` el botón `📖 Saber más` solo se muestra cuando existe una ficha real (incluyendo enlace automático por nombre normalizado a las 168 fichas + audios de Ximena de `spain_facts.json`), ocultándose limpiamente donde no haya ficha propia; además sustituido el contorno de **Tenerife** por 1 polígono único sin raya interior.
 
 
+## 🌍 Hito v1.1.0 (build 121 · 2026-12-11) — Arranque de «🌍 Mi Mundo»: Europa Completa (43 Países y Capitales, Ríos, Cordilleras, Picos y Mares)
+- **Activación del botón `🌍 Mi Mundo` (`MainActivity.java`, `GeoDimension.java`, `EcosystemSpec.java`):** abre el panel *Liquid Glass* con **🇪🇺 Europa ✅** desbloqueada y el resto de continentes preparados con candado (`🔒`).
+- **Cartografía real de Europa (`assets/worlds/europe/`, Natural Earth 50m dominio público, 100 % offline):**
+  - `countries.json` (**43 países europeos con sus capitales oficiales**) en 3 niveles curriculares LOMLOE (**Básico 16 · Normal 30 · Experto 43**) + **conmutador Territorio / Capitales** activo.
+  - `rivers.json` (**14 ríos** en 3 niveles: Básico 6 · Normal 10 · Experto 14), `mountains.json` (**10 cordilleras** en 3 niveles), `peaks.json` (**10 picos** en 3 niveles), `coasts.json` (**12 mares, penínsulas, estrechos e islas** en 3 niveles) y `neighbors.json` (**11 territorios vecinos** de África/Asia en gris de contexto).
+  - Bandera oficial europea (`ic_flag_europe.xml`), **Examen Final de Europa** y ranking propio (`eu_*`).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

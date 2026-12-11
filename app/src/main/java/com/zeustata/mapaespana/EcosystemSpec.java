@@ -176,7 +176,29 @@ public final class EcosystemSpec {
         );
     }
 
+    public static EcosystemSpec europeTemplate() {
+        String dir = "worlds/europe/";
+        return new EcosystemSpec(
+                "europe",
+                "Europa",
+                "eu_",
+                R.drawable.ic_flag_europe,
+                true,
+                true,
+                dir + "countries.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, "Países", dir + "countries.json", "poly"),
+                        new TopicDef(2, "Ríos", dir + "rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
+                        new TopicDef(4, "Mares y Costas", dir + "coasts.json", "coast"),
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
+                )
+        );
+    }
+
     public static EcosystemSpec forWorld(String worldId) {
+        if (GeoDimension.WORLD_EUROPE.equals(worldId)) return europeTemplate();
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
         if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
         if (GeoDimension.WORLD_CANTABRIA.equals(worldId)) return regionalComarcas("cantabria", "Cantabria", R.drawable.ic_flag_cantabria, "Cabos y Bahías");
