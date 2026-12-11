@@ -586,6 +586,7 @@
   - **Islas Baleares:** 5 islas (*Mallorca, Menorca, Ibiza, Formentera, Cabrera*), 4 sierras, 6 picos, 8 cabos/bahías + `ic_flag_baleares.xml`.
   - **Islas Canarias:** 7 islas unificadas (*Tenerife —fusionadas sus 2 mitades en 1 isla—, Gran Canaria, Lanzarote, Fuerteventura, La Palma, La Gomera y El Hierro*), 5 macizos volcánicos, 8 picos/volcanes, 8 puntas/cabos + `ic_flag_canarias.xml`.
 - **Limpieza `⭐ Mi Comunidad`:** retiradas Ceuta y Melilla del selector autonómico (se mantienen en el mapa general de España), dejando las **17 Comunidades Autónomas** al 100 % con bandera oficial vectorial y niveles adaptativos sin repeticiones.
+- **Botón `📖 Saber más` inteligente (build 120):** en `⭐ Mi Comunidad` el botón `📖 Saber más` solo se muestra cuando existe una ficha real (incluyendo enlace automático por nombre normalizado a las 168 fichas + audios de Ximena de `spain_facts.json`), ocultándose limpiamente donde no haya ficha propia; además sustituido el contorno de **Tenerife** por 1 polígono único sin raya interior.
 
 
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)

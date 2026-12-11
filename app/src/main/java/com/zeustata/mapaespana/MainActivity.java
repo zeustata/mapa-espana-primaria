@@ -1438,7 +1438,10 @@ public class MainActivity extends AppCompatActivity {
             soundEffects.playTap();
             mapView.setSelectedId(tapped.id);
             lastExploredItem = tapped;
-            if (btnKnowMore != null) btnKnowMore.setVisibility(View.VISIBLE);
+            if (btnKnowMore != null) {
+                boolean showFactBtn = !isRegionalWorld() || (factsManager != null && factsManager.hasFact(tapped, categoryMode));
+                btnKnowMore.setVisibility(showFactBtn ? View.VISIBLE : View.GONE);
+            }
             if (categoryMode == 2) {
                 tvPromptLabel.setText("RÍO DE ESPAÑA");
                 tvPromptMain.setText(tapped.name);

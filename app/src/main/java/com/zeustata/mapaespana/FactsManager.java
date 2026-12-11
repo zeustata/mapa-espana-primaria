@@ -58,6 +58,49 @@ public final class FactsManager {
         }
     }
 
+    private String normalizeSlug(String raw) {
+        if (raw == null) return "";
+        String n = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        return n;
+    }
+
+    private String findFactKey(SpainMapData.RegionItem item, int categoryMode) {
+        if (item == null) return null;
+        ensureLoaded();
+        String scopedKey = null;
+        if (categoryMode == 2) scopedKey = "river_" + item.id;
+        else if (categoryMode == 3) scopedKey = "mtn_" + item.id;
+        if (scopedKey != null && factsJson.has(scopedKey)) return scopedKey;
+        if (item.id != null && factsJson.has(item.id)) return item.id;
+
+        // Respaldo inteligente por nombre normalizado (para heredar fichas + audio Ximena en Mi Comunidad)
+        String slug = normalizeSlug(item.name);
+        if (slug.isEmpty()) return null;
+        String stripped = slug.replaceFirst("^(rio_|el_|la_|los_|las_|pico_|monte_|cabo_|punta_|sierra_de_|sierra_del_|sierra_)", "");
+        String[] candidates = new String[]{
+                (categoryMode == 2 ? "river_" + slug : null),
+                (categoryMode == 2 ? "river_" + stripped : null),
+                (categoryMode == 3 ? "mtn_" + slug : null),
+                (categoryMode == 3 ? "mtn_" + stripped : null),
+                slug,
+                stripped
+        };
+        for (String c : candidates) {
+            if (c != null && !c.isEmpty() && factsJson.has(c)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasFact(SpainMapData.RegionItem item, int categoryMode) {
+        return findFactKey(item, categoryMode) != null;
+    }
+
     public FactContent resolveFact(SpainMapData.RegionItem item, int categoryMode, String formattedCcaa) {
         ensureLoaded();
         String catBadge = categoryMode == 0 ? "📖 COMUNIDAD AUTÓNOMA"
@@ -73,13 +116,8 @@ public final class FactsManager {
                 ? ((categoryMode == 0 || categoryMode == 1) ? "Capital: " + item.capital : item.capital)
                 : "Geografía de España";
 
-        String factKey = item.id;
-        String scopedKey = null;
-        if (categoryMode == 2) scopedKey = "river_" + item.id;
-        else if (categoryMode == 3) scopedKey = "mtn_" + item.id;
-        if (scopedKey != null && factsJson.has(scopedKey)) {
-            factKey = scopedKey;
-        }
+        String resolvedKey = findFactKey(item, categoryMode);
+        String factKey = (resolvedKey != null) ? resolvedKey : item.id;
 
         JSONObject entry = factsJson.optJSONObject(factKey);
         String summary;
