@@ -85,16 +85,15 @@ public final class EcosystemSpec {
                 "ccaa_asturias_",
                 R.drawable.ic_flag_asturias,
                 true,
-                false,
-                "worlds/asturias/comarcas.json",
+                true,
+                "worlds/asturias/concejos.json",
                 "worlds/asturias/neighbors.json",
                 Arrays.asList(
-                        new TopicDef(0, "Comarcas", "worlds/asturias/comarcas.json", "poly"),
-                        new TopicDef(1, "Concejos clave", "worlds/asturias/concejos.json", "poly"),
+                        new TopicDef(0, "Concejos", "worlds/asturias/concejos.json", "poly"),
                         new TopicDef(2, "Ríos", "worlds/asturias/rivers.json", "river"),
-                        new TopicDef(3, "Picos y Sierras", "worlds/asturias/peaks.json", "peak"),
-                        new TopicDef(4, "Cabos y Rías", "worlds/asturias/coasts.json", "coast"),
-                        new TopicDef(5, "Espacios Nat.", "worlds/asturias/parks.json", "park")
+                        new TopicDef(3, "Cordilleras", "worlds/asturias/mountains.json", "mountain"),
+                        new TopicDef(4, "Cabos", "worlds/asturias/coasts.json", "coast"),
+                        new TopicDef(6, "Picos", "worlds/asturias/peaks.json", "peak")
                 )
         );
     }

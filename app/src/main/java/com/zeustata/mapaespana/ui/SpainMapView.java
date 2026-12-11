@@ -75,6 +75,13 @@ public class SpainMapView extends View {
     private String hintId = null;
     private long hintEndMs = 0L;
     private String activeCcaaFilter = null;
+    private final Set<String> mutedPlayIds = new HashSet<>();
+
+    public void setMutedPlayIds(Set<String> ids) {
+        mutedPlayIds.clear();
+        if (ids != null) mutedPlayIds.addAll(ids);
+        invalidate();
+    }
     private boolean showLabels = true;
     private boolean lastReportedZoomed = false;
     private OnZoomStateListener zoomStateListener;
@@ -307,6 +314,13 @@ public class SpainMapView extends View {
                 return true;
             }
         });
+    }
+
+    private boolean spainDecorations = true;
+
+    public void setSpainDecorations(boolean enabled) {
+        this.spainDecorations = enabled;
+        invalidate();
     }
 
     public void setNeighbors(List<RegionItem> items) {
@@ -918,18 +932,24 @@ public class SpainMapView extends View {
         }
 
         // Topónimos de mares y océanos en cursiva clásica de atlas (sin pisar vecinos ni ríos)
-        canvas.drawText("MAR CANTÁBRICO", 340f, 28f, seaLabelPaint);
-        seaLabelPaint.setTextSize(12.0f);
-        canvas.drawText("OCÉANO", 42f, 486f, seaLabelPaint);
-        canvas.drawText("ATLÁNTICO", 42f, 502f, seaLabelPaint);
-        seaLabelPaint.setTextSize(14f);
-        canvas.drawText("MAR", 884f, 502f, seaLabelPaint);
-        canvas.drawText("MEDITERRÁNEO", 884f, 520f, seaLabelPaint);
+        if (spainDecorations) {
+            canvas.drawText("MAR CANTÁBRICO", 340f, 28f, seaLabelPaint);
+            seaLabelPaint.setTextSize(12.0f);
+            canvas.drawText("OCÉANO", 42f, 486f, seaLabelPaint);
+            canvas.drawText("ATLÁNTICO", 42f, 502f, seaLabelPaint);
+            seaLabelPaint.setTextSize(14f);
+            canvas.drawText("MAR", 884f, 502f, seaLabelPaint);
+            canvas.drawText("MEDITERRÁNEO", 884f, 520f, seaLabelPaint);
 
-        // Recuadro oficial de Islas Canarias elevado para recortar África y agrandar la Península
-        RectF canariasBox = new RectF(8f, 564f, 248f, 678f);
-        canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
-        canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
+            // Recuadro oficial de Islas Canarias elevado para recortar África y agrandar la Península
+            RectF canariasBox = new RectF(8f, 564f, 248f, 678f);
+            canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
+            canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
+        } else {
+            seaLabelPaint.setTextSize(16f);
+            canvas.drawText("MAR CANTÁBRICO", 500f, 56f, seaLabelPaint);
+            seaLabelPaint.setTextSize(14f);
+        }
 
         // Batimetría costera con suave pulso de oleaje alrededor de las costas
         float pulse = (float) Math.sin(seaPhase * 1.4f);
@@ -980,7 +1000,8 @@ public class SpainMapView extends View {
                 fillPaint.setShader(physicalLandShader);
             } else {
                 boolean muted = (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa))
-                        || eliminatedIds.contains(item.id);
+                        || eliminatedIds.contains(item.id)
+                        || mutedPlayIds.contains(item.id);
                 if (muted) {
                     fillPaint.setShader(null);
                     fillPaint.setColor(Color.parseColor("#CBD5E1"));
@@ -1023,8 +1044,8 @@ public class SpainMapView extends View {
         }
         fillPaint.setShader(null);
 
-        // Lindes de Comunidades Autónomas con respiración continua y muy suave de color (CCAA, Provincias, Ríos y mapa físico)
-        if (!communityMode && !ccaaOutlinePaths.isEmpty()) {
+        // Lindes de Comunidades Autónomas con respiración continua y muy suave de color (solo en mapa de España)
+        if (spainDecorations && !communityMode && !ccaaOutlinePaths.isEmpty()) {
             float wave = 0.5f - 0.5f * (float) Math.cos(seaPhase * 0.55f); // 0 -> 1 -> 0 continuo y sedoso
             int lineColor;
             if (wave < 0.40f) {
@@ -1063,7 +1084,8 @@ public class SpainMapView extends View {
             for (int i = 0; i < riverItems.size(); i++) {
                 RegionItem item = riverItems.get(i);
                 boolean muted = (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa))
-                        || eliminatedIds.contains(item.id);
+                        || eliminatedIds.contains(item.id)
+                        || mutedPlayIds.contains(item.id);
                 boolean isTributary = item.capital != null && item.capital.startsWith("Afluente");
                 int outerColor = muted ? Color.parseColor("#94A3B8") : Color.parseColor("#0369A1");
                 int innerColor = muted ? Color.parseColor("#CBD5E1")
@@ -1443,6 +1465,9 @@ public class SpainMapView extends View {
                         || "alava".equals(item.id) || "las_palmas".equals(item.id)
                         || "sc_tenerife".equals(item.id);
                 if (showLabels || solvedIds.contains(item.id)) {
+                    if (!spainDecorations && !"basic".equals(item.ccaa) && userScale < 1.35f && !solvedIds.contains(item.id)) {
+                        continue;
+                    }
                     if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
                         capitalDotPaint.setColor(Color.argb(Math.round((1f - capPulse) * 170f), 255, 255, 255));

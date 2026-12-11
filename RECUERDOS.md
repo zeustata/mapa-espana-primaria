@@ -500,6 +500,19 @@
 - **Estado visual con candados (`MainActivity.java` → `showDimensionPicker`):** título actualizado a **`⭐ Mi Comunidad · Elige tu territorio`** y prefijo **`🔒`** delante de cada CCAA pendiente (`ready = false`, atenuada `0.72f`) para ir desbloqueándolas una a una con distinción clara frente a las activas.
 
 
+## Hito v0.9.90 (build 108 · 2026-12-11) — Ecosistema Completo «Principado de Asturias» Desbloqueado en «⭐ Mi Comunidad»
+- **Cartografía completa de Asturias (`assets/worlds/asturias/`, 100 % offline):**
+  - `concejos.json` (**78 concejos** de Asturias con siluetas reales).
+  - `rivers.json` (**14 ríos** asturianos).
+  - `peaks.json` (**12 picos** emblemáticos).
+  - `mountains.json` (**10 sierras / unidades de relieve**).
+  - `coasts.json` (**10 cabos, rías y accidentes costeros**).
+  - `neighbors.json` (**3 territorios vecinos** de contexto).
+- **Motor de Dimensiones y Vista (`EcosystemSpec.java`, `GeoDimension.java`, `SpainMapData.java`, `SpainMapView.java`, `MainActivity.java`):**
+  - Desbloqueada la primera Comunidad Autónoma (**Principado de Asturias ✅**) dentro de `⭐ Mi Comunidad`, con su mapa propio a pantalla completa, bandera oficial de Asturias en cabecera, botón de retorno **`🇪🇸 Volver a España`** y todas sus capas jugables en **Explorar** y **Jugar**.
+- **Verificación:** compilación `assembleDebug` OK (`versionCode 108`, `versionName 0.9.90`) y prueba física validada por Lendo en móvil.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

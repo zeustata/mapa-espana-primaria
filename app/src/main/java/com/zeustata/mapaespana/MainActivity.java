@@ -381,12 +381,41 @@ public class MainActivity extends AppCompatActivity {
         View overlay = findViewById(R.id.topic_overlay);
         View card = findViewById(R.id.topic_overlay_card);
         if (overlay == null) return;
+        boolean ast = isAsturiasWorld();
         int[] btnIds = {R.id.btn_pick_ccaa, R.id.btn_pick_provinces, R.id.btn_pick_rivers, R.id.btn_pick_mountains, R.id.btn_pick_coasts, R.id.btn_pick_peaks, R.id.btn_pick_islands, R.id.btn_pick_exam, R.id.btn_pick_parks};
         int[] btnCats = {0, 1, 2, 3, 4, 6, 7, 8, 9};
+        String[] spainLabels = {"🗺️ Comunidades", "📍 Provincias", "🌊 Ríos", "⛰️ Cordilleras", "⚓ Cabos y Golfos", "🏔️ Picos", "🏝️ Islas", "🎓 Examen Final · Reto Mixto Nacional", "🌲 Parques Nac."};
         for (int i = 0; i < btnIds.length; i++) {
             final int cat = btnCats[i];
             MaterialButton b = findViewById(btnIds[i]);
             if (b == null) continue;
+            if (ast) {
+                if (cat == 0) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("🏛️ Concejos");
+                } else if (cat == 2) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("🌊 Ríos");
+                } else if (cat == 3) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("⛰️ Cordilleras");
+                } else if (cat == 4) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("⚓ Cabos");
+                } else if (cat == 6) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("🏔️ Picos");
+                } else if (cat == 8) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("🎓 Examen Final · Asturias");
+                } else {
+                    b.setVisibility(View.GONE);
+                    continue;
+                }
+            } else {
+                b.setVisibility(View.VISIBLE);
+                b.setText(spainLabels[i]);
+            }
             boolean active = (cat == categoryMode);
             b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(active ? "#0284C7" : "#1E293B")));
             attachAliveTouch(b);
@@ -399,16 +428,20 @@ public class MainActivity extends AppCompatActivity {
         if (btnMyComm != null) {
             btnMyComm.setVisibility(View.VISIBLE);
             btnMyComm.setAlpha(1.0f);
-            btnMyComm.setText("⭐ Mi Comunidad");
+            btnMyComm.setText(ast ? "🇪🇸 Volver a España" : "⭐ Mi Comunidad");
             attachAliveTouch(btnMyComm);
             btnMyComm.setOnClickListener(v -> {
                 overlay.setVisibility(View.GONE);
-                showDimensionPicker(true);
+                if (ast) {
+                    enterWorld(GeoDimension.WORLD_SPAIN);
+                } else {
+                    showDimensionPicker(true);
+                }
             });
         }
         MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
         if (btnMyWorld != null) {
-            btnMyWorld.setVisibility(View.VISIBLE);
+            btnMyWorld.setVisibility(ast ? View.GONE : View.VISIBLE);
             btnMyWorld.setAlpha(0.62f);
             btnMyWorld.setText("🌍 Mi Mundo · Próx.");
             attachAliveTouch(btnMyWorld);
@@ -535,20 +568,36 @@ public class MainActivity extends AppCompatActivity {
         return "";
     }
 
+    private String activeWorldId = GeoDimension.WORLD_SPAIN;
+
+    private boolean isAsturiasWorld() {
+        return GeoDimension.WORLD_ASTURIAS.equals(activeWorldId);
+    }
+
+    private void enterWorld(String worldId) {
+        activeWorldId = (worldId == null) ? GeoDimension.WORLD_SPAIN : worldId;
+        difficultyLevel = 0;
+        if (isAsturiasWorld()) {
+            mapView.setSpainDecorations(false);
+            mapView.setNeighbors(SpainMapData.loadFromAsset(this, "worlds/asturias/neighbors.json"));
+        } else {
+            mapView.setSpainDecorations(true);
+            mapView.setNeighbors(SpainMapData.loadNeighbors(this));
+        }
+        mapView.resetZoom();
+        setCategory(0);
+    }
+
     private void updateDimensionHeader() {
         android.widget.ImageView ivFlag = findViewById(R.id.iv_dimension_flag);
         MaterialButton btnBackSpain = findViewById(R.id.btn_back_spain);
-        boolean inCommunity = (categoryMode == 5);
+        boolean inAsturias = isAsturiasWorld();
         if (ivFlag != null) {
-            if (inCommunity && GeoDimension.WORLD_ASTURIAS.equals(homeCommunityId)) {
-                ivFlag.setImageResource(R.drawable.ic_flag_asturias);
-            } else {
-                ivFlag.setImageResource(R.drawable.ic_flag_spain);
-            }
+            ivFlag.setImageResource(inAsturias ? R.drawable.ic_flag_asturias : R.drawable.ic_flag_spain);
         }
         if (btnBackSpain != null) {
-            btnBackSpain.setVisibility(inCommunity ? View.VISIBLE : View.GONE);
-            btnBackSpain.setOnClickListener(v -> setCategory(0));
+            btnBackSpain.setVisibility(inAsturias ? View.VISIBLE : View.GONE);
+            btnBackSpain.setOnClickListener(v -> enterWorld(GeoDimension.WORLD_SPAIN));
         }
     }
 
@@ -612,7 +661,7 @@ public class MainActivity extends AppCompatActivity {
                         active.homeCommunityId = it.id;
                         saveProfiles();
                     }
-                    setCategory(5);
+                    enterWorld(it.id);
                 } else {
                     Toast.makeText(
                             this,
@@ -643,9 +692,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void setCategory(int mode) {
         this.categoryMode = mode;
+        boolean ast = isAsturiasWorld();
         updateDimensionHeader();
         this.selectedCcaaFilter = null;
-        if (mode == 1) {
+        if (ast) {
+            btnProvinceZone.setVisibility(View.GONE);
+            btnRiverWatershed.setVisibility(View.GONE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
+        } else if (mode == 1) {
             this.selectedCcaaLabel = "Toda España (50)";
             btnProvinceZone.setVisibility(View.VISIBLE);
             btnProvinceZone.setText("Zona: " + selectedCcaaLabel + " ▾");
@@ -667,7 +721,9 @@ public class MainActivity extends AppCompatActivity {
             btnDifficultyLevel.setVisibility(View.GONE);
         }
 
-        String[] topicTitles = {"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques Nacionales"};
+        String[] topicTitles = ast
+                ? new String[]{"Concejos", "Concejos", "Ríos", "Cordilleras", "Cabos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"}
+                : new String[]{"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques Nacionales"};
         int[] topicIcons = {
                 R.drawable.ic_map_ccaa,
                 R.drawable.ic_pin_provinces,
@@ -681,7 +737,7 @@ public class MainActivity extends AppCompatActivity {
                 R.drawable.ic_mountain_relief
         };
         if (btnAskMode != null) {
-            btnAskMode.setVisibility((mode == 0 || mode == 1) ? View.VISIBLE : View.GONE);
+            btnAskMode.setVisibility((!ast && (mode == 0 || mode == 1)) ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
         if (btnExitCommunity != null) {
@@ -693,7 +749,49 @@ public class MainActivity extends AppCompatActivity {
             btnTopicPicker.setIconResource(topicIcons[mode]);
         }
 
-        if (mode == 2) {
+        if (ast) {
+            List<RegionItem> astConcejos = SpainMapData.loadFromAsset(this, "worlds/asturias/concejos.json");
+            if (mode == 2) {
+                allRegions = SpainMapData.loadFromAsset(this, "worlds/asturias/rivers.json");
+                mapView.setRegions(astConcejos);
+                mapView.setRiverMode(true);
+                applyDifficultyAndWatershedFilter();
+            } else if (mode == 3) {
+                allRegions = SpainMapData.loadFromAsset(this, "worlds/asturias/mountains.json");
+                mapView.setRegions(astConcejos);
+                mapView.setMountainMode(true);
+                applyDifficultyAndWatershedFilter();
+            } else if (mode == 4) {
+                allRegions = SpainMapData.loadFromAsset(this, "worlds/asturias/coasts.json");
+                mapView.setRegions(astConcejos);
+                mapView.setMountains(SpainMapData.loadFromAsset(this, "worlds/asturias/mountains.json"));
+                mapView.setCoastMode(true);
+                applyDifficultyAndWatershedFilter();
+            } else if (mode == 6) {
+                allRegions = SpainMapData.loadFromAsset(this, "worlds/asturias/peaks.json");
+                mapView.setRegions(astConcejos);
+                mapView.setMountains(SpainMapData.loadFromAsset(this, "worlds/asturias/mountains.json"));
+                mapView.setCoastMode(true);
+                applyDifficultyAndWatershedFilter();
+            } else if (mode == 8) {
+                examBaseSpain = astConcejos;
+                allRegions = new ArrayList<>(astConcejos);
+                mapView.setRiverMode(false);
+                mapView.setMountainMode(false);
+                mapView.setCoastMode(false);
+                mapView.setCommunityMode(false, null);
+                mapView.setRegions(astConcejos);
+                applyDifficultyAndWatershedFilter();
+            } else {
+                allRegions = astConcejos;
+                mapView.setRiverMode(false);
+                mapView.setMountainMode(false);
+                mapView.setCoastMode(false);
+                mapView.setCommunityMode(false, null);
+                mapView.setRegions(allRegions);
+                applyDifficultyAndWatershedFilter();
+            }
+        } else if (mode == 2) {
             List<RegionItem> baseSpain = SpainMapData.loadAutonomousCommunities(this);
             allRegions = SpainMapData.loadRivers(this);
             mapView.setRegions(baseSpain);
@@ -836,19 +934,36 @@ public class MainActivity extends AppCompatActivity {
                     .show();
             return;
         }
-        final String[] labels = (categoryMode == 2)
-                ? new String[]{"Básico · 3.º–4.º Primaria (9 ríos)", "Normal · 5.º–6.º Primaria (16 ríos)", "Experto · 1.º–3.º ESO (32 ríos)"}
-                : (categoryMode == 4
-                ? new String[]{"Básico · 3.º–4.º Primaria (8)", "Normal · 5.º–6.º Primaria (12)", "Experto · 1.º–3.º ESO (16)"}
-                : (categoryMode == 6
-                ? new String[]{"Básico · 3.º–4.º Primaria (6 picos)", "Normal · 5.º–6.º Primaria (10 picos)", "Experto · 1.º–3.º ESO (16 picos)"}
-                : (categoryMode == 7
-                ? new String[]{"Básico · 3.º–4.º Primaria (6 islas)", "Normal · 5.º–6.º Primaria (9 islas)", "Experto · 1.º–3.º ESO (11 islas)"}
-                : (categoryMode == 8
-                ? new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"}
-                : (categoryMode == 9
-                ? new String[]{"Básico · 3.º–4.º Primaria (6 parques)", "Normal · 5.º–6.º Primaria (10 parques)", "Experto · 1.º–3.º ESO (16 parques)"}
-                : new String[]{"Básico · 3.º–4.º Primaria (7 relieves)", "Normal · 5.º–6.º Primaria (11 relieves)", "Experto · 1.º–3.º ESO (16 relieves)"})))));
+        final String[] labels;
+        if (isAsturiasWorld()) {
+            if (categoryMode == 0) {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (16 concejos)", "Normal · 5.º–6.º Primaria (36 concejos)", "Experto · 1.º–3.º ESO (78 concejos)"};
+            } else if (categoryMode == 2) {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (6 ríos)", "Normal · 5.º–6.º Primaria (10 ríos)", "Experto · 1.º–3.º ESO (14 ríos)"};
+            } else if (categoryMode == 3) {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (5 cordilleras)", "Normal · 5.º–6.º Primaria (8 cordilleras)", "Experto · 1.º–3.º ESO (10 cordilleras)"};
+            } else if (categoryMode == 4) {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (5 cabos)", "Normal · 5.º–6.º Primaria (8 cabos)", "Experto · 1.º–3.º ESO (10 cabos)"};
+            } else if (categoryMode == 6) {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (6 picos)", "Normal · 5.º–6.º Primaria (9 picos)", "Experto · 1.º–3.º ESO (12 picos)"};
+            } else {
+                labels = new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"};
+            }
+        } else {
+            labels = (categoryMode == 2)
+                    ? new String[]{"Básico · 3.º–4.º Primaria (9 ríos)", "Normal · 5.º–6.º Primaria (16 ríos)", "Experto · 1.º–3.º ESO (32 ríos)"}
+                    : (categoryMode == 4
+                    ? new String[]{"Básico · 3.º–4.º Primaria (8)", "Normal · 5.º–6.º Primaria (12)", "Experto · 1.º–3.º ESO (16)"}
+                    : (categoryMode == 6
+                    ? new String[]{"Básico · 3.º–4.º Primaria (6 picos)", "Normal · 5.º–6.º Primaria (10 picos)", "Experto · 1.º–3.º ESO (16 picos)"}
+                    : (categoryMode == 7
+                    ? new String[]{"Básico · 3.º–4.º Primaria (6 islas)", "Normal · 5.º–6.º Primaria (9 islas)", "Experto · 1.º–3.º ESO (11 islas)"}
+                    : (categoryMode == 8
+                    ? new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"}
+                    : (categoryMode == 9
+                    ? new String[]{"Básico · 3.º–4.º Primaria (6 parques)", "Normal · 5.º–6.º Primaria (10 parques)", "Experto · 1.º–3.º ESO (16 parques)"}
+                    : new String[]{"Básico · 3.º–4.º Primaria (7 relieves)", "Normal · 5.º–6.º Primaria (11 relieves)", "Experto · 1.º–3.º ESO (16 relieves)"})))));
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
@@ -863,6 +978,46 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyDifficultyAndWatershedFilter() {
         String levelName = difficultyLevel == 0 ? "Básico" : (difficultyLevel == 1 ? "Normal" : "Experto");
+        if (isAsturiasWorld()) {
+            if (categoryMode == 0) {
+                List<RegionItem> filtered = new ArrayList<>();
+                for (RegionItem r : allRegions) {
+                    if (difficultyLevel >= 2
+                            || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
+                            || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
+                        filtered.add(r);
+                    }
+                }
+                activeRegions = filtered;
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+            } else if (categoryMode == 2) {
+                int lim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size());
+                activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+                mapView.setRivers(activeRegions);
+                mapView.setActiveCcaaFilter(null);
+            } else if (categoryMode == 3) {
+                int lim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size());
+                activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+                mapView.setMountains(activeRegions);
+            } else if (categoryMode == 4) {
+                int lim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size());
+                activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+                mapView.setCoasts(activeRegions);
+            } else if (categoryMode == 6) {
+                int lim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : allRegions.size());
+                activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
+                mapView.setCoasts(activeRegions);
+            } else if (categoryMode == 8) {
+                int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
+                btnDifficultyLevel.setText("Nivel: " + levelName + " (" + qCount + ") ▾");
+                buildExamPool(qCount);
+            }
+            return;
+        }
         List<RegionItem> levelList = new ArrayList<>();
         for (RegionItem r : allRegions) {
             if (isIncludedInDifficulty(categoryMode, r.id, difficultyLevel)) {
@@ -1063,6 +1218,7 @@ public class MainActivity extends AppCompatActivity {
             mapView.clearEliminated();
             mapView.setActiveCcaaFilter(selectedCcaaFilter);
             tvPromptSub.setVisibility(View.GONE);
+            mapView.setMutedPlayIds(null);
             tvPromptLabel.setText("MODO EXPLORAR");
             if (categoryMode == 2) {
                 tvPromptMain.setText("Toca cualquier Río");
@@ -1071,7 +1227,7 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier Cordillera");
                 tvPromptSub.setText("Pulsa sobre un sistema montañoso para ver su nombre y pico más alto.");
             } else if (categoryMode == 4) {
-                tvPromptMain.setText("Toca cualquier Cabo o Golfo");
+                tvPromptMain.setText(isAsturiasWorld() ? "Toca cualquier Cabo" : "Toca cualquier Cabo o Golfo");
                 tvPromptSub.setText("Pulsa en la costa para ver su nombre.");
             } else if (categoryMode == 6) {
                 tvPromptMain.setText("Toca cualquier Pico");
@@ -1080,8 +1236,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier Isla");
                 tvPromptSub.setText("Pulsa en una isla de Baleares o Canarias para ver su nombre.");
             } else if (categoryMode == 8) {
-                tvPromptMain.setText("Examen Final · Reto Mixto Nacional");
-                tvPromptSub.setText("Pulsa JUGAR para responder preguntas mezcladas de todos los temas de España.");
+                tvPromptMain.setText(isAsturiasWorld() ? "Examen Final · Reto Mixto de Asturias" : "Examen Final · Reto Mixto Nacional");
+                tvPromptSub.setText(isAsturiasWorld()
+                        ? "Pulsa JUGAR para responder preguntas mezcladas de Asturias."
+                        : "Pulsa JUGAR para responder preguntas mezcladas de todos los temas de España.");
             } else if (categoryMode == 9) {
                 tvPromptMain.setText("Toca cualquier Parque Nacional");
                 tvPromptSub.setText("Pulsa en un pino verde para ver el Parque Nacional y su ubicación.");
@@ -1092,10 +1250,26 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier punto de " + commLabel);
                 tvPromptSub.setText("Pulsa en el mapa para explorar ríos, cabos, montes y ciudades.");
             } else {
-                tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
-                tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
+                if (isAsturiasWorld()) {
+                    tvPromptMain.setText("Toca cualquier Concejo");
+                    tvPromptSub.setText("Pulsa en el mapa para ver el nombre del concejo.");
+                } else {
+                    tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
+                    tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
+                }
             }
         } else {
+            if (isAsturiasWorld() && categoryMode == 0 && difficultyLevel < 2) {
+                java.util.Set<String> activeIds = new java.util.HashSet<>();
+                for (RegionItem r : activeRegions) activeIds.add(r.id);
+                java.util.Set<String> muted = new java.util.HashSet<>();
+                for (RegionItem r : allRegions) {
+                    if (!activeIds.contains(r.id)) muted.add(r.id);
+                }
+                mapView.setMutedPlayIds(muted);
+            } else {
+                mapView.setMutedPlayIds(null);
+            }
             if (categoryMode == 8) {
             int qCount = (difficultyLevel == 0) ? 10 : (difficultyLevel == 1 ? 15 : 20);
             buildExamPool(qCount);
@@ -1808,18 +1982,68 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String currentRankingKey() {
+        String prefix = isAsturiasWorld() ? "ccaa_asturias_" : "";
+        if (categoryMode == 0 && isAsturiasWorld()) {
+            return prefix + "0_" + difficultyLevel;
+        }
         if (categoryMode == 0 || categoryMode == 1) {
-            return categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
+            return prefix + categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
         }
         if (categoryMode == 2 || categoryMode == 3 || categoryMode == 4 || categoryMode == 6 || categoryMode == 7 || categoryMode == 8 || categoryMode == 9) {
-            return categoryMode + "_" + difficultyLevel;
+            return prefix + categoryMode + "_" + difficultyLevel;
         }
-        return "5_0";
+        return prefix + "5_0";
     }
 
     private void buildExamPool(int targetCount) {
         examItemCats.clear();
         examLayerCache.clear();
+        if (isAsturiasWorld()) {
+            List<RegionItem> allConcejos = SpainMapData.loadFromAsset(this, "worlds/asturias/concejos.json");
+            examBaseSpain = allConcejos;
+            List<RegionItem> concejos = new ArrayList<>();
+            for (RegionItem r : allConcejos) {
+                if (difficultyLevel >= 2
+                        || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
+                        || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
+                    concejos.add(r);
+                }
+            }
+            List<RegionItem> riversAll = SpainMapData.loadFromAsset(this, "worlds/asturias/rivers.json");
+            int rLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : riversAll.size());
+            List<RegionItem> rivers = new ArrayList<>(riversAll.subList(0, Math.min(rLim, riversAll.size())));
+            List<RegionItem> mntsAll = SpainMapData.loadFromAsset(this, "worlds/asturias/mountains.json");
+            int mLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : mntsAll.size());
+            List<RegionItem> mnts = new ArrayList<>(mntsAll.subList(0, Math.min(mLim, mntsAll.size())));
+            List<RegionItem> coastsAll = SpainMapData.loadFromAsset(this, "worlds/asturias/coasts.json");
+            int cLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : coastsAll.size());
+            List<RegionItem> coasts = new ArrayList<>(coastsAll.subList(0, Math.min(cLim, coastsAll.size())));
+            List<RegionItem> peaksAll = SpainMapData.loadFromAsset(this, "worlds/asturias/peaks.json");
+            int pLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : peaksAll.size());
+            List<RegionItem> peaks = new ArrayList<>(peaksAll.subList(0, Math.min(pLim, peaksAll.size())));
+
+            examLayerCache.put(0, allConcejos);
+            examLayerCache.put(2, rivers);
+            examLayerCache.put(3, mnts);
+            examLayerCache.put(4, coasts);
+            examLayerCache.put(6, peaks);
+
+            int[] cats = {0, 2, 3, 4, 6};
+            List<RegionItem> pool = new ArrayList<>();
+            for (int cat : cats) {
+                List<RegionItem> src = new ArrayList<>(cat == 0 ? concejos : examLayerCache.get(cat));
+                Collections.shuffle(src);
+                int take = Math.min(src.size(), (difficultyLevel == 0 ? 3 : 5));
+                for (int k = 0; k < take; k++) {
+                    RegionItem it = src.get(k);
+                    examItemCats.put(it, cat);
+                    pool.add(it);
+                }
+            }
+            Collections.shuffle(pool);
+            activeRegions = new ArrayList<>(pool.subList(0, Math.min(targetCount, pool.size())));
+            return;
+        }
         if (examBaseSpain == null) examBaseSpain = SpainMapData.loadAutonomousCommunities(this);
         List<RegionItem> ccaa = examBaseSpain;
         List<RegionItem> provs = SpainMapData.loadProvinces(this);

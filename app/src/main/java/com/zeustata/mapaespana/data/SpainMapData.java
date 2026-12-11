@@ -124,7 +124,7 @@ public final class SpainMapData {
         return list;
     }
 
-    private static List<RegionItem> loadFromAsset(Context context, String assetName) {
+    public static List<RegionItem> loadFromAsset(Context context, String assetName) {
         List<RegionItem> list = new ArrayList<>();
         try (InputStream is = context.getAssets().open(assetName);
              BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
