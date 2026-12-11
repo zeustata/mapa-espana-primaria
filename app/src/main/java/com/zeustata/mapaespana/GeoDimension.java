@@ -60,7 +60,7 @@ public final class GeoDimension {
                 new DimensionItem("navarra", "Comunidad Foral de Navarra", "Merindades y Pirineos · Próximamente", "🟥", 0, false),
                 new DimensionItem("pais_vasco", "País Vasco", "3 territorios, montes, ríos y costa", "🟩", R.drawable.ic_flag_pais_vasco, true),
                 new DimensionItem("rioja", "La Rioja", "Valle del Ebro y sierras · Próximamente", "🟥", 0, false),
-                new DimensionItem("valencia", "Comunitat Valenciana", "35 comarcas, ríos, sierras y costa", "🟨", R.drawable.ic_flag_valencia, true),
+                new DimensionItem("valencia", "Comunitat Valenciana", "30 comarcas, ríos, sierras y costa", "🟨", R.drawable.ic_flag_valencia, true),
                 new DimensionItem("ceuta", "Ceuta", "Ciudad Autónoma · Próximamente", "⬛", 0, false),
                 new DimensionItem("melilla", "Melilla", "Ciudad Autónoma · Próximamente", "🟦", 0, false)
         );

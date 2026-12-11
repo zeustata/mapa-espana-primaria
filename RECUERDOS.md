@@ -563,6 +563,10 @@
   - **País Vasco (3 Territorios Históricos oficiales):** *Álava (Araba), Bizkaia (Vizcaya) y Gipuzkoa (Guipúzcoa)*.
 
 
+## Hito v0.9.97 (build 115 · 2026-12-11) — Ajuste Comunitat Valenciana (Reforma 2023: Sin L'Horta Oest ni Comarcas Partidas)
+- **Unificación de 5 parejas divididas (`assets/worlds/valencia/comarcas.json`):** fusionadas *L'Horta Oest + L'Horta Sud* en **`L'Horta Sud`** (conforme a la supresión oficial de 2023), *Alzira + Carlet* en **`La Ribera Alta`**, *Este + Ontinyent* en **`La Vall d'Albaida`**, *Requena + Utiel* en **`La Plana de Utiel-Requena`** y *Baix Maestrat + Vinaròs* en **`El Baix Maestrat`** (30 comarcas limpias sin subdivisiones artificiales).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
