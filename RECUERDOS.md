@@ -495,6 +495,11 @@
 - **Bloqueo limpio (`MainActivity.java` → `showTopicPicker`):** `⭐ Mi Comunidad · Próx.` y `🌍 Mi Mundo · Próx.` quedan atenuados (`alpha 0.62`) sin entrar ni abrir desplegables todavía, mostrando únicamente el aviso de *Próximamente*, mientras toda la infraestructura (`GeoDimension`, `dimension_overlay` *Liquid Glass* y banderas vectoriales) queda lista para activarse cuando se diseñe cada dimensión.
 
 
+## Hito v0.9.89 (build 107 · 2026-12-11) — Selector Activo «⭐ Mi Comunidad» con las 19 CCAA Desglosadas con Candado (`🔒`)
+- **Acceso directo en menú de temas (`MainActivity.java` → `showTopicPicker`):** activado el botón **`⭐ Mi Comunidad`** (`alpha 1.0f`) para cerrar el menú de temas y abrir directamente el panel oscuro *Liquid Glass* (`dimension_overlay`) con las **19 Comunidades y Ciudades Autónomas**.
+- **Estado visual con candados (`MainActivity.java` → `showDimensionPicker`):** título actualizado a **`⭐ Mi Comunidad · Elige tu territorio`** y prefijo **`🔒`** delante de cada CCAA pendiente (`ready = false`, atenuada `0.72f`) para ir desbloqueándolas una a una con distinción clara frente a las activas.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

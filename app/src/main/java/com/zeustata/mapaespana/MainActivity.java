@@ -398,14 +398,13 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMyComm = findViewById(R.id.btn_pick_my_community);
         if (btnMyComm != null) {
             btnMyComm.setVisibility(View.VISIBLE);
-            btnMyComm.setAlpha(0.62f);
-            btnMyComm.setText("⭐ Mi Comunidad · Próx.");
+            btnMyComm.setAlpha(1.0f);
+            btnMyComm.setText("⭐ Mi Comunidad");
             attachAliveTouch(btnMyComm);
-            btnMyComm.setOnClickListener(v -> Toast.makeText(
-                    this,
-                    "¡Próximamente! Mi Comunidad con su propia bandera y mapas dedicados.",
-                    Toast.LENGTH_SHORT
-            ).show());
+            btnMyComm.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showDimensionPicker(true);
+            });
         }
         MaterialButton btnMyWorld = findViewById(R.id.btn_pick_my_world);
         if (btnMyWorld != null) {
@@ -566,7 +565,7 @@ public class MainActivity extends AppCompatActivity {
                 : GeoDimension.getWorldRegions();
         if (tvTitle != null) {
             tvTitle.setText(isCommunity
-                    ? "⭐ Mi Comunidad (19) · Próximamente"
+                    ? "⭐ Mi Comunidad · Elige tu territorio"
                     : "🌍 Mi Mundo · Próximamente");
         }
         grid.removeAllViews();
@@ -595,13 +594,14 @@ public class MainActivity extends AppCompatActivity {
             b.setMaxLines(1);
             b.setEllipsize(android.text.TextUtils.TruncateAt.END);
             b.setTextSize(11.5f);
-            b.setTextColor(Color.parseColor("#E2E8F0"));
-            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1E293B")));
-            b.setStrokeColor(ColorStateList.valueOf(Color.parseColor(isCommunity ? "#5538BDF8" : "#55A855F7")));
-            b.setStrokeWidth(Math.round(1f * d));
+            b.setTextColor(Color.parseColor(it.ready ? "#FFFFFF" : "#CBD5E1"));
+            b.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(it.ready ? "#0F2942" : "#1E293B")));
+            b.setStrokeColor(ColorStateList.valueOf(Color.parseColor(
+                    it.ready ? (isCommunity ? "#38BDF8" : "#A855F7") : "#334155")));
+            b.setStrokeWidth(Math.round((it.ready ? 1.5f : 1f) * d));
             b.setCornerRadius(Math.round(10f * d));
-            b.setText(it.flagEmoji + " " + it.name);
-            b.setAlpha(it.ready ? 1.0f : 0.78f);
+            b.setText(it.ready ? (it.flagEmoji + " " + it.name) : ("🔒 " + it.name));
+            b.setAlpha(it.ready ? 1.0f : 0.72f);
             attachAliveTouch(b);
             b.setOnClickListener(v -> {
                 if (it.ready && isCommunity) {
@@ -616,7 +616,7 @@ public class MainActivity extends AppCompatActivity {
                 } else {
                     Toast.makeText(
                             this,
-                            it.name + " · ¡Próximamente con su propia bandera y mapas!",
+                            "🔒 " + it.name + " · Próximamente disponible",
                             Toast.LENGTH_SHORT
                     ).show();
                 }
