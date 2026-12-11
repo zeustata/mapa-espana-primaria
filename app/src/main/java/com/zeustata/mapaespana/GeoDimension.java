@@ -13,6 +13,7 @@ public final class GeoDimension {
 
     public static final String WORLD_SPAIN = "spain";
     public static final String WORLD_ASTURIAS = "asturias";
+    public static final String WORLD_GALICIA = "galicia";
 
     public static final class DimensionItem {
         public final String id;
@@ -47,7 +48,7 @@ public final class GeoDimension {
                 new DimensionItem("castilla_mancha", "Castilla-La Mancha", "5 provincias · Próximamente", "🟥", 0, false),
                 new DimensionItem("cataluna", "Cataluña", "4 provincias · Próximamente", "🟨", 0, false),
                 new DimensionItem("extremadura", "Extremadura", "2 provincias · Próximamente", "🟩", 0, false),
-                new DimensionItem("galicia", "Galicia", "4 provincias · Próximamente", "⬜", 0, false),
+                new DimensionItem("galicia", "Galicia", "4 provincias, rías, ríos y sierras", "🟦", R.drawable.ic_flag_galicia, true),
                 new DimensionItem("madrid", "Comunidad de Madrid", "Comarcas y sierra · Próximamente", "🟥", 0, false),
                 new DimensionItem("murcia", "Región de Murcia", "Comarcas y costa · Próximamente", "🟥", 0, false),
                 new DimensionItem("navarra", "Comunidad Foral de Navarra", "Merindades y Pirineos · Próximamente", "🟥", 0, false),

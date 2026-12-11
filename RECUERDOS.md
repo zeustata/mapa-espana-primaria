@@ -513,6 +513,19 @@
 - **Verificación:** compilación `assembleDebug` OK (`versionCode 108`, `versionName 0.9.90`) y prueba física validada por Lendo en móvil.
 
 
+## Hito v0.9.91 (build 109 · 2026-12-11) — Ecosistema Completo «Galicia» Desbloqueado en «⭐ Mi Comunidad»
+- **Bandera oficial vectorial:** añadido `res/drawable/ic_flag_galicia.xml` (blanca con franja diagonal azul celeste) para cabecera y selector.
+- **Cartografía completa de Galicia (`assets/worlds/galicia/`, 100 % offline, proyección `1000 × 760`):**
+  - `provinces.json` (**4 provincias**: *A Coruña, Lugo, Ourense, Pontevedra* con siluetas reales).
+  - `rivers.json` (**14 ríos** gallegos: *Miño, Sil, Ulla, Tambre, Eume, Eo, Navia, Lérez, Umia, Limia, Landro, Sor, Anllóns, Verdugo*).
+  - `mountains.json` (**10 sierras**: *Os Ancares, O Courel, Serra do Eixe, Macizo Central/Queixa, O Xistral, O Suído, O Faro, O Xurés, A Capelada, A Barbanza*).
+  - `peaks.json` (**12 picos emblemáticos**: *Pena Trevinca, Mustallar, Cabeza de Manzaneda, Formigueiros, Pena Rubia, Monte Faro, O Cadramón, Monte Pindo, Pico Sacro, A Curota, Faro de Domaio, Santa Trega*).
+  - `coasts.json` (**12 cabos y rías**: *Estaca de Bares, Cabo Ortegal, Fisterra, Touriñán, Vilán, Silleiro + Rías de Arousa, Vigo, Pontevedra, Muros e Noia, Ferrol y Ribadeo*).
+  - `neighbors.json` (**4 territorios de contexto**: *Asturias, León, Zamora y Portugal*).
+- **Generalización del Motor de Dimensiones (`EcosystemSpec.java`, `GeoDimension.java`, `MainActivity.java`):**
+  - Añadidos `EcosystemSpec.galiciaTemplate()` y `EcosystemSpec.forWorld()`, desbloqueada **Galicia ✅** en `⭐ Mi Comunidad` con bandera dinámica, botón `🇪🇸 Volver a España`, Examen Final de Galicia y ranking propio (`ccaa_galicia_*`).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

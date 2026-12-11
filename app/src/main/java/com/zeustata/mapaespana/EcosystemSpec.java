@@ -97,4 +97,30 @@ public final class EcosystemSpec {
                 )
         );
     }
+
+    public static EcosystemSpec galiciaTemplate() {
+        return new EcosystemSpec(
+                "galicia",
+                "Galicia",
+                "ccaa_galicia_",
+                R.drawable.ic_flag_galicia,
+                true,
+                true,
+                "worlds/galicia/provinces.json",
+                "worlds/galicia/neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, "Provincias", "worlds/galicia/provinces.json", "poly"),
+                        new TopicDef(2, "Ríos", "worlds/galicia/rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", "worlds/galicia/mountains.json", "mountain"),
+                        new TopicDef(4, "Cabos y Rías", "worlds/galicia/coasts.json", "coast"),
+                        new TopicDef(6, "Picos", "worlds/galicia/peaks.json", "peak")
+                )
+        );
+    }
+
+    public static EcosystemSpec forWorld(String worldId) {
+        if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
+        if (GeoDimension.WORLD_GALICIA.equals(worldId)) return galiciaTemplate();
+        return spain();
+    }
 }

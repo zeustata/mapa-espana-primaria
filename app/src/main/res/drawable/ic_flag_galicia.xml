@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="32">
+    <!-- Fondo blanco oficial de Galicia -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 L48,0 L48,32 L0,32 Z" />
+    <!-- Franja diagonal azul celeste de esquina superior izquierda a inferior derecha -->
+    <path
+        android:fillColor="#0099DC"
+        android:pathData="M0,0 L11,0 L48,25 L48,32 L37,32 L0,7 Z" />
+    <!-- Borde sutil para contraste sobre fondos claros/oscuros -->
+    <path
+        android:strokeColor="#334155"
+        android:strokeWidth="1"
+        android:pathData="M0.5,0.5 L47.5,0.5 L47.5,31.5 L0.5,31.5 Z" />
+</vector>
