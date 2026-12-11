@@ -550,6 +550,11 @@
 - **Motor 100 % dinámico (`EcosystemSpec.java`, `GeoDimension.java`, `MainActivity.java`):** eliminadas las ramas específicas por comunidad; `MainActivity` lee dinámicamente etiquetas, contadores de dificultad, bandera, ranking `ccaa_<id>_*` y Examen Final para las **8 CCAA activas** (*Asturias, Galicia, Cantabria, País Vasco, Cataluña, Comunitat Valenciana, Andalucía y Región de Murcia*).
 
 
+## Hito v0.9.95 (build 113 · 2026-12-11) — Fix País Vasco Completo (Bizkaia + Gipuzkoa + Álava) y Vecinos Reales en las 6 CCAA (Adiós «mar» de Treviño)
+- **País Vasco completo (`assets/worlds/pais_vasco/comarcas.json`):** migrado de `comarcas_ign.gpkg` (que solo contenía las 7 cuadrillas de Álava) a `esp_com_99.gpkg` (**8 comarcas** cubriendo **Bizkaia, Gipuzkoa y Álava** enteras).
+- **Contexto terrestre real (`neighbors.json` en las 6 CCAA):** generados los territorios limítrofes reales desde `esp_com_99.gpkg` (incluido el enclave del **Condado de Treviño / Burgos** en medio de Álava, Navarra, Cantabria, La Rioja, etc.), eliminando cualquier hueco con mar interior.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
