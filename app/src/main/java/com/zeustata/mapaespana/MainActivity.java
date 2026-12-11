@@ -393,7 +393,7 @@ public class MainActivity extends AppCompatActivity {
             if (regional) {
                 if (cat == 0) {
                     b.setVisibility(View.VISIBLE);
-                    b.setText(gal ? "📍 Provincias" : "🏛️ Concejos");
+                    b.setText(gal ? "🏛️ Comarcas" : "🏛️ Concejos");
                 } else if (cat == 2) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🌊 Ríos");
@@ -713,7 +713,7 @@ public class MainActivity extends AppCompatActivity {
         if (regional) {
             btnProvinceZone.setVisibility(View.GONE);
             btnRiverWatershed.setVisibility(View.GONE);
-            btnDifficultyLevel.setVisibility((gal && mode == 0) ? View.GONE : View.VISIBLE);
+            btnDifficultyLevel.setVisibility(View.VISIBLE);
         } else if (mode == 1) {
             this.selectedCcaaLabel = "Toda España (50)";
             btnProvinceZone.setVisibility(View.VISIBLE);
@@ -738,7 +738,7 @@ public class MainActivity extends AppCompatActivity {
 
         String[] topicTitles = regional
                 ? (gal
-                    ? new String[]{"Provincias", "Provincias", "Ríos", "Cordilleras", "Cabos y Rías", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"}
+                    ? new String[]{"Comarcas", "Comarcas", "Ríos", "Cordilleras", "Cabos y Rías", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"}
                     : new String[]{"Concejos", "Concejos", "Ríos", "Cordilleras", "Cabos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques"})
                 : new String[]{"Comunidades", "Provincias", "Ríos", "Cordilleras", "Cabos y Golfos", "Mi Comunidad", "Picos", "Islas", "Examen Final", "Parques Nacionales"};
         int[] topicIcons = {
@@ -957,7 +957,7 @@ public class MainActivity extends AppCompatActivity {
         if (isRegionalWorld()) {
             if (categoryMode == 0) {
                 labels = isGaliciaWorld()
-                        ? new String[]{"Básico (4 provincias)", "Normal (4 provincias)", "Experto (4 provincias)"}
+                        ? new String[]{"Básico · 3.º–4.º Primaria (16 comarcas)", "Normal · 5.º–6.º Primaria (29 comarcas)", "Experto · 1.º–3.º ESO (53 comarcas)"}
                         : new String[]{"Básico · 3.º–4.º Primaria (16 concejos)", "Normal · 5.º–6.º Primaria (36 concejos)", "Experto · 1.º–3.º ESO (78 concejos)"};
             } else if (categoryMode == 2) {
                 labels = new String[]{"Básico · 3.º–4.º Primaria (6 ríos)", "Normal · 5.º–6.º Primaria (10 ríos)", "Experto · 1.º–3.º ESO (14 ríos)"};
@@ -1003,19 +1003,15 @@ public class MainActivity extends AppCompatActivity {
         String levelName = difficultyLevel == 0 ? "Básico" : (difficultyLevel == 1 ? "Normal" : "Experto");
         if (isRegionalWorld()) {
             if (categoryMode == 0) {
-                if (isGaliciaWorld()) {
-                    activeRegions = new ArrayList<>(allRegions);
-                } else {
-                    List<RegionItem> filtered = new ArrayList<>();
-                    for (RegionItem r : allRegions) {
-                        if (difficultyLevel >= 2
-                                || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
-                                || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
-                            filtered.add(r);
-                        }
+                List<RegionItem> filtered = new ArrayList<>();
+                for (RegionItem r : allRegions) {
+                    if (difficultyLevel >= 2
+                            || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
+                            || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
+                        filtered.add(r);
                     }
-                    activeRegions = filtered;
                 }
+                activeRegions = filtered;
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
             } else if (categoryMode == 2) {
                 int lim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size());
@@ -1281,15 +1277,15 @@ public class MainActivity extends AppCompatActivity {
                     tvPromptMain.setText("Toca cualquier Concejo");
                     tvPromptSub.setText("Pulsa en el mapa para ver el nombre del concejo.");
                 } else if (isGaliciaWorld()) {
-                    tvPromptMain.setText("Toca cualquier Provincia");
-                    tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
+                    tvPromptMain.setText("Toca cualquier Comarca");
+                    tvPromptSub.setText("Pulsa en el mapa para ver el nombre de la comarca y su provincia.");
                 } else {
                     tvPromptMain.setText(categoryMode == 1 ? "Toca cualquier Provincia" : "Toca cualquier Comunidad");
                     tvPromptSub.setText("Pulsa en el mapa para ver su nombre y capital.");
                 }
             }
         } else {
-            if (isAsturiasWorld() && categoryMode == 0 && difficultyLevel < 2) {
+            if (isRegionalWorld() && categoryMode == 0 && difficultyLevel < 2) {
                 java.util.Set<String> activeIds = new java.util.HashSet<>();
                 for (RegionItem r : activeRegions) activeIds.add(r.id);
                 java.util.Set<String> muted = new java.util.HashSet<>();
@@ -2014,7 +2010,7 @@ public class MainActivity extends AppCompatActivity {
     private String currentRankingKey() {
         String prefix = getActiveSpec().rankingPrefix;
         if (categoryMode == 0 && isRegionalWorld()) {
-            return prefix + "0_" + (isGaliciaWorld() ? "0" : difficultyLevel);
+            return prefix + "0_" + difficultyLevel;
         }
         if (categoryMode == 0 || categoryMode == 1) {
             return prefix + categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
@@ -2034,15 +2030,11 @@ public class MainActivity extends AppCompatActivity {
             List<RegionItem> allBase = SpainMapData.loadFromAsset(this, spec.baseMapAsset);
             examBaseSpain = allBase;
             List<RegionItem> baseItems = new ArrayList<>();
-            if (isGaliciaWorld()) {
-                baseItems.addAll(allBase);
-            } else {
-                for (RegionItem r : allBase) {
-                    if (difficultyLevel >= 2
-                            || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
-                            || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
-                        baseItems.add(r);
-                    }
+            for (RegionItem r : allBase) {
+                if (difficultyLevel >= 2
+                        || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
+                        || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
+                    baseItems.add(r);
                 }
             }
             List<RegionItem> riversAll = SpainMapData.loadFromAsset(this, worldDir + "rivers.json");

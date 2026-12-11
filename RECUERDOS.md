@@ -526,6 +526,14 @@
   - Añadidos `EcosystemSpec.galiciaTemplate()` y `EcosystemSpec.forWorld()`, desbloqueada **Galicia ✅** en `⭐ Mi Comunidad` con bandera dinámica, botón `🇪🇸 Volver a España`, Examen Final de Galicia y ranking propio (`ccaa_galicia_*`).
 
 
+## Hito v0.9.92 (build 110 · 2026-12-11) — Galicia con las 53 Comarcas Oficiales (Xunta de Galicia Open Data)
+- **Sustitución de Provincias por Comarcas (`assets/worlds/galicia/comarcas.json`, 45 KB, 100 % offline):** generadas a partir del GeoJSON oficial de datos abiertos de la **Xunta de Galicia** (`abertos.sergas.gal`, WGS84), proyectadas sobre el lienzo `1000 × 760` y simplificadas con Douglas-Peucker para 60 FPS.
+- **3 Niveles de dificultad idénticos a Asturias (`MainActivity.java`, `EcosystemSpec.java`, `GeoDimension.java`):**
+  - **Básico (3.º–4.º Primaria):** 16 comarcas clave.
+  - **Normal (5.º–6.º Primaria):** 29 comarcas.
+  - **Experto (1.º–3.º ESO):** las **53 comarcas oficiales** completas, con atenuación visual de las no activas al jugar en Básico/Normal e integración directa en el Examen Final de Galicia.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

@@ -106,10 +106,10 @@ public final class EcosystemSpec {
                 R.drawable.ic_flag_galicia,
                 true,
                 true,
-                "worlds/galicia/provinces.json",
+                "worlds/galicia/comarcas.json",
                 "worlds/galicia/neighbors.json",
                 Arrays.asList(
-                        new TopicDef(0, "Provincias", "worlds/galicia/provinces.json", "poly"),
+                        new TopicDef(0, "Comarcas", "worlds/galicia/comarcas.json", "poly"),
                         new TopicDef(2, "Ríos", "worlds/galicia/rivers.json", "river"),
                         new TopicDef(3, "Cordilleras", "worlds/galicia/mountains.json", "mountain"),
                         new TopicDef(4, "Cabos y Rías", "worlds/galicia/coasts.json", "coast"),
