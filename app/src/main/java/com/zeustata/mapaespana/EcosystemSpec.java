@@ -194,8 +194,6 @@ public final class EcosystemSpec {
         if (GeoDimension.WORLD_CASTILLA_LEON.equals(worldId)) return regionalInterior("castilla_leon", "Castilla y León", R.drawable.ic_flag_castilla_leon, "Comarcas");
         if (GeoDimension.WORLD_BALEARES.equals(worldId)) return regionalArchipelago("baleares", "Islas Baleares", R.drawable.ic_flag_baleares, "Cabos y Bahías");
         if (GeoDimension.WORLD_CANARIAS.equals(worldId)) return regionalArchipelago("canarias", "Islas Canarias", R.drawable.ic_flag_canarias, "Puntas y Cabos");
-        if (GeoDimension.WORLD_CEUTA.equals(worldId)) return regionalCity("ceuta", "Ceuta", R.drawable.ic_flag_ceuta);
-        if (GeoDimension.WORLD_MELILLA.equals(worldId)) return regionalCity("melilla", "Melilla", R.drawable.ic_flag_melilla);
         return spain();
     }
 

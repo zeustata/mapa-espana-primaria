@@ -581,14 +581,11 @@
   - Cuando hay 3 saltos estrictamente crecientes (`básico < normal < experto`), muestra los 3 niveles.
 
 
-## 🏆 Hito v1.0.0 (build 118 · 2026-12-11) — ¡19 de 19 Territorios de España Desbloqueados al 100 %! (Baleares, Canarias, Ceuta y Melilla)
+## 🏆 Hito v1.0.0 (build 119 · 2026-12-11) — ¡17 de 17 Comunidades Autónomas de España Desbloqueadas al 100 %!
 - **Archipiélagos (`EcosystemSpec.regionalArchipelago`, sin capa de ríos por rigor pedagógico):**
   - **Islas Baleares:** 5 islas (*Mallorca, Menorca, Ibiza, Formentera, Cabrera*), 4 sierras, 6 picos, 8 cabos/bahías + `ic_flag_baleares.xml`.
-  - **Islas Canarias:** 8 islas (*Tenerife, Gran Canaria, Lanzarote, Fuerteventura, La Palma, La Gomera, El Hierro, La Graciosa*), 5 macizos volcánicos, 8 picos/volcanes, 8 puntas/cabos + `ic_flag_canarias.xml`.
-- **Ciudades Autónomas (`EcosystemSpec.regionalCity`, acceso directo a Lugares Emblemáticos):**
-  - **Ceuta:** silueta real + 8 lugares emblemáticos (*Monte Hacho, Punta Almina, Murallas Reales, Puerto, Playa de la Ribera, Benzú, Mirador de Isabel II, Monte Anyera*) + `ic_flag_ceuta.xml`.
-  - **Melilla:** silueta real + 8 lugares emblemáticos (*Melilla la Vieja, Puerto Noray, Playa de San Lorenzo, Parque Hernández, Fuerte de Victoria Grande, Rostrogordo, Plaza de España, Aguadú*) + `ic_flag_melilla.xml`.
-- **Panel `⭐ Mi Comunidad` al 100 %:** las **19 Comunidades y Ciudades Autónomas de España** desbloqueadas sin un solo candado, todas con bandera oficial vectorial, niveles adaptativos sin repeticiones y auditoría 19/19 OK.
+  - **Islas Canarias:** 7 islas unificadas (*Tenerife —fusionadas sus 2 mitades en 1 isla—, Gran Canaria, Lanzarote, Fuerteventura, La Palma, La Gomera y El Hierro*), 5 macizos volcánicos, 8 picos/volcanes, 8 puntas/cabos + `ic_flag_canarias.xml`.
+- **Limpieza `⭐ Mi Comunidad`:** retiradas Ceuta y Melilla del selector autonómico (se mantienen en el mapa general de España), dejando las **17 Comunidades Autónomas** al 100 % con bandera oficial vectorial y niveles adaptativos sin repeticiones.
 
 
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)

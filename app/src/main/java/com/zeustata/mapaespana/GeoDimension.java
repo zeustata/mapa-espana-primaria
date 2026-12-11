@@ -29,8 +29,6 @@ public final class GeoDimension {
     public static final String WORLD_CASTILLA_LEON = "castilla_leon";
     public static final String WORLD_BALEARES = "baleares";
     public static final String WORLD_CANARIAS = "canarias";
-    public static final String WORLD_CEUTA = "ceuta";
-    public static final String WORLD_MELILLA = "melilla";
 
     public static final class DimensionItem {
         public final String id;
@@ -59,7 +57,7 @@ public final class GeoDimension {
                 new DimensionItem("andalucia", "Andalucía", "62 comarcas, ríos, sierras y costa", "🟩", R.drawable.ic_flag_andalucia, true),
                 new DimensionItem("aragon", "Aragón", "33 comarcas, Pirineos, Ebro y picos", "🟨", R.drawable.ic_flag_aragon, true),
                 new DimensionItem("baleares", "Islas Baleares", "5 islas, Tramuntana, picos y cabos", "🟪", R.drawable.ic_flag_baleares, true),
-                new DimensionItem("canarias", "Islas Canarias", "8 islas, Teide, volcanes y puntas", "🟦", R.drawable.ic_flag_canarias, true),
+                new DimensionItem("canarias", "Islas Canarias", "7 islas, Teide, volcanes y puntas", "🟦", R.drawable.ic_flag_canarias, true),
                 new DimensionItem("cantabria", "Cantabria", "12 comarcas, ríos, Picos y costa", "⬜", R.drawable.ic_flag_cantabria, true),
                 new DimensionItem("castilla_leon", "Castilla y León", "103 comarcas, Duero, sierras y picos", "🟥", R.drawable.ic_flag_castilla_leon, true),
                 new DimensionItem("castilla_mancha", "Castilla-La Mancha", "43 comarcas, Tajo, Guadiana y sierras", "🟥", R.drawable.ic_flag_castilla_mancha, true),
@@ -71,9 +69,7 @@ public final class GeoDimension {
                 new DimensionItem("navarra", "Comunidad Foral de Navarra", "5 merindades, Pirineos y Ebro", "🟥", R.drawable.ic_flag_navarra, true),
                 new DimensionItem("pais_vasco", "País Vasco", "3 territorios, montes, ríos y costa", "🟩", R.drawable.ic_flag_pais_vasco, true),
                 new DimensionItem("rioja", "La Rioja", "10 comarcas, Demanda y valle del Ebro", "🟥", R.drawable.ic_flag_rioja, true),
-                new DimensionItem("valencia", "Comunitat Valenciana", "30 comarcas, ríos, sierras y costa", "🟨", R.drawable.ic_flag_valencia, true),
-                new DimensionItem("ceuta", "Ceuta", "8 lugares emblemáticos · Estrecho", "⬛", R.drawable.ic_flag_ceuta, true),
-                new DimensionItem("melilla", "Melilla", "8 lugares emblemáticos · Alborán", "🟦", R.drawable.ic_flag_melilla, true)
+                new DimensionItem("valencia", "Comunitat Valenciana", "30 comarcas, ríos, sierras y costa", "🟨", R.drawable.ic_flag_valencia, true)
         );
     }
 
