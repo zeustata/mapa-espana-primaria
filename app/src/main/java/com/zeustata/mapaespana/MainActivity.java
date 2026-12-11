@@ -957,34 +957,22 @@ public class MainActivity extends AppCompatActivity {
         }
         final String[] labels;
         if (isRegionalWorld()) {
-            if (categoryMode == 0) {
-                int bCnt = 0, nCnt = 0;
-                for (RegionItem r : allRegions) {
-                    if ("basic".equals(r.ccaa)) { bCnt++; nCnt++; }
-                    else if ("normal".equals(r.ccaa)) { nCnt++; }
-                }
-                String u = getActiveSpec().getBaseLabel().toLowerCase();
-                labels = new String[]{
-                        "Básico · 3.º–4.º Primaria (" + bCnt + " " + u + ")",
-                        "Normal · 5.º–6.º Primaria (" + nCnt + " " + u + ")",
-                        "Experto · 1.º–3.º ESO (" + allRegions.size() + " " + u + ")"
-                };
-            } else if (categoryMode == 2) {
-                int t = allRegions.size();
-                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(6, t) + " ríos)", "Normal · 5.º–6.º Primaria (" + Math.min(10, t) + " ríos)", "Experto · 1.º–3.º ESO (" + t + " ríos)"};
-            } else if (categoryMode == 3) {
-                int t = allRegions.size();
-                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(5, t) + " cordilleras)", "Normal · 5.º–6.º Primaria (" + Math.min(8, t) + " cordilleras)", "Experto · 1.º–3.º ESO (" + t + " cordilleras)"};
-            } else if (categoryMode == 4) {
-                int t = allRegions.size();
-                String cl = getActiveSpec().getCoastLabel().toLowerCase();
-                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(5, t) + " " + cl + ")", "Normal · 5.º–6.º Primaria (" + Math.min(8, t) + " " + cl + ")", "Experto · 1.º–3.º ESO (" + t + " " + cl + ")"};
-            } else if (categoryMode == 6) {
-                int t = allRegions.size();
-                labels = new String[]{"Básico · 3.º–4.º Primaria (" + Math.min(6, t) + " picos)", "Normal · 5.º–6.º Primaria (" + Math.min(9, t) + " picos)", "Experto · 1.º–3.º ESO (" + t + " picos)"};
-            } else {
-                labels = new String[]{"Básico · 3.º–4.º Primaria (10 preg.)", "Normal · 5.º–6.º Primaria (15 preg.)", "Experto · 1.º–3.º ESO (20 preg.)"};
+            int[] tc = getRegionalTierCounts();
+            if (tc[0] == tc[2]) return;
+            String u = (categoryMode == 0) ? getActiveSpec().getBaseLabel().toLowerCase()
+                    : (categoryMode == 2 ? "ríos"
+                    : (categoryMode == 3 ? "cordilleras"
+                    : (categoryMode == 4 ? getActiveSpec().getCoastLabel().toLowerCase()
+                    : (categoryMode == 6 ? "picos" : "preg."))));
+            List<String> optList = new ArrayList<>();
+            optList.add("Básico · 3.º–4.º Primaria (" + tc[0] + " " + u + ")");
+            if (tc[1] > tc[0]) {
+                optList.add("Normal · 5.º–6.º Primaria (" + tc[1] + " " + u + ")");
             }
+            if (tc[2] > tc[1]) {
+                optList.add("Experto · 1.º–3.º ESO (" + tc[2] + " " + u + ")");
+            }
+            labels = optList.toArray(new String[0]);
         } else {
             labels = (categoryMode == 2)
                     ? new String[]{"Básico · 3.º–4.º Primaria (9 ríos)", "Normal · 5.º–6.º Primaria (16 ríos)", "Experto · 1.º–3.º ESO (32 ríos)"}
@@ -1012,38 +1000,70 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    private int[] getRegionalTierCounts() {
+        if (categoryMode == 8) return new int[]{10, 15, 20};
+        int t = allRegions.size();
+        if (t <= 9) return new int[]{t, t, t};
+        if (categoryMode == 0) {
+            int bCnt = 0, nCnt = 0;
+            for (RegionItem r : allRegions) {
+                if ("basic".equals(r.ccaa)) { bCnt++; nCnt++; }
+                else if ("normal".equals(r.ccaa)) { nCnt++; }
+            }
+            if (bCnt == 0) bCnt = t;
+            if (nCnt < bCnt) nCnt = bCnt;
+            return new int[]{bCnt, nCnt, t};
+        }
+        if (categoryMode == 2) return new int[]{Math.min(6, t), Math.min(10, t), t};
+        if (categoryMode == 3 || categoryMode == 4) return new int[]{Math.min(5, t), Math.min(8, t), t};
+        if (categoryMode == 6) return new int[]{Math.min(6, t), Math.min(9, t), t};
+        return new int[]{t, t, t};
+    }
+
     private void applyDifficultyAndWatershedFilter() {
+        if (isRegionalWorld()) {
+            int[] tc = getRegionalTierCounts();
+            int maxTier = (tc[0] == tc[2]) ? 0 : (tc[1] == tc[2] ? 1 : 2);
+            if (difficultyLevel > maxTier) difficultyLevel = maxTier;
+            btnDifficultyLevel.setVisibility(maxTier == 0 ? View.GONE : View.VISIBLE);
+        }
         String levelName = difficultyLevel == 0 ? "Básico" : (difficultyLevel == 1 ? "Normal" : "Experto");
         if (isRegionalWorld()) {
+            int[] tc = getRegionalTierCounts();
+            boolean singleTier = (tc[0] == tc[2]);
             if (categoryMode == 0) {
-                List<RegionItem> filtered = new ArrayList<>();
-                for (RegionItem r : allRegions) {
-                    if (difficultyLevel >= 2
-                            || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
-                            || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
-                        filtered.add(r);
+                if (singleTier) {
+                    activeRegions = new ArrayList<>(allRegions);
+                } else {
+                    List<RegionItem> filtered = new ArrayList<>();
+                    for (RegionItem r : allRegions) {
+                        if (difficultyLevel >= 2
+                                || (difficultyLevel == 1 && ("basic".equals(r.ccaa) || "normal".equals(r.ccaa)))
+                                || (difficultyLevel == 0 && "basic".equals(r.ccaa))) {
+                            filtered.add(r);
+                        }
                     }
+                    activeRegions = filtered;
                 }
-                activeRegions = filtered;
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
             } else if (categoryMode == 2) {
-                int lim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size());
+                int lim = singleTier ? allRegions.size() : ((difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : allRegions.size()));
                 activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
                 mapView.setRivers(activeRegions);
                 mapView.setActiveCcaaFilter(null);
             } else if (categoryMode == 3) {
-                int lim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size());
+                int lim = singleTier ? allRegions.size() : ((difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size()));
                 activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
                 mapView.setMountains(activeRegions);
             } else if (categoryMode == 4) {
-                int lim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size());
+                int lim = singleTier ? allRegions.size() : ((difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : allRegions.size()));
                 activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
                 mapView.setCoasts(activeRegions);
             } else if (categoryMode == 6) {
-                int lim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : allRegions.size());
+                int lim = singleTier ? allRegions.size() : ((difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : allRegions.size()));
                 activeRegions = new ArrayList<>(allRegions.subList(0, Math.min(lim, allRegions.size())));
                 btnDifficultyLevel.setText("Nivel: " + levelName + " (" + activeRegions.size() + ") ▾");
                 mapView.setCoasts(activeRegions);

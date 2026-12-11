@@ -574,6 +574,13 @@
 - **Auditoría general 15/15 superada:** `0` polígonos vacíos, `0` coordenadas fuera de pantalla y vecinos reales en todas las CCAA.
 
 
+## Hito v0.9.99 (build 117 · 2026-12-11) — Regla Universal de Niveles de Dificultad (Cero Niveles Repetidos)
+- **Niveles adaptativos en toda la app (`MainActivity.java` → `getRegionalTierCounts`, `showDifficultyDialog`, `applyDifficultyAndWatershedFilter`):**
+  - Todo tema con **`<= 9` elementos** (o sin saltos distintos) oculta automáticamente `btnDifficultyLevel` y juega en un único nivel limpio con todos los elementos activos.
+  - Cuando solo hay 2 saltos distintos (`básico < normal == experto`), el selector muestra únicamente **Básico y Normal** (nunca un Experto con el mismo número).
+  - Cuando hay 3 saltos estrictamente crecientes (`básico < normal < experto`), muestra los 3 niveles.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
