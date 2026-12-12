@@ -697,6 +697,10 @@
 - **Activación real de la capa Océanos (`assets/worlds/world_continents/coasts.json`, `EcosystemSpec.java`):** renombrado `oceans.json` a `coasts.json` dentro de la carpeta aislada `world_continents/` para que `MainActivity` (`mode == 4`) cargue los 5 océanos separados y tocables sin afectar a ningún otro mundo.
 
 
+## 🎙️ Hito v1.6.4 (build 143 · 2026-12-12) — Voces de Racha y Victoria Universales de Ximena («de Geografía» en vez de «de España»)
+- **9 clips regenerados con Ximena (`res/raw/voice_streak_1..7.mp3`, `voice_win_high.mp3`, `voice_win_ok.mp3`):** sustituidas todas las menciones a *«España»* por frases universales de geografía (*«¡Menudo nivelazo tienes de geografía!»*, *«¡Has dominado el mapa como un auténtico experto!»*) para que encajen en España, las 17 CCAA, los 5 continentes y el Mapamundi.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
