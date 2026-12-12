@@ -192,8 +192,7 @@ public final class EcosystemSpec {
                         new TopicDef(2, "Ríos", dir + "rivers.json", "river"),
                         new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
                         new TopicDef(4, "Mares y Costas", dir + "coasts.json", "coast"),
-                        new TopicDef(6, "Picos", dir + "peaks.json", "peak"),
-                        new TopicDef(7, "Islas", dir + "islands.json", "island")
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
                 )
         );
     }

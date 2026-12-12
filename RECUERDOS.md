@@ -607,6 +607,10 @@
 - **Fix rótulo de mar en mundos (`SpainMapView.java`, `MainActivity.java`):** sustituido el rótulo fijo `"MAR CANTÁBRICO"` en el bloque `else` de `spainDecorations` por `customTopSeaLabel` dinámico (solo activo en Asturias, Cantabria y País Vasco), eliminando el texto erróneo `MAR CANTÁBRICO` del mapa de Europa y del resto de CCAA no cantábricas.
 
 
+## 🇪🇺 Hito v1.1.3 (build 126 · 2026-12-12) — Europa: Retirada de la Capa «Islas»
+- **Simplificación de Europa (`EcosystemSpec.java`):** retirado el tema `🏝️ Islas` de Europa (desaparece del selector de temas y del Examen Final europeo), manteniendo Europa limpia con Países/Capitales, Ríos, Cordilleras, Mares y Costas, Picos y Examen Final (las Islas de España permanecen intactas).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
