@@ -665,6 +665,10 @@
   - `rivers.json` (**14 ríos**), `mountains.json` (**10 cordilleras**), `coasts.json` (**12 mares, golfos y estrechos puros**), `peaks.json` (**10 picos**) y `neighbors.json` (**13 territorios vecinos** en gris suave).
 
 
+## 🌏 Hito v1.4.1 (build 137 · 2026-12-12) — Asia: Vecinos Grises Extendidos en Europa y África (Cero Corte Izquierdo en Tablet)
+- **Contexto geográfico completo (`assets/worlds/asia/neighbors.json`):** sustituidos los 13 vecinos recortados en `x = 8` por todos los países visibles de Europa, África y Oceanía proyectados sin recorte artificial en el borde izquierdo, eliminando la franja azul falsa en pantallas panorámicas de tablet.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
