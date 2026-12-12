@@ -718,6 +718,11 @@
 - **44 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** y comprimidas en OGG mono ligero (`24 kHz`) para mantener el APK ágil y 100 % offline.
 
 
+## 📖 Hito v1.9.0 (build 146 · 2026-12-12) — «📖 Saber más» con Voz Neuronal Ximena en América y África (Bloque 2: +46 Fichas + 46 Audios OGG)
+- **Nuevas fichas educativas (`assets/spain_facts.json`, total 258 fichas):** añadidas **46 fichas** (23 de **América**: 16 países clave + Amazonas, Misisipi, Paraná, Andes, Rocosas, Aconcagua y Denali; y 23 de **África**: 16 países clave + Nilo, Congo, Níger, Zambeze, Atlas, Kilimanjaro y Toubkal).
+- **46 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** en OGG mono ligero (`24 kHz`).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

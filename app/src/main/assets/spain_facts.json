@@ -1058,5 +1058,235 @@
     "summary": "El monte Etna, en la isla italiana de Sicilia, es el volcán activo más alto de Europa con más de 3.350 metros.",
     "history": "Los antiguos griegos creían que bajo sus llamas estaba la fragua del dios Hefesto.",
     "curiosity": "Su altura cambia ligeramente cada pocos años debido a sus frecuentes erupciones de lava y ceniza."
+  },
+  "am_c_usa": {
+    "summary": "Estados Unidos ocupa la franja central de Norteamérica, desde el Atlántico hasta el Pacífico, además de Alaska y Hawái. Su capital es Washington D. C.",
+    "history": "Declaró su independencia en 1776 y en 1969 llevó a los primeros seres humanos a caminar sobre la Luna con la misión Apolo 11.",
+    "curiosity": "Alberga el Gran Cañón del Colorado y el Parque Nacional de Yellowstone, el primero creado en todo el mundo."
+  },
+  "am_c_can": {
+    "summary": "Canadá es el segundo país más grande del planeta, famoso por sus bosques boreales, montañas nevadas y miles de lagos. Su capital es Ottawa.",
+    "history": "Habitada durante milenios por pueblos indígenas e inuit, se formó como confederación en 1867 uniendo culturas inglesa y francesa.",
+    "curiosity": "Tiene más lagos que todo el resto de los países del mundo juntos y su símbolo nacional es la hoja de arce."
+  },
+  "am_c_mex": {
+    "summary": "México une Norteamérica con Centroamérica, entre el golfo de México y el océano Pacífico. Su capital es Ciudad de México.",
+    "history": "Cuna de grandes civilizaciones como mayas y aztecas, cuya capital Tenochtitlán se levantaba sobre un lago donde hoy está Ciudad de México.",
+    "curiosity": "Es el país con más hablantes de español del mundo y de aquí proceden el chocolate, el tomate y el aguacate."
+  },
+  "am_c_bra": {
+    "summary": "Brasil es el país más grande de Sudamérica y el quinto del mundo, cubierto en gran parte por la selva amazónica. Su capital es Brasilia.",
+    "history": "Es el único país de América donde el idioma oficial es el portugués, fruto de la llegada de navegantes portugueses en el año 1500.",
+    "curiosity": "Su selva del Amazonas alberga más especies de plantas y animales que cualquier otro lugar de la Tierra."
+  },
+  "am_c_arg": {
+    "summary": "Argentina se extiende desde el trópico hasta Tierra del Fuego en el sur de América, entre los Andes y el Atlántico. Su capital es Buenos Aires.",
+    "history": "Tierra de gauchos, tango y grandes escritores, se independizó en 1816 y acogió a millones de emigrantes europeos, muchos españoles.",
+    "curiosity": "En sus tierras patagónicas se han encontrado algunos de los fósiles de dinosaurios más gigantescos jamás descubiertos."
+  },
+  "am_c_col": {
+    "summary": "Colombia es la puerta de entrada a Sudamérica, único país sudamericano con costas en el Caribe y el Pacífico. Su capital es Bogotá.",
+    "history": "Su nombre rinde homenaje a Cristóbal Colón y conserva ciudades coloniales amuralladas como Cartagena de Indias.",
+    "curiosity": "Es el país con mayor variedad de aves de todo el planeta y uno de los grandes productores de café y esmeraldas."
+  },
+  "am_c_per": {
+    "summary": "Perú combina costa desértica, altas cumbres andinas y selva amazónica en el oeste de Sudamérica. Su capital es Lima.",
+    "history": "Fue el corazón del gran Imperio inca, que construyó caminos de piedra y la célebre ciudadela de Machu Picchu en lo alto de los Andes.",
+    "curiosity": "En los Andes peruanos se cultivaron por primera vez las patatas hace miles de años, con más de 3.000 variedades distintas."
+  },
+  "am_c_chl": {
+    "summary": "Chile es un país extraordinariamente largo y estrecho entre la cordillera de los Andes y el océano Pacífico. Su capital es Santiago.",
+    "history": "Hogar del pueblo mapuche y de poetas premios Nobel como Pablo Neruda y Gabriela Mistral.",
+    "curiosity": "Tiene el desierto más árido del planeta, Atacama, cuyos cielos limpísimos albergan los mayores telescopios astronómicos del mundo."
+  },
+  "am_c_ven": {
+    "summary": "Venezuela está en el norte de Sudamérica frente al mar Caribe, con selvas, llanos y antiguas mesetas llamadas tepuyes. Su capital es Caracas.",
+    "history": "Fue cuna de Simón Bolívar, figura clave en la independencia de varios países sudamericanos.",
+    "curiosity": "Aquí cae el Salto Ángel, la cascada más alta del mundo con casi un kilómetro de caída libre."
+  },
+  "am_c_cub": {
+    "summary": "Cuba es la isla más grande del mar Caribe, famosa por su música, sus playas y su arquitectura colonial. Su capital es La Habana.",
+    "history": "Fue la última gran provincia española en América hasta 1898 y mantiene fuertes lazos históricos con Asturias y Galicia.",
+    "curiosity": "En Cuba vive el zunzuncito, el colibrí más pequeño del planeta, que mide apenas cinco centímetros."
+  },
+  "am_c_ecu": {
+    "summary": "Ecuador recibe su nombre de la línea del ecuador que atraviesa el país, entre los Andes y el Pacífico. Su capital es Quito.",
+    "history": "Quito fue una de las primeras ciudades declaradas Patrimonio Cultural de la Humanidad por la UNESCO en 1978.",
+    "curiosity": "Le pertenecen las islas Galápagos, cuyas tortugas gigantes y pinzones inspiraron a Charles Darwin la teoría de la evolución."
+  },
+  "am_c_bol": {
+    "summary": "Bolivia está en el corazón de Sudamérica, entre el altiplano andino y la selva amazónica. Sus capitales son Sucre y La Paz.",
+    "history": "En sus tierras floreció la antigua cultura de Tiwanaku y sus minas de plata de Potosí fueron célebres durante siglos.",
+    "curiosity": "Alberga el salar de Uyuni, el mayor desierto de sal del mundo, que al llover se convierte en un espejo gigante del cielo."
+  },
+  "am_c_ury": {
+    "summary": "Uruguay es un país de suaves colinas y playas junto al Río de la Plata, entre Argentina y Brasil. Su capital es Montevideo.",
+    "history": "Fue sede y campeón del primer Mundial de fútbol de la historia en el año 1930.",
+    "curiosity": "Es uno de los países más avanzados del mundo en energías renovables, generando casi toda su electricidad con viento y agua."
+  },
+  "am_c_pry": {
+    "summary": "Paraguay está en el centro de Sudamérica, dividido por el río Paraguay entre llanuras fértiles y el Gran Chaco. Su capital es Asunción.",
+    "history": "Destaca por haber conservado viva la lengua indígena guaraní junto al español como idioma oficial de todo el país.",
+    "curiosity": "Comparte con Brasil la gigantesca presa de Itaipú, una de las centrales hidroeléctricas más potentes del planeta."
+  },
+  "am_c_pan": {
+    "summary": "Panamá es el estrecho puente terrestre que une Centroamérica con Sudamérica. Su capital es Ciudad de Panamá.",
+    "history": "En 1914 se inauguró el Canal de Panamá, una obra de ingeniería que permitió a los barcos pasar del Atlántico al Pacífico sin rodear Sudamérica.",
+    "curiosity": "Es uno de los pocos lugares del mundo donde puedes ver salir el sol por el Pacífico y ponerse por el Atlántico."
+  },
+  "am_c_cri": {
+    "summary": "Costa Rica es un pequeño país centroamericano cubierto de selvas nubosas, volcanes y playas en ambos océanos. Su capital es San José.",
+    "history": "En 1948 tomó la histórica decisión de abolir su ejército para invertir ese dinero en educación y naturaleza.",
+    "curiosity": "Aunque ocupa menos del uno por ciento de la Tierra, concentra alrededor del cinco por ciento de toda la biodiversidad mundial."
+  },
+  "am_r_amazonas": {
+    "summary": "El río Amazonas nace en los Andes peruanos y recorre 6.400 kilómetros por Brasil hasta desembocar en el océano Atlántico.",
+    "history": "Fue explorado por primera vez en toda su longitud por la expedición de Francisco de Orellana en 1542.",
+    "curiosity": "Es el río más caudaloso del mundo con diferencia: lleva tanta agua como los siete ríos siguientes juntos y no tiene ni un solo puente."
+  },
+  "am_r_misisipi": {
+    "summary": "El río Misisipi atraviesa Estados Unidos de norte a sur durante más de 3.700 kilómetros hasta el golfo de México.",
+    "history": "Sus barcos de vapor marcaron la historia norteamericana y protagonizaron las aventuras de Tom Sawyer y Huckleberry Finn.",
+    "curiosity": "Su nombre proviene de una palabra indígena que significa literalmente el Gran Río."
+  },
+  "am_r_parana": {
+    "summary": "El río Paraná recorre Brasil, Paraguay y Argentina antes de formar el gran estuario del Río de la Plata.",
+    "history": "Ha sido la gran vía fluvial de comunicación del sur de América desde los tiempos de los pueblos guaraníes.",
+    "curiosity": "Su afluente el río Iguazú forma las espectaculares cataratas del Iguazú, con más de 270 saltos de agua."
+  },
+  "am_m_andes": {
+    "summary": "La cordillera de los Andes recorre toda la costa oeste de Sudamérica a lo largo de más de 7.000 kilómetros.",
+    "history": "En sus valles altos se desarrolló el Imperio inca, que dominaba la agricultura en terrazas escalonadas.",
+    "curiosity": "Es la cordillera continental más larga de la Tierra y alberga los volcanes activos más altos del planeta."
+  },
+  "am_m_rocosas": {
+    "summary": "Las Montañas Rocosas forman la gran espina dorsal del oeste de Norteamérica, desde Canadá hasta el sur de Estados Unidos.",
+    "history": "Fueron un gran reto para los pioneros que cruzaban hacia el oeste en el siglo XIX.",
+    "curiosity": "En sus cumbres nacen ríos que van hacia tres océanos distintos: el Atlántico, el Pacífico y el Ártico."
+  },
+  "am_p_aconcagua": {
+    "summary": "El Aconcagua, en los Andes argentinos, es el techo absoluto de toda América con 6.961 metros de altitud.",
+    "history": "Su nombre significa Centinela de Piedra en lengua quechua y fue coronado por primera vez en 1897.",
+    "curiosity": "Es la montaña más alta del planeta fuera de la cordillera asiática del Himalaya."
+  },
+  "am_p_denali": {
+    "summary": "El monte Denali, en Alaska, es la cumbre más alta de Norteamérica con 6.190 metros sobre el nivel del mar.",
+    "history": "Durante un siglo se llamó monte McKinley, hasta que recuperó su nombre tradicional indígena Denali, que significa El Grande.",
+    "curiosity": "Por estar tan cerca del Círculo Polar Ártico, sus temperaturas en la cima pueden bajar de los 50 grados bajo cero."
+  },
+  "af_c_mar": {
+    "summary": "Marruecos está en el extremo noroeste de África, separado de España por apenas 14 kilómetros en el estrecho de Gibraltar. Su capital es Rabat.",
+    "history": "Cruce histórico entre el mundo bereber, árabe y europeo, famoso por sus ciudades imperiales como Fez y Marrakech.",
+    "curiosity": "En Fez está la universidad de Al-Qarawiyyin, fundada en el año 859 y considerada la más antigua del mundo aún en funcionamiento."
+  },
+  "af_c_dza": {
+    "summary": "Argelia es el país más extenso de toda África, combinando costa mediterránea al norte con el inmenso desierto del Sáhara al sur. Su capital es Argel.",
+    "history": "Conserva impresionantes ruinas romanas como Timgad y pinturas rupestres prehistóricas en las rocas del Tassili.",
+    "curiosity": "Más del ochenta por ciento de su territorio está cubierto por las dunas y mesetas del Sáhara."
+  },
+  "af_c_tun": {
+    "summary": "Túnez es el país más septentrional de África, asomado al mar Mediterráneo muy cerca de Italia. Su capital también se llama Túnez.",
+    "history": "Aquí se alzaba la legendaria ciudad de Cartago, gran rival de Roma y patria del general Aníbal.",
+    "curiosity": "Sus paisajes desérticos del sur sirvieron para rodar las famosas escenas del planeta Tatooine en Star Wars."
+  },
+  "af_c_lby": {
+    "summary": "Libia ocupa una gran franja del norte de África entre el mar Mediterráneo y el corazón del desierto del Sáhara. Su capital es Trípoli.",
+    "history": "En su costa se conservan magníficas ciudades antiguas griegas y romanas como Leptis Magna.",
+    "curiosity": "Bajo su desierto corre un enorme sistema de tuberías que lleva agua fósil subterránea hasta las ciudades costeras."
+  },
+  "af_c_egy": {
+    "summary": "Egipto está en el noreste de África, atravesado por el fértil valle del río Nilo y conectado con Asia por la península del Sinaí. Su capital es El Cairo.",
+    "history": "El Antiguo Egipto de los faraones duró más de tres mil años y levantó las pirámides de Guiza y la Gran Esfinge.",
+    "curiosity": "La Gran Pirámide de Keops es la única de las Siete Maravillas del Mundo Antiguo que sigue en pie."
+  },
+  "af_c_nga": {
+    "summary": "Nigeria está en África Occidental junto al golfo de Guinea y es el país más poblado de todo el continente africano. Su capital es Abuya.",
+    "history": "Albergó antiguos reinos artísticos como Benín e Ife, célebres por sus esculturas de bronce y terracota.",
+    "curiosity": "En Nigeria se hablan más de 500 lenguas diferentes y su industria de cine, Nollywood, es una de las mayores del mundo."
+  },
+  "af_c_eth": {
+    "summary": "Etiopía es un país montañoso del Cuerno de África, en el Macizo Etíope. Su capital, Adís Abeba, es sede de la Unión Africana.",
+    "history": "Es una de las naciones más antiguas del mundo y nunca fue colonizada por potencias europeas.",
+    "curiosity": "Etiopía es la cuna mundial del café y sigue un calendario propio con trece meses que va siete años por detrás del nuestro."
+  },
+  "af_c_ken": {
+    "summary": "Kenia está en África Oriental, atravesada por el ecuador y el gran valle del Rift. Su capital es Nairobi.",
+    "history": "Sus tierras han aportado algunos de los fósiles más antiguos de los primeros antepasados humanos.",
+    "curiosity": "Sus reservas como Masái Mara son famosas por la gran migración anual de millones de ñus y cebras."
+  },
+  "af_c_tza": {
+    "summary": "Tanzania combina inmensas sabanas, grandes lagos y costas tropicales en el océano Índico. Su capital es Dodoma.",
+    "history": "Nació en 1964 de la unión entre Tanganica y la isla de las especias, Zanzíbar.",
+    "curiosity": "Alberga tanto el monte Kilimanjaro, techo de África, como el parque del Serengueti y el cráter del Ngorongoro."
+  },
+  "af_c_zaf": {
+    "summary": "Sudáfrica ocupa el extremo sur del continente africano, donde se encuentran los océanos Atlántico e Índico. Su capital ejecutiva es Pretoria.",
+    "history": "Nelson Mandela lideró el fin pacífico del apartheid y recibió el Premio Nobel de la Paz por reconciliar al país.",
+    "curiosity": "Es el único país del mundo con tres capitales oficiales y tiene once idiomas oficiales."
+  },
+  "af_c_cod": {
+    "summary": "La República Democrática del Congo está en el corazón de África, cubierta por la segunda mayor selva tropical del planeta. Su capital es Kinsasa.",
+    "history": "El gran río Congo da nombre al país y vertebra sus comunicaciones desde hace siglos.",
+    "curiosity": "En sus selvas viven especies únicas que no existen en ningún otro lugar, como el bonobo y el okapi."
+  },
+  "af_c_sdn": {
+    "summary": "Sudán está al sur de Egipto, donde se unen el Nilo Blanco y el Nilo Azul para formar el gran río Nilo. Su capital es Jartum.",
+    "history": "Fue sede del antiguo Reino de Kush, que mantuvo estrecha relación y rivalidad con los faraones de Egipto.",
+    "curiosity": "Aunque pocos lo saben, Sudán tiene más pirámides antiguas que el propio Egipto, en la región de Meroe."
+  },
+  "af_c_sen": {
+    "summary": "Senegal está en el punto más occidental de África continental, mirando al océano Atlántico. Su capital es Dakar.",
+    "history": "Famoso por su hospitalidad, llamada teranga, y por la isla histórica de Gorea frente a Dakar.",
+    "curiosity": "Alberga el lago Retba, conocido como el Lago Rosa porque sus aguas saladas tienen un llamativo color rosado natural."
+  },
+  "af_c_gha": {
+    "summary": "Ghana está en la costa del golfo de Guinea, en África Occidental. Su capital es Acra.",
+    "history": "En 1957 se convirtió en el primer país del África subsahariana en lograr su independencia.",
+    "curiosity": "El lago Volta, en Ghana, es uno de los mayores embalses artificiales del planeta por superficie."
+  },
+  "af_c_ago": {
+    "summary": "Angola está en el suroeste de África, bañada por el océano Atlántico. Su capital es Luanda.",
+    "history": "Tiene una rica herencia cultural bantú y habla portugués como lengua oficial desde su independencia en 1975.",
+    "curiosity": "Alberga las impresionantes cataratas de Kalandula, unas de las más grandes y anchas de toda África."
+  },
+  "af_c_mdg": {
+    "summary": "Madagascar es la cuarta isla más grande del mundo, situada en el océano Índico frente a Mozambique. Su capital es Antananarivo.",
+    "history": "Fue poblada hace más de mil años por navegantes llegados tanto desde África como desde la lejana Indonesia.",
+    "curiosity": "Por haber estado aislada millones de años, es el único lugar de la Tierra donde viven los lémures en libertad y los gigantescos baobabs."
+  },
+  "af_r_nilo": {
+    "summary": "El río Nilo recorre 6.650 kilómetros hacia el norte desde África Oriental hasta desembocar en el mar Mediterráneo.",
+    "history": "Sus crecidas anuales fertilizaban la tierra con limo negro e hicieron posible el nacimiento del Antiguo Egipto.",
+    "curiosity": "Es uno de los pocos grandes ríos del mundo que fluye de sur a norte."
+  },
+  "af_r_congo": {
+    "summary": "El río Congo recorre 4.700 kilómetros formando un gran arco por la selva ecuatorial hasta el océano Atlántico.",
+    "history": "Durante siglos ha sido la principal vía de transporte en el interior selvático de África Central.",
+    "curiosity": "Es el río más profundo del mundo y el único gran río que cruza dos veces la línea del ecuador."
+  },
+  "af_r_niger": {
+    "summary": "El río Níger es el gran río de África Occidental, con 4.180 kilómetros que dibujan una enorme curva antes de llegar al golfo de Guinea.",
+    "history": "A sus orillas florecieron los antiguos imperios de Malí y Songhai y la mítica ciudad de Tombuctú.",
+    "curiosity": "Aunque nace muy cerca del océano Atlántico, primero se aleja hacia el desierto del Sáhara antes de girar al sur."
+  },
+  "af_r_zambeze": {
+    "summary": "El río Zambeze recorre el sur de África durante 2.574 kilómetros hasta desembocar en el océano Índico.",
+    "history": "El explorador David Livingstone dio a conocer al mundo sus grandes cataratas en 1855.",
+    "curiosity": "En su curso se precipitan las cataratas Victoria, llamadas localmente el humo que truena por su nube de vapor."
+  },
+  "af_m_atlas": {
+    "summary": "Los montes Atlas recorren 2.500 kilómetros por Marruecos, Argelia y Túnez, separando el Mediterráneo del Sáhara.",
+    "history": "En la mitología griega recibían el nombre del titán Atlas, condenado a sostener el cielo sobre sus hombros.",
+    "curiosity": "En invierno sus cumbres más altas se cubren de nieve a muy pocos kilómetros del calor del desierto."
+  },
+  "af_p_kilimanjaro": {
+    "summary": "El Kilimanjaro, en Tanzania, es la montaña más alta de África con 5.895 metros de altura.",
+    "history": "Es un gigantesco volcán dormido formado por tres conos distintos: Kibo, Mawenzi y Shira.",
+    "curiosity": "Aunque está muy cerca del ecuador, su cima conserva nieve y glaciares y es la montaña independiente más alta del planeta."
+  },
+  "af_p_toubkal": {
+    "summary": "El monte Toubkal, en Marruecos, es el techo de los montes Atlas y de todo el norte de África con 4.167 metros.",
+    "history": "Sus valles están habitados desde hace siglos por pueblos bereberes de alta montaña.",
+    "curiosity": "Es un destino muy popular entre montañeros españoles por su cercanía y sus vistas hacia el desierto del Sáhara."
   }
 }
