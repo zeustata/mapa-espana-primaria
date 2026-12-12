@@ -311,7 +311,7 @@ public class SpainMapView extends View {
                         panY = communityBasePanY;
                     }
                 } else {
-                    userScale = Math.max(1.0f, Math.min(2.6f, userScale * detector.getScaleFactor()));
+                    userScale = Math.max(1.0f, Math.min(5.5f, userScale * detector.getScaleFactor()));
                     if (userScale <= 1.02f) {
                         panX = 0f;
                         panY = 0f;
@@ -1490,7 +1490,7 @@ public class SpainMapView extends View {
                         continue;
                     }
                     float baseTextSize = isSmall ? 10.5f : 13f;
-                    float labelOffsetY = Math.max(5.5f, (baseTextSize / (float) Math.pow(Math.max(1f, userScale), 0.60)) * 1.05f);
+                    float labelOffsetY = Math.max(3.2f, (baseTextSize / (float) Math.pow(Math.max(1f, userScale), 0.85)) * 1.05f);
                     boolean labelDrawn = drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY + labelOffsetY, placedPolyLabels, baseTextSize);
                     if (labelDrawn && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
@@ -2001,10 +2001,10 @@ public class SpainMapView extends View {
         float prevSize = labelPaint.getTextSize();
         float prevHaloSize = labelHaloPaint.getTextSize();
         float prevHaloW = labelHaloPaint.getStrokeWidth();
-        float effSize = Math.max(5.8f, textSize / (float) Math.pow(Math.max(1f, userScale), 0.60));
+        float effSize = Math.max(2.6f, textSize / (float) Math.pow(Math.max(1f, userScale), 0.85));
         labelPaint.setTextSize(effSize);
         labelHaloPaint.setTextSize(effSize);
-        labelHaloPaint.setStrokeWidth(Math.max(1.8f, effSize * 0.28f));
+        labelHaloPaint.setStrokeWidth(Math.max(1.1f, effSize * 0.28f));
 
         float padX = Math.max(2.2f, effSize * 0.45f);
         float padY = Math.max(1.4f, effSize * 0.30f);

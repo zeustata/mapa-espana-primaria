@@ -633,6 +633,11 @@
 - **Barrido global de los 19 mundos:** recolocadas dentro de su polígono real las 4 únicas etiquetas que caían fuera (**Panamá**, **Haití**, **Noreña** y **Malta**).
 
 
+## 🔍 Hito v1.2.4 (build 131 · 2026-12-12) — Zoom Ampliado 5,5× para Concejos Pequeños + Fix Etiqueta Islas Canarias
+- **Zoom ampliado (`SpainMapView.java`):** subido el zoom máximo manual de `2,6×` a **`5,5×`** y afinado `effSize` (`min 2,6f`, exponente `0,85`) para que al acercar Asturias broten los 78 concejos completos (incluidos *El Franco*, *Yernes y Tameza* y *Santo Adriano*).
+- **Islas Canarias centrada (`spain_ccaa.json`):** subida la coordenada `ly` de `680,0` a **`626,0`** dentro del recuadro `564..678` para que punto y nombre se vean enteros siempre.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
