@@ -30,6 +30,7 @@ public final class GeoDimension {
     public static final String WORLD_BALEARES = "baleares";
     public static final String WORLD_CANARIAS = "canarias";
     public static final String WORLD_EUROPE = "europe";
+    public static final String WORLD_AMERICA = "america";
 
     public static final class DimensionItem {
         public final String id;
@@ -78,7 +79,7 @@ public final class GeoDimension {
         return Arrays.asList(
                 new DimensionItem("europe", "Europa", "43 países, capitales, ríos y cordilleras", "🇪🇺", R.drawable.ic_flag_europe, true),
                 new DimensionItem("world_continents", "Continentes y Océanos", "Mapamundi físico y político · Próximamente", "🌍", 0, false),
-                new DimensionItem("america", "América", "Países hispanohablantes y relieve · Próximamente", "🌎", 0, false),
+                new DimensionItem("america", "América", "30 países, capitales, ríos y cordilleras", "🌎", R.drawable.ic_flag_america, true),
                 new DimensionItem("africa", "África", "Países clave, Nilo y Sahara · Próximamente", "🌍", 0, false),
                 new DimensionItem("asia", "Asia", "Grandes países, Himalaya y ríos · Próximamente", "🌏", 0, false),
                 new DimensionItem("oceania", "Oceanía", "Australia, Nueva Zelanda e islas · Próximamente", "🌏", 0, false)

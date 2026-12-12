@@ -611,6 +611,14 @@
 - **Simplificación de Europa (`EcosystemSpec.java`):** retirado el tema `🏝️ Islas` de Europa (desaparece del selector de temas y del Examen Final europeo), manteniendo Europa limpia con Países/Capitales, Ríos, Cordilleras, Mares y Costas, Picos y Examen Final (las Islas de España permanecen intactas).
 
 
+## 🌎 Hito v1.2.0 (build 127 · 2026-12-12) — «🌍 Mi Mundo»: América Completa (30 Países y Capitales, Ríos, Cordilleras, Mares y Costas, Picos)
+- **Desbloqueo de `🌎 América ✅` (`GeoDimension.java`, `EcosystemSpec.java`, `MainActivity.java`, `ic_flag_america.xml`):** activado el segundo continente en `🌍 Mi Mundo` con exactamente las mismas 5 capas que Europa (**Países y Capitales**, **Ríos**, **Cordilleras**, **Mares y Costas** y **Picos**), conmutador Territorio/Capitales, **Examen Final de América** y ranking propio (`am_*`).
+- **Cartografía real 100 % offline (`assets/worlds/america/`, Natural Earth 50m dominio público):**
+  - `countries.json`: **30 países americanos y sus capitales** en 3 niveles curriculares (**Básico 12 · Normal 22 · Experto 30**).
+  - `rivers.json` (**14 ríos**), `mountains.json` (**10 cordilleras**), `coasts.json` (**12 mares, golfos, estrechos y cabos puros**), `peaks.json` (**10 picos**) y `neighbors.json` (Groenlandia en gris de contexto).
+  - Auditoría de integridad 100 % superada (`0` polígonos vacíos, `0` coordenadas fuera de pantalla) y APK debug compilada en local (`assembleDebug` OK).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

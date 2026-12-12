@@ -10,8 +10,8 @@ android {
         applicationId 'com.zeustata.mapaespana'
         minSdk 24
         targetSdk 36
-        versionCode 126
-        versionName "1.1.3"
+        versionCode 127
+        versionName "1.2.0"
     }
 
     buildFeatures {

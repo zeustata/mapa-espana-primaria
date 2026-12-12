@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <!-- Fondo océano Atlántico/Pacífico -->
+    <path android:fillColor="#0369A1" android:pathData="M0,0h36v24h-36z"/>
+    <!-- Norteamérica estilizada -->
+    <path android:fillColor="#22C55E" android:pathData="M7,3 L17,2.5 L20,6 L17.5,10 L14,11.5 L12.5,10 L9.5,8.5 L6.5,5.5 Z"/>
+    <!-- Centroamérica -->
+    <path android:fillColor="#4ADE80" android:pathData="M14,11.5 L16.5,12.5 L17.5,14 L15.5,14 Z"/>
+    <!-- Sudamérica estilizada -->
+    <path android:fillColor="#22C55E" android:pathData="M17.5,13.5 L23.5,14.5 L25.5,17.5 L22,22 L19.5,22.5 L18,18.5 L16.5,15.5 Z"/>
+    <!-- Estrella dorada -->
+    <path android:fillColor="#FACC15" android:pathData="M29,6.5 L29.7,8.4 L31.7,8.5 L30.1,9.7 L30.7,11.6 L29,10.5 L27.3,11.6 L27.9,9.7 L26.3,8.5 L28.3,8.4 Z"/>
+</vector>
