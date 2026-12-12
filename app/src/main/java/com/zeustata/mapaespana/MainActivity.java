@@ -485,6 +485,20 @@ public class MainActivity extends AppCompatActivity {
         // Estrella ✦ y título LodeGeoQuest respirando sincronizados en tonos amarillo suave ↔ dorado
         TextView tvStar = findViewById(R.id.tv_app_star);
         TextView tvAppTitle = findViewById(R.id.tv_app_title);
+        if (tvAppTitle != null) {
+            tvAppTitle.post(() -> {
+                float w = tvAppTitle.getPaint().measureText(tvAppTitle.getText().toString());
+                if (w > 0f) {
+                    tvAppTitle.getPaint().setShader(new android.graphics.LinearGradient(
+                            0f, 0f, w, 0f,
+                            new int[]{Color.parseColor("#38BDF8"), Color.parseColor("#FFFFFF"), Color.parseColor("#FACC15")},
+                            new float[]{0f, 0.52f, 1f},
+                            android.graphics.Shader.TileMode.CLAMP
+                    ));
+                    tvAppTitle.invalidate();
+                }
+            });
+        }
         if (tvStar != null || tvAppTitle != null) {
             android.animation.ValueAnimator headerAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
             headerAnim.setDuration(1800);

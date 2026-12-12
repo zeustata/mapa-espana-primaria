@@ -728,6 +728,10 @@
 - **42 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** en OGG mono ligero (`24 kHz`), completando **300 fichas + 300 audios** 100 % offline en España, 17 CCAA, Europa, América, África, Asia, Oceanía y Mapamundi.
 
 
+## ✨ Hito v2.0.1 (build 148 · 2026-12-12) — Título «LodeGeoQuest» con Degradado Luminoso (Azul Cielo → Blanco Cristal → Dorado)
+- **Cabecera premium (`activity_main.xml`, `MainActivity.java`):** aplicada tipografía `sans-serif-black` (`18sp`), sombra profunda y `LinearGradient` luminoso `#38BDF8 → #FFFFFF → #FACC15` sobre el título `LodeGeoQuest`.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
