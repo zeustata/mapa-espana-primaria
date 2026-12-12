@@ -765,7 +765,8 @@ public class MainActivity extends AppCompatActivity {
                     || ((GeoDimension.WORLD_EUROPE.equals(activeWorldId)
                     || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
                     || GeoDimension.WORLD_AFRICA.equals(activeWorldId)
-                    || GeoDimension.WORLD_ASIA.equals(activeWorldId)) && mode == 0);
+                    || GeoDimension.WORLD_ASIA.equals(activeWorldId)
+                    || GeoDimension.WORLD_OCEANIA.equals(activeWorldId)) && mode == 0);
             btnAskMode.setVisibility(showAsk ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
@@ -1334,7 +1335,8 @@ public class MainActivity extends AppCompatActivity {
                 if (GeoDimension.WORLD_EUROPE.equals(activeWorldId)
                         || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
                         || GeoDimension.WORLD_AFRICA.equals(activeWorldId)
-                        || GeoDimension.WORLD_ASIA.equals(activeWorldId)) {
+                        || GeoDimension.WORLD_ASIA.equals(activeWorldId)
+                        || GeoDimension.WORLD_OCEANIA.equals(activeWorldId)) {
                     tvPromptMain.setText("Toca cualquier País");
                     tvPromptSub.setText("Pulsa en el mapa para ver el país y su capital.");
                 } else if (isAsturiasWorld()) {

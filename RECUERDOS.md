@@ -669,6 +669,13 @@
 - **Contexto geográfico completo (`assets/worlds/asia/neighbors.json`):** sustituidos los 13 vecinos recortados en `x = 8` por todos los países visibles de Europa, África y Oceanía proyectados sin recorte artificial en el borde izquierdo, eliminando la franja azul falsa en pantallas panorámicas de tablet.
 
 
+## 🌏 Hito v1.5.0 (build 138 · 2026-12-12) — «🌍 Mi Mundo»: Oceanía Completa (12 Países y Capitales, Ríos, Cordilleras, Mares y Costas, Picos)
+- **Desbloqueo de `🌏 Oceanía ✅` (`GeoDimension.java`, `EcosystemSpec.java`, `MainActivity.java`, `ic_flag_oceania.xml`):** activado el quinto continente en `🌍 Mi Mundo` con exactamente las mismas 5 capas que Europa, América, África y Asia (**Países y Capitales**, **Ríos**, **Cordilleras**, **Mares y Costas** y **Picos**), conmutador Territorio/Capitales, **Examen Final de Oceanía** y ranking propio (`oc_*`).
+- **Cartografía real 100 % offline (`assets/worlds/oceania/`, Natural Earth 50m dominio público):**
+  - `countries.json`: **12 países y territorios de Oceanía** (*Australia, Nueva Zelanda, Papúa Nueva Guinea, Fiyi, Islas Salomón, Vanuatu, Nueva Caledonia, Samoa, Tonga, Palaos, Micronesia, Islas Marshall*) en 3 niveles (`4 / 8 / 12`), `0` etiquetas fuera de silueta.
+  - `rivers.json` (**8 ríos**), `mountains.json` (**6 cordilleras**), `coasts.json` (**10 mares, estrechos y cabos puros**), `peaks.json` (**8 picos**) y `neighbors.json` (**13 vecinos** del Sudeste Asiático en gris continuo).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

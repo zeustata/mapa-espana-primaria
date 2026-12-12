@@ -33,6 +33,7 @@ public final class GeoDimension {
     public static final String WORLD_AMERICA = "america";
     public static final String WORLD_AFRICA = "africa";
     public static final String WORLD_ASIA = "asia";
+    public static final String WORLD_OCEANIA = "oceania";
 
     public static final class DimensionItem {
         public final String id;
@@ -84,7 +85,7 @@ public final class GeoDimension {
                 new DimensionItem("america", "América", "30 países, capitales, ríos y cordilleras", "🌎", R.drawable.ic_flag_america, true),
                 new DimensionItem("africa", "África", "50 países, capitales, Nilo y Kilimanjaro", "🌍", R.drawable.ic_flag_africa, true),
                 new DimensionItem("asia", "Asia", "49 países, capitales, Himalaya y Everest", "🌏", R.drawable.ic_flag_asia, true),
-                new DimensionItem("oceania", "Oceanía", "Australia, Nueva Zelanda e islas · Próximamente", "🌏", 0, false)
+                new DimensionItem("oceania", "Oceanía", "12 países, Australia, Nueva Zelanda y Pacífico", "🌏", R.drawable.ic_flag_oceania, true)
         );
     }
 }
