@@ -1489,7 +1489,10 @@ public class SpainMapView extends View {
                     if (mutedPlayIds.contains(item.id)) {
                         continue;
                     }
-                    if (!"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
+                    float baseTextSize = isSmall ? 10.5f : 13f;
+                    float labelOffsetY = Math.max(5.5f, (baseTextSize / (float) Math.pow(Math.max(1f, userScale), 0.60)) * 1.05f);
+                    boolean labelDrawn = drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY + labelOffsetY, placedPolyLabels, baseTextSize);
+                    if (labelDrawn && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
                         float dotScale = 1f / (float) Math.pow(Math.max(1f, userScale), 0.50);
                         capitalDotPaint.setColor(Color.argb(Math.round((1f - capPulse) * 170f), 255, 255, 255));
@@ -1499,9 +1502,6 @@ public class SpainMapView extends View {
                         capitalDotPaint.setColor(Color.parseColor("#0F172A"));
                         canvas.drawCircle(item.labelX, item.labelY, 1.4f * dotScale, capitalDotPaint);
                     }
-                    float baseTextSize = isSmall ? 10.5f : 13f;
-                    float labelOffsetY = Math.max(5.5f, (baseTextSize / (float) Math.pow(Math.max(1f, userScale), 0.60)) * 1.05f);
-                    drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY + labelOffsetY, placedPolyLabels, baseTextSize);
                 }
             }
 
@@ -1997,7 +1997,7 @@ public class SpainMapView extends View {
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
-    private void drawNonOverlappingLabel(Canvas canvas, String text, float x, float y, List<RectF> placed, float textSize) {
+    private boolean drawNonOverlappingLabel(Canvas canvas, String text, float x, float y, List<RectF> placed, float textSize) {
         float prevSize = labelPaint.getTextSize();
         float prevHaloSize = labelHaloPaint.getTextSize();
         float prevHaloW = labelHaloPaint.getStrokeWidth();
@@ -2029,14 +2029,17 @@ public class SpainMapView extends View {
                 break;
             }
         }
+        boolean drawn = false;
         if (chosenBox != null) {
             placed.add(chosenBox);
             canvas.drawText(text, x, chosenY, labelHaloPaint);
             canvas.drawText(text, x, chosenY, labelPaint);
+            drawn = true;
         }
         labelPaint.setTextSize(prevSize);
         labelHaloPaint.setTextSize(prevHaloSize);
         labelHaloPaint.setStrokeWidth(prevHaloW);
+        return drawn;
     }
 
     private final Path coastShapePath = new Path();

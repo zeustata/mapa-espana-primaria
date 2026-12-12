@@ -628,6 +628,11 @@
 - **Punto clavado en el territorio (`SpainMapView.java`):** eliminado el desplazamiento fijo `item.labelY - 13f` que sacaba el punto pulsante fuera de países pequeños (Centroamérica, Caribe, Balcanes). Ahora el punto se dibuja exactamente en `(item.labelX, item.labelY)` con radio adaptativo al zoom, y es el texto el que se coloca justo debajo con margen proporcional.
 
 
+## 🧹 Hito v1.2.3 (build 130 · 2026-12-12) — Cero Puntos Huérfanos (Pareja Punto + Nombre) + Fix 4 Coordenadas Exteriores
+- **Pareja inseparable punto + nombre (`SpainMapView.java`):** `drawNonOverlappingLabel()` devuelve `boolean` y el punto pulsante de ubicación solo se dibuja cuando su etiqueta también se pinta, eliminando al 100 % los puntos huérfanos sin nombre (como *El Franco* en Asturias o países densos sin zoom).
+- **Barrido global de los 19 mundos:** recolocadas dentro de su polígono real las 4 únicas etiquetas que caían fuera (**Panamá**, **Haití**, **Noreña** y **Malta**).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
