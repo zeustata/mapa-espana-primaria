@@ -762,7 +762,9 @@ public class MainActivity extends AppCompatActivity {
         };
         if (btnAskMode != null) {
             boolean showAsk = (!regional && (mode == 0 || mode == 1))
-                    || ((GeoDimension.WORLD_EUROPE.equals(activeWorldId) || GeoDimension.WORLD_AMERICA.equals(activeWorldId)) && mode == 0);
+                    || ((GeoDimension.WORLD_EUROPE.equals(activeWorldId)
+                    || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
+                    || GeoDimension.WORLD_AFRICA.equals(activeWorldId)) && mode == 0);
             btnAskMode.setVisibility(showAsk ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
@@ -1328,7 +1330,9 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier punto de " + commLabel);
                 tvPromptSub.setText("Pulsa en el mapa para explorar ríos, cabos, montes y ciudades.");
             } else {
-                if (GeoDimension.WORLD_EUROPE.equals(activeWorldId) || GeoDimension.WORLD_AMERICA.equals(activeWorldId)) {
+                if (GeoDimension.WORLD_EUROPE.equals(activeWorldId)
+                        || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
+                        || GeoDimension.WORLD_AFRICA.equals(activeWorldId)) {
                     tvPromptMain.setText("Toca cualquier País");
                     tvPromptSub.setText("Pulsa en el mapa para ver el país y su capital.");
                 } else if (isAsturiasWorld()) {

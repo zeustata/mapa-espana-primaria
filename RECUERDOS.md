@@ -647,6 +647,13 @@
 - **Selección infalible con el dedo (`SpainMapView.java` → `handleTap`):** añadido respaldo por cercanía (`30 dp` adaptados al zoom) tras el chequeo exacto `pointInPolygon`, midiendo distancia tanto al centro como a los vértices de la silueta para que islas pequeñas del Caribe (*Trinidad y Tobago, Puerto Rico, Jamaica, Bahamas*) y microestados europeos (*Malta, Andorra, Chipre*) se seleccionen a la primera incluso rozando el agua.
 
 
+## 🌍 Hito v1.3.0 (build 134 · 2026-12-12) — «🌍 Mi Mundo»: África Completa (47 Países y Capitales, Ríos, Cordilleras, Mares y Costas, Picos)
+- **Desbloqueo de `🌍 África ✅` (`GeoDimension.java`, `EcosystemSpec.java`, `MainActivity.java`, `ic_flag_africa.xml`):** activado el tercer continente en `🌍 Mi Mundo` con exactamente las mismas 5 capas que Europa y América (**Países y Capitales**, **Ríos**, **Cordilleras**, **Mares y Costas** y **Picos**), conmutador Territorio/Capitales, **Examen Final de África** y ranking propio (`af_*`).
+- **Cartografía real 100 % offline (`assets/worlds/africa/`, Natural Earth 50m dominio público):**
+  - `countries.json`: **47 países africanos y sus capitales** en 3 niveles curriculares (`Básico`, `Normal`, `Experto`), con auditoría `0` etiquetas fuera de su polígono.
+  - `rivers.json` (**12 ríos**), `mountains.json` (**8 cordilleras/macizos**), `coasts.json` (**12 mares, golfos, estrechos y cabos puros**), `peaks.json` (**10 picos**) y `neighbors.json` (**13 territorios vecinos** de Europa y Arabia en gris suave).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
