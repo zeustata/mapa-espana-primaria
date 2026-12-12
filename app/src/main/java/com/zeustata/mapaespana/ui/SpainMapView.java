@@ -2006,6 +2006,41 @@ public class SpainMapView extends View {
                 if (tapListener != null) {
                     tapListener.onRegionTapped(bestCanarias);
                 }
+                return;
+            }
+        }
+
+        // Respaldo táctil inteligente por cercanía para islas y países pequeños (Caribe, Malta, Andorra...)
+        float totalScale = Math.max(0.1f, baseScale * userScale);
+        double maxMapDist = Math.min(24.0, (30.0 * getResources().getDisplayMetrics().density) / totalScale);
+        RegionItem closestRegion = null;
+        double bestDist = maxMapDist;
+        for (RegionItem item : regions) {
+            if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
+                continue;
+            }
+            if (mutedPlayIds.contains(item.id)) {
+                continue;
+            }
+            double d = Math.hypot(mx - item.labelX, my - item.labelY);
+            if (d < bestDist) {
+                bestDist = d;
+                closestRegion = item;
+            }
+            for (float[] poly : item.polygons) {
+                for (int k = 0; k + 1 < poly.length; k += 2) {
+                    double dp = Math.hypot(mx - poly[k], my - poly[k + 1]);
+                    if (dp < bestDist) {
+                        bestDist = dp;
+                        closestRegion = item;
+                    }
+                }
+            }
+        }
+        if (closestRegion != null) {
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            if (tapListener != null) {
+                tapListener.onRegionTapped(closestRegion);
             }
         }
     }
