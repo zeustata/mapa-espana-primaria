@@ -317,9 +317,15 @@ public class SpainMapView extends View {
     }
 
     private boolean spainDecorations = true;
+    private String customTopSeaLabel = null;
 
     public void setSpainDecorations(boolean enabled) {
         this.spainDecorations = enabled;
+        invalidate();
+    }
+
+    public void setCustomTopSeaLabel(String label) {
+        this.customTopSeaLabel = label;
         invalidate();
     }
 
@@ -945,9 +951,9 @@ public class SpainMapView extends View {
             RectF canariasBox = new RectF(8f, 564f, 248f, 678f);
             canvas.drawRoundRect(canariasBox, 14f, 14f, boxPaint);
             canvas.drawRoundRect(canariasBox, 14f, 14f, boxStrokePaint);
-        } else {
+        } else if (customTopSeaLabel != null && !customTopSeaLabel.isEmpty()) {
             seaLabelPaint.setTextSize(16f);
-            canvas.drawText("MAR CANTÁBRICO", 500f, 56f, seaLabelPaint);
+            canvas.drawText(customTopSeaLabel, 500f, 56f, seaLabelPaint);
             seaLabelPaint.setTextSize(14f);
         }
 

@@ -595,9 +595,14 @@ public class MainActivity extends AppCompatActivity {
         if (isRegionalWorld()) {
             EcosystemSpec spec = getActiveSpec();
             mapView.setSpainDecorations(false);
+            boolean isCantabrian = "asturias".equals(activeWorldId)
+                    || "cantabria".equals(activeWorldId)
+                    || "pais_vasco".equals(activeWorldId);
+            mapView.setCustomTopSeaLabel(isCantabrian ? "MAR CANTÁBRICO" : null);
             mapView.setNeighbors(SpainMapData.loadFromAsset(this, spec.neighborsAsset));
         } else {
             mapView.setSpainDecorations(true);
+            mapView.setCustomTopSeaLabel(null);
             mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         }
         mapView.resetZoom();

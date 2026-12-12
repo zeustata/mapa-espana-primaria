@@ -602,6 +602,11 @@
 - **Nueva capa independiente `assets/worlds/europe/islands.json`:** 10 islas europeas clave en 3 niveles (*Gran Bretaña, Irlanda, Islandia, Sicilia, Cerdeña, Córcega, Creta, Chipre, Islas Baleares y Malta*), con su propio botón **`🏝️ Islas`** en el selector de temas (`EcosystemSpec.java`, `MainActivity.java`) e integración en el **Examen Final de Europa**.
 
 
+## 🌊 Hito v1.1.2 (build 125 · 2026-12-12) — Europa: «Mares y Costas» 100 % Puro (Sin Penínsulas) y Fix Rótulo «MAR CANTÁBRICO»
+- **Limpieza de `assets/worlds/europe/coasts.json`:** retiradas las 3 penínsulas (*Escandinava, Itálica, Balcánica*) de *Mares y Costas* y sustituidas por 3 mares clásicos europeos (**Mar de Noruega**, **Mar Tirreno** y **Mar Egeo**), dejando los 12 elementos 100 % de mares, golfos, estrechos y cabos.
+- **Fix rótulo de mar en mundos (`SpainMapView.java`, `MainActivity.java`):** sustituido el rótulo fijo `"MAR CANTÁBRICO"` en el bloque `else` de `spainDecorations` por `customTopSeaLabel` dinámico (solo activo en Asturias, Cantabria y País Vasco), eliminando el texto erróneo `MAR CANTÁBRICO` del mapa de Europa y del resto de CCAA no cantábricas.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
