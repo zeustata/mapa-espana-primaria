@@ -713,6 +713,11 @@
 - **Rendimiento y Océanos (`SpainMapView.java`):** preasignados `oceanFillPaint`, `oceanDashPaint` y `oceanTempPath` fuera de `onDraw()`, e ignorado el toque sobre tierra firme en el tema Océanos.
 
 
+## 📖 Hito v1.8.0 (build 145 · 2026-12-12) — «📖 Saber más» con Voz Neuronal Ximena en Continentes, Océanos y Europa (Bloque 1: +44 Fichas + 44 Audios OGG)
+- **Nuevas fichas educativas (`assets/spain_facts.json`, total 212 fichas):** añadidas **44 fichas** con resumen, historia y curiosidad real: los **6 Continentes** (`wc_*`), los **5 Océanos** (`wc_k_*`), **26 países europeos clave** (`eu_c_*`) y **7 grandes iconos físicos europeos** (*Volga, Danubio, Rin, Alpes, Elbrús, Mont Blanc y Etna*).
+- **44 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** y comprimidas en OGG mono ligero (`24 kHz`) para mantener el APK ágil y 100 % offline.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

@@ -838,5 +838,225 @@
     "summary": "Sistema montañoso antiguo y de poca altura situado en el centro de la Submeseta Sur, entre las cuencas de los ríos Tajo y Guadiana.",
     "history": "Sus espesos bosques mediterráneos fueron durante siglos tierras de paso y caza entre Toledo y Extremadura.",
     "curiosity": "Albergan el Parque Nacional de Cabañeros y su cumbre más alta es Las Villuercas (1.601 m)."
+  },
+  "wc_europe": {
+    "summary": "Europa es el segundo continente más pequeño en superficie, pero reúne más de 40 países y una enorme diversidad cultural y lingüística.",
+    "history": "Aquí nacieron la democracia griega, el Imperio romano, el Renacimiento y la Unión Europea, que ha traído décadas de paz y cooperación.",
+    "curiosity": "Sus montes Urales marcan la frontera natural con Asia, y su punto más alto es el monte Elbrús, con 5.642 metros."
+  },
+  "wc_america": {
+    "summary": "América se extiende casi de polo a polo, dividida en Norteamérica, Centroamérica y Sudamérica, bañada por los océanos Atlántico y Pacífico.",
+    "history": "Hogar de grandes civilizaciones como mayas, aztecas e incas, desde 1492 vivió un profundo encuentro cultural con Europa y África.",
+    "curiosity": "Alberga la cordillera más larga del planeta, los Andes, y el río más caudaloso del mundo, el Amazonas."
+  },
+  "wc_africa": {
+    "summary": "África es el tercer continente más grande del planeta, con 54 países, grandes sabanas, selvas tropicales y el inmenso desierto del Sáhara.",
+    "history": "Es la cuna de la humanidad: aquí aparecieron los primeros seres humanos hace cientos de miles de años, además del antiguo Egipto.",
+    "curiosity": "El río Nilo recorre más de 6.600 kilómetros atravesando el desierto hasta desembocar en el mar Mediterráneo."
+  },
+  "wc_asia": {
+    "summary": "Asia es el continente más grande y más poblado de la Tierra, donde vive más de la mitad de toda la humanidad.",
+    "history": "Fue escenario de antiguas civilizaciones en Mesopotamia, India y China, y origen de inventos como el papel, la brújula y la imprenta.",
+    "curiosity": "En la cordillera del Himalaya se alza el monte Everest, el techo del planeta con 8.848 metros de altura."
+  },
+  "wc_oceania": {
+    "summary": "Oceanía es el continente más pequeño, formado por Australia, Nueva Zelanda, Papúa Nueva Guinea y miles de islas en el océano Pacífico.",
+    "history": "Los pueblos aborígenes australianos y los navegantes polinesios poblaron estas tierras hace decenas de miles de años guiándose por las estrellas.",
+    "curiosity": "En Australia viven animales únicos en el mundo como los canguros, los koalas y los ornitorrincos."
+  },
+  "wc_antarctica": {
+    "summary": "La Antártida es el continente más frío, ventoso y seco de la Tierra, cubierto casi por completo por una gruesa capa de hielo en el Polo Sur.",
+    "history": "En 1911 el explorador noruego Roald Amundsen llegó por primera vez al Polo Sur. Hoy un tratado internacional la protege para la ciencia y la paz.",
+    "curiosity": "No tiene países ni población permanente: solo viven allí científicos en bases de investigación... y millones de pingüinos."
+  },
+  "wc_k_pacifico": {
+    "summary": "El océano Pacífico es el más grande y profundo del planeta: ocupa casi un tercio de toda la superficie terrestre.",
+    "history": "Fernando de Magallanes lo bautizó así en 1520 porque al cruzar el estrecho que lleva su nombre encontró aguas tranquilas.",
+    "curiosity": "En la fosa de las Marianas alcanza casi 11.000 metros de profundidad, más hondo que la altura del monte Everest."
+  },
+  "wc_k_atlantico": {
+    "summary": "El océano Atlántico es el segundo más grande del mundo y separa Europa y África de América.",
+    "history": "Fue la gran autopista marítima que conectó el Viejo y el Nuevo Mundo desde los viajes de Colón en 1492.",
+    "curiosity": "Bajo sus aguas recorre de norte a sur una gigantesca cordillera submarina llamada dorsal Mesoatlántica."
+  },
+  "wc_k_indico": {
+    "summary": "El océano Índico es el tercer océano del planeta, situado entre las costas de África, Asia y Australia.",
+    "history": "Durante siglos sus vientos monzónicos permitieron a los navegantes comerciar con especias, sedas y tesoros entre Oriente y África.",
+    "curiosity": "Es el océano con las aguas superficiales más cálidas de la Tierra."
+  },
+  "wc_k_artico": {
+    "summary": "El océano Glacial Ártico es el más pequeño y menos profundo de los cinco océanos, y rodea el Polo Norte.",
+    "history": "Durante siglos muchos exploradores buscaron por sus aguas heladas un paso marítimo hacia Asia llamado el Paso del Noroeste.",
+    "curiosity": "Gran parte de su superficie permanece cubierta de banquisa, hielo marino flotante donde cazan los osos polares."
+  },
+  "wc_k_antartico": {
+    "summary": "El océano Glacial Antártico rodea por completo el continente de la Antártida con aguas muy frías y ricas en vida marina.",
+    "history": "Sus fuertes vientos y olas gigantescas fueron temidos durante siglos por los barcos que rodeaban el cabo de Hornos.",
+    "curiosity": "Alberga inmensos bancos de kril, un diminuto crustáceo que alimenta a ballenas azules, focas y pingüinos."
+  },
+  "eu_c_esp": {
+    "summary": "España ocupa la mayor parte de la Península Ibérica, además de Baleares, Canarias, Ceuta y Melilla. Su capital es Madrid.",
+    "history": "Cruce de culturas íbera, romana, visigoda y andalusí, su idioma español es hoy uno de los más hablados del mundo.",
+    "curiosity": "Es el segundo país más montañoso de Europa y líder mundial en Reservas de la Biosfera."
+  },
+  "eu_c_fra": {
+    "summary": "Francia es el país más extenso de la Unión Europea, bañado por el Atlántico y el Mediterráneo. Su capital es París.",
+    "history": "La Revolución francesa de 1789 impulsó la Declaración de los Derechos del Hombre y cambió la historia moderna.",
+    "curiosity": "La Torre Eiffel se construyó en 1889 para la Exposición Universal y hoy es uno de los monumentos más visitados del planeta."
+  },
+  "eu_c_deu": {
+    "summary": "Alemania está en el corazón de Europa Central y es el país más poblado de la Unión Europea. Su capital es Berlín.",
+    "history": "Tras décadas dividida por el Muro de Berlín, se reunificó pacíficamente en 1990 y es uno de los motores de Europa.",
+    "curiosity": "Cuenta con más de 20.000 castillos medievales y fue cuna de músicos universales como Beethoven y Bach."
+  },
+  "eu_c_ita": {
+    "summary": "Italia tiene una inconfundible forma de bota adentrándose en el mar Mediterráneo. Su capital es Roma.",
+    "history": "Fue el centro del Imperio romano y la cuna del Renacimiento, con genios como Leonardo da Vinci y Miguel Ángel.",
+    "curiosity": "Es el país con más lugares declarados Patrimonio de la Humanidad por la UNESCO en todo el mundo."
+  },
+  "eu_c_gbr": {
+    "summary": "El Reino Unido agrupa Inglaterra, Escocia, Gales e Irlanda del Norte en las islas Británicas. Su capital es Londres.",
+    "history": "Aquí comenzó la Revolución Industrial en el siglo XVIII, que transformó el transporte y las fábricas de todo el planeta.",
+    "curiosity": "El meridiano de Greenwich, que marca la hora cero del mundo, pasa por el observatorio de Londres."
+  },
+  "eu_c_prt": {
+    "summary": "Portugal comparte la Península Ibérica con España, mirando de frente al océano Atlántico. Su capital es Lisboa.",
+    "history": "Sus navegantes del siglo XV, como Vasco da Gama, abrieron nuevas rutas marítimas rodeando África hasta la India.",
+    "curiosity": "El cabo de la Roca, cerca de Lisboa, es el punto más occidental de toda la Europa continental."
+  },
+  "eu_c_che": {
+    "summary": "Suiza es un país alpino sin salida al mar famoso por sus montañas nevadas, lagos cristalinos y precisión. Su capital es Berna.",
+    "history": "Fundada como confederación en 1291, mantiene una histórica neutralidad y alberga organismos internacionales como la Cruz Roja.",
+    "curiosity": "En Suiza se hablan oficialmente cuatro idiomas: alemán, francés, italiano y romanche."
+  },
+  "eu_c_grc": {
+    "summary": "Grecia está en el sureste de Europa, rodeada por el mar Egeo y cientos de islas luminosas. Su capital es Atenas.",
+    "history": "La Antigua Grecia fue la cuna de la democracia, la filosofía, el teatro y los Juegos Olímpicos.",
+    "curiosity": "Tiene más de 6.000 islas e islotes, aunque solo algo más de 200 están habitadas."
+  },
+  "eu_c_nld": {
+    "summary": "Los Países Bajos son una tierra llana junto al mar del Norte famosa por sus canales, bicicletas y tulipanes. Su capital es Ámsterdam.",
+    "history": "Sus ingenieros llevan siglos ganando tierra al mar mediante diques y molinos de viento llamados pólderes.",
+    "curiosity": "Casi un tercio del país se encuentra por debajo del nivel del mar y hay más bicicletas que habitantes."
+  },
+  "eu_c_bel": {
+    "summary": "Bélgica está situada entre Francia, Alemania y Países Bajos. Su capital, Bruselas, es sede principal de la Unión Europea.",
+    "history": "Sus ciudades medievales como Brujas y Gante fueron grandes centros comerciales y artísticos de Flandes.",
+    "curiosity": "Es famosa mundialmente por su chocolate, sus gofres y por ser la cuna de cómics como Tintín y los Pitufos."
+  },
+  "eu_c_aut": {
+    "summary": "Austria es un país montañoso de Europa Central atravesado por los Alpes y el río Danubio. Su capital es Viena.",
+    "history": "Durante siglos fue el centro del Imperio austrohúngaro y capital mundial de la música clásica.",
+    "curiosity": "En Viena vivieron y compusieron Mozart, Beethoven, Schubert y Strauss."
+  },
+  "eu_c_pol": {
+    "summary": "Polonia es una gran llanura de Europa Central bañada al norte por el mar Báltico. Su capital es Varsovia.",
+    "history": "Su casco antiguo de Varsovia fue reconstruido ladrillo a ladrillo tras la Segunda Guerra Mundial con fidelidad asombrosa.",
+    "curiosity": "En Polonia nacieron el astrónomo Nicolás Copérnico y la científica Marie Curie, doble premio Nobel."
+  },
+  "eu_c_swe": {
+    "summary": "Suecia ocupa el este de la península escandinava, cubierta de bosques, miles de lagos e islas. Su capital es Estocolmo.",
+    "history": "Tierra de antiguos vikingos, hoy es referente mundial en energías limpias, diseño y educación.",
+    "curiosity": "Cada año se entregan en Estocolmo los prestigiosos Premios Nobel, creados por el inventor sueco Alfred Nobel."
+  },
+  "eu_c_nor": {
+    "summary": "Noruega recorre la costa atlántica de Escandinavia, esculpida por espectaculares fiordos profundos. Su capital es Oslo.",
+    "history": "Sus navegantes vikingos llegaron hasta Islandia, Groenlandia y Norteamérica hace más de mil años.",
+    "curiosity": "En verano, en el norte de Noruega brilla el sol de medianoche y nunca llega a anochecer."
+  },
+  "eu_c_fin": {
+    "summary": "Finlandia es el país nórdico de los mil lagos y los bosques nevados de Laponia. Su capital es Helsinki.",
+    "history": "Logró su independencia en 1917 y destaca en todo el mundo por su sistema educativo y su respeto por la naturaleza.",
+    "curiosity": "En la ciudad lapona de Rovaniemi está el famoso pueblo oficial de Papá Noel, justo en el Círculo Polar Ártico."
+  },
+  "eu_c_dnk": {
+    "summary": "Dinamarca está formada por la península de Jutlandia y más de 400 islas entre el mar del Norte y el Báltico. Su capital es Copenhague.",
+    "history": "Es una de las monarquías más antiguas del mundo y cuna del célebre escritor de cuentos Hans Christian Andersen.",
+    "curiosity": "En Dinamarca se inventaron los famosos bloques de construcción LEGO en 1932."
+  },
+  "eu_c_irl": {
+    "summary": "Irlanda ocupa la mayor parte de la isla Esmeralda, al oeste de Gran Bretaña. Su capital es Dublín.",
+    "history": "Conocida por su herencia celta y su rica tradición literaria y musical, se independizó en 1922.",
+    "curiosity": "Su apodo de Isla Esmeralda se debe al verde intenso de sus praderas gracias a las lluvias suaves del Atlántico."
+  },
+  "eu_c_isl": {
+    "summary": "Islandia es una isla volcánica del Atlántico Norte muy cerca del Círculo Polar Ártico. Su capital es Reikiavik.",
+    "history": "Fue poblada por vikingos en el siglo IX y en el año 930 fundó el Alþingi, uno de los parlamentos más antiguos del mundo.",
+    "curiosity": "Casi toda su calefacción y electricidad proceden del calor natural de sus volcanes y géiseres."
+  },
+  "eu_c_rus": {
+    "summary": "Rusia es el país más extenso del planeta, extendiéndose por Europa Oriental y todo el norte de Asia. Su capital es Moscú.",
+    "history": "Desde los zares hasta la carrera espacial, Rusia lanzó el primer satélite artificial (Sputnik) y al primer humano al espacio, Yuri Gagarin.",
+    "curiosity": "Es tan grande que abarca once husos horarios diferentes de oeste a este."
+  },
+  "eu_c_ukr": {
+    "summary": "Ucrania es el país más extenso situado íntegramente en Europa, con grandes llanuras fértiles. Su capital es Kiev.",
+    "history": "Kiev fue el corazón de la Rus de Kiev en la Edad Media, origen histórico de las culturas eslavas orientales.",
+    "curiosity": "Sus fértiles tierras negras la convierten en uno de los mayores graneros de trigo y girasol del mundo."
+  },
+  "eu_c_tur": {
+    "summary": "Turquía es un país puente entre Europa y Asia, separado por el estrecho del Bósforo. Su capital es Ankara.",
+    "history": "Su ciudad de Estambul fue capital de los imperios romano, bizantino y otomano con el nombre de Constantinopla.",
+    "curiosity": "Estambul es la única gran metrópoli del mundo situada a la vez en dos continentes: Europa y Asia."
+  },
+  "eu_c_cze": {
+    "summary": "La República Checa está en el centro de Europa, rodeada de montañas y castillos históricos. Su capital es Praga.",
+    "history": "Antiguo Reino de Bohemia, en 1993 se separó pacíficamente de Eslovaquia formando dos países amigos.",
+    "curiosity": "Praga es llamada la Ciudad de las Cien Torres y conserva un reloj astronómico medieval que sigue funcionando desde 1410."
+  },
+  "eu_c_hun": {
+    "summary": "Hungría es una gran llanura de Europa Central atravesada por el río Danubio. Su capital es Budapest.",
+    "history": "Fundada por los magiares en el siglo IX, Budapest nació en 1873 al unir las ciudades de Buda y Pest a ambos lados del río.",
+    "curiosity": "El famoso cubo de Rubik fue inventado en 1974 por el profesor húngaro Ernő Rubik."
+  },
+  "eu_c_rou": {
+    "summary": "Rumanía está en el sureste de Europa, recorrida por el arco de los montes Cárpatos hasta el mar Negro. Su capital es Bucarest.",
+    "history": "Su idioma desciende directamente del latín de la antigua provincia romana de Dacia, igual que el español.",
+    "curiosity": "En su región montañosa de Transilvania se alza el castillo de Bran, famoso por la leyenda de Drácula."
+  },
+  "eu_c_hrv": {
+    "summary": "Croacia recorre la espectacular costa del mar Adriático con más de mil islas de aguas turquesas. Su capital es Zagreb.",
+    "history": "Sus ciudades amuralladas como Dubrovnik fueron potencias marítimas en el Mediterráneo medieval.",
+    "curiosity": "La corbata nació en Croacia en el siglo XVII, inspirada en los pañuelos al cuello de los jinetes croatas."
+  },
+  "eu_c_bgr": {
+    "summary": "Bulgaria está en los Balcanes junto al mar Negro, atravesada por los montes Balcanes. Su capital es Sofía.",
+    "history": "Fue uno de los primeros reinos eslavos de Europa y jugó un papel clave en la difusión del alfabeto cirílico.",
+    "curiosity": "Su famoso Valle de las Rosas produce gran parte del aceite de rosa usado en perfumería en todo el mundo."
+  },
+  "eu_r_volga": {
+    "summary": "El río Volga es el más largo y caudaloso de Europa, con 3.531 kilómetros recorriendo Rusia hasta el mar Caspio.",
+    "history": "Durante siglos ha sido la principal arteria comercial y cultural de Rusia, conectando ciudades históricas como Kazán.",
+    "curiosity": "Desemboca en el mar Caspio formando un enorme delta de más de 500 canales."
+  },
+  "eu_r_danubio": {
+    "summary": "El río Danubio nace en la Selva Negra de Alemania y recorre 2.850 kilómetros hasta el mar Negro.",
+    "history": "Fue frontera del Imperio romano y hoy atraviesa cuatro capitales europeas: Viena, Bratislava, Budapest y Belgrado.",
+    "curiosity": "Es el río que cruza más países en todo el mundo: nada menos que diez naciones europeas."
+  },
+  "eu_r_rin": {
+    "summary": "El río Rin nace en los Alpes suizos y fluye hacia el norte por Alemania y Países Bajos hasta el mar del Norte.",
+    "history": "Sus orillas están salpicadas de castillos medievales y ha sido una de las rutas fluviales más transitadas de Europa.",
+    "curiosity": "En su paso por Suiza forma las cataratas del Rin, las más caudalosas de toda Europa."
+  },
+  "eu_m_alpes": {
+    "summary": "Los Alpes forman la gran cordillera central de Europa, extendiéndose por ocho países desde Francia hasta Eslovenia.",
+    "history": "En el año 218 antes de Cristo, el general cartaginés Aníbal los cruzó con su ejército y elefantes rumbo a Roma.",
+    "curiosity": "Su cumbre más alta es el Mont Blanc, de 4.808 metros, en la frontera entre Francia e Italia."
+  },
+  "eu_p_elbrus": {
+    "summary": "El monte Elbrús, en la cordillera del Cáucaso, es la montaña más alta de Europa con 5.642 metros.",
+    "history": "Es un antiguo volcán inactivo de doble cima cubierto por más de veinte glaciares permanentes.",
+    "curiosity": "Supera en más de 800 metros al Mont Blanc, por lo que forma parte de las Siete Cumbres del mundo."
+  },
+  "eu_p_mont_blanc": {
+    "summary": "El Mont Blanc es el techo de los Alpes y de Europa Occidental, con 4.808 metros de altitud.",
+    "history": "Su primera ascensión en 1786 marcó el nacimiento oficial del alpinismo moderno.",
+    "curiosity": "Un túnel de más de 11 kilómetros lo atraviesa por debajo uniendo Francia e Italia."
+  },
+  "eu_p_etna": {
+    "summary": "El monte Etna, en la isla italiana de Sicilia, es el volcán activo más alto de Europa con más de 3.350 metros.",
+    "history": "Los antiguos griegos creían que bajo sus llamas estaba la fragua del dios Hefesto.",
+    "curiosity": "Su altura cambia ligeramente cada pocos años debido a sus frecuentes erupciones de lava y ceniza."
   }
 }
