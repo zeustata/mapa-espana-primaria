@@ -658,6 +658,13 @@
 - **Cierre total del continente (`assets/worlds/africa/countries.json`):** añadidos **Sudán del Sur** (`SDS`, *Yuba*), **Sáhara Occidental** (`SAH`, *El Aaiún*) y **Guinea-Bisáu** (`GNB`, *Bisáu*), y fusionado el polígono norte (`SOL`) dentro de **Somalia** (`SOM`), dejando **50 territorios reales** de Natural Earth 50m sin ningún hueco interior (`0` etiquetas fuera de silueta).
 
 
+## 🌏 Hito v1.4.0 (build 136 · 2026-12-12) — «🌍 Mi Mundo»: Asia Completa (49 Países y Capitales, 0 Falsos Mares, Himalaya y Everest)
+- **Desbloqueo de `🌏 Asia ✅` (`GeoDimension.java`, `EcosystemSpec.java`, `MainActivity.java`, `ic_flag_asia.xml`):** activado el cuarto continente en `🌍 Mi Mundo` con exactamente las mismas 5 capas que Europa, América y África (**Países y Capitales**, **Ríos**, **Cordilleras**, **Mares y Costas** y **Picos**), conmutador Territorio/Capitales, **Examen Final de Asia** y ranking propio (`as_*`).
+- **Cartografía real 100 % offline sin huecos (`assets/worlds/asia/`, Natural Earth 50m dominio público):**
+  - `countries.json`: **49 países y territorios asiáticos** en 3 niveles curriculares (`Básico 16 · Normal 17 · Experto 16`), con auditoría previa de los 54 polígonos de Asia (fusionados `CYN→Chipre`, `KAS→India`, `HKG/MAC→China` para garantizar `0` falsos mares y `0` etiquetas fuera de silueta).
+  - `rivers.json` (**14 ríos**), `mountains.json` (**10 cordilleras**), `coasts.json` (**12 mares, golfos y estrechos puros**), `peaks.json` (**10 picos**) y `neighbors.json` (**13 territorios vecinos** en gris suave).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

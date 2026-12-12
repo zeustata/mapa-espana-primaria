@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <!-- Fondo océano Pacífico / Índico -->
+    <path android:fillColor="#0284C7" android:pathData="M0,0h36v24h-36z"/>
+    <!-- Masa continental de Asia estilizada -->
+    <path android:fillColor="#EF4444" android:pathData="M5,7 L14,4 L27,4.5 L30,9 L26,13 L23,17 L19.5,14 L16.5,18.5 L14,14 L10,16 L6,12 Z"/>
+    <!-- Japón / islas -->
+    <path android:fillColor="#F87171" android:pathData="M30.5,10.5 L32,12 L30.5,14.5 L29.5,13 Z"/>
+    <!-- Estrella / Sol naciente dorado -->
+    <path android:fillColor="#FACC15" android:pathData="M24,18.5a2.1,2.1 0 1,0 0,4.2a2.1,2.1 0 1,0 0,-4.2z"/>
+</vector>

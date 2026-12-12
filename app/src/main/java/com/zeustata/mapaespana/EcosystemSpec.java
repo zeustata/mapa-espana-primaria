@@ -239,10 +239,32 @@ public final class EcosystemSpec {
         );
     }
 
+    public static EcosystemSpec asiaTemplate() {
+        String dir = "worlds/asia/";
+        return new EcosystemSpec(
+                "asia",
+                "Asia",
+                "as_",
+                R.drawable.ic_flag_asia,
+                true,
+                true,
+                dir + "countries.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, "Países", dir + "countries.json", "poly"),
+                        new TopicDef(2, "Ríos", dir + "rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
+                        new TopicDef(4, "Mares y Costas", dir + "coasts.json", "coast"),
+                        new TopicDef(6, "Picos", dir + "peaks.json", "peak")
+                )
+        );
+    }
+
     public static EcosystemSpec forWorld(String worldId) {
         if (GeoDimension.WORLD_EUROPE.equals(worldId)) return europeTemplate();
         if (GeoDimension.WORLD_AMERICA.equals(worldId)) return americaTemplate();
         if (GeoDimension.WORLD_AFRICA.equals(worldId)) return africaTemplate();
+        if (GeoDimension.WORLD_ASIA.equals(worldId)) return asiaTemplate();
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
         if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
         if (GeoDimension.WORLD_CANTABRIA.equals(worldId)) return regionalComarcas("cantabria", "Cantabria", R.drawable.ic_flag_cantabria, "Cabos y Bahías");
