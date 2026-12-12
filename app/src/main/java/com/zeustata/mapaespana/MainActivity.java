@@ -1423,6 +1423,7 @@ public class MainActivity extends AppCompatActivity {
             updateTimerLabel();
             startCountdownThenBegin();
             score = 0;
+            isReviewSession = false;
             weightedScore = 0.0;
             mistakes = 0;
             maxAllowedMistakes = activeRegions.size() / 2;
@@ -1460,13 +1461,20 @@ public class MainActivity extends AppCompatActivity {
         if (categoryMode == 8) {
             int subCat = examItemCats.containsKey(currentTarget) ? examItemCats.get(currentTarget) : 0;
             applyExamMapLayer(subCat);
-            String subLbl = subCat == 0 ? "COMUNIDAD AUTÓNOMA"
+            EcosystemSpec spec = getActiveSpec();
+            String subLbl = isRegionalWorld()
+                    ? (subCat == 0 ? spec.getBaseLabel().toUpperCase(Locale.forLanguageTag("es-ES"))
+                    : (subCat == 2 ? "RÍO"
+                    : (subCat == 3 ? "CORDILLERA"
+                    : (subCat == 4 ? spec.getCoastLabel().toUpperCase(Locale.forLanguageTag("es-ES"))
+                    : (subCat == 6 ? "PICO" : "ISLA")))))
+                    : (subCat == 0 ? "COMUNIDAD AUTÓNOMA"
                     : (subCat == 1 ? "PROVINCIA"
                     : (subCat == 2 ? "RÍO DE ESPAÑA"
                     : (subCat == 3 ? "CORDILLERA"
                     : (subCat == 4 ? "CABO O GOLFO"
                     : (subCat == 6 ? "PICO DE ESPAÑA"
-                    : (subCat == 9 ? "PARQUE NACIONAL" : "ISLA DE ESPAÑA"))))));
+                    : (subCat == 9 ? "PARQUE NACIONAL" : "ISLA DE ESPAÑA")))))));
             tvPromptLabel.setText("🎓 EXAMEN · " + subLbl);
             tvPromptMain.setText(currentTarget.name);
             tvPromptSub.setVisibility(View.GONE);
@@ -1612,7 +1620,7 @@ public class MainActivity extends AppCompatActivity {
             int prevTime = (ap != null && ap.subTimes.containsKey(rk)) ? ap.subTimes.get(rk) : -1;
             boolean betterGrade = grade > prevBest + 0.005;
             boolean sameGradeFaster = (Math.abs(grade - prevBest) <= 0.005) && (prevTime <= 0 || elapsedSec < prevTime);
-            boolean isNewRecord = betterGrade || sameGradeFaster;
+            boolean isNewRecord = !isReviewSession && (betterGrade || sameGradeFaster);
             if (isNewRecord && ap != null) {
                 ap.subGrades.put(rk, (float) grade);
                 ap.subTimes.put(rk, elapsedSec);
@@ -2053,11 +2061,14 @@ public class MainActivity extends AppCompatActivity {
         return "hacia el noreste";
     }
 
+    private boolean isReviewSession = false;
+
     private void startMissedReviewGame() {
         if (missedItems.isEmpty()) {
             setMode(true);
             return;
         }
+        isReviewSession = true;
         List<RegionItem> toReview = new ArrayList<>(missedItems);
         this.playMode = true;
         resultOverlay.setVisibility(View.GONE);

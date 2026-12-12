@@ -732,6 +732,11 @@
 - **Cabecera premium (`activity_main.xml`, `MainActivity.java`):** aplicada tipografía `sans-serif-black` (`18sp`), sombra profunda y `LinearGradient` luminoso `#38BDF8 → #FFFFFF → #FACC15` sobre el título `LodeGeoQuest`.
 
 
+## ✅ Hito v2.0.2 (build 149 · 2026-12-12) — Textos Universales de Examen + Blindaje de Récords en «Repasar Fallos»
+- **Etiquetas dinámicas en Examen Final (`MainActivity.java`):** las preguntas del Examen en Europa, América, África, Asia, Oceanía y Mapamundi muestran las etiquetas reales del ecosistema activo (`PAÍSES`, `CONTINENTES`, `OCÉANOS`, `RÍO`, `PICO`...) en lugar de textos fijos de España.
+- **Protección de récords (`MainActivity.java`):** añadido flag `isReviewSession` para que las partidas de «Repasar fallos» nunca sobrescriban récords oficiales ni tiempos del podio.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
