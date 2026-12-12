@@ -723,6 +723,11 @@
 - **46 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** en OGG mono ligero (`24 kHz`).
 
 
+## 🏆 Hito v2.0.0 (build 147 · 2026-12-12) — ¡Edición Atlas Mundial Completo! «📖 Saber más» con Voz Ximena en Asia y Oceanía (Bloque 3: 300 Fichas + 300 Audios OGG Offline)
+- **Cierre de «📖 Saber más» en todo el planeta (`assets/spain_facts.json`, total 300 fichas):** añadidas **42 fichas** (28 de **Asia**: 20 países clave + Yangtsé, Amarillo, Ganges, Indo, Mekong, Himalaya, Everest y Fuji; y 14 de **Oceanía**: 8 países clave + Murray, Gran Cordillera Divisoria, Alpes del Sur, Kosciuszko, Monte Cook y Uluru).
+- **42 narraciones neuronales offline (`assets/facts_audio/*.ogg`):** generadas con la voz de **Ximena** en OGG mono ligero (`24 kHz`), completando **300 fichas + 300 audios** 100 % offline en España, 17 CCAA, Europa, América, África, Asia, Oceanía y Mapamundi.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

@@ -1288,5 +1288,215 @@
     "summary": "El monte Toubkal, en Marruecos, es el techo de los montes Atlas y de todo el norte de África con 4.167 metros.",
     "history": "Sus valles están habitados desde hace siglos por pueblos bereberes de alta montaña.",
     "curiosity": "Es un destino muy popular entre montañeros españoles por su cercanía y sus vistas hacia el desierto del Sáhara."
+  },
+  "as_c_chn": {
+    "summary": "China es el país más extenso de Asia Oriental y uno de los más poblados de la Tierra, con grandes ríos y mesetas. Su capital es Pekín.",
+    "history": "Es una de las civilizaciones más antiguas del mundo, cuna de la seda, el papel, la brújula y la Gran Muralla China.",
+    "curiosity": "Es el único hogar natural en el mundo del oso panda gigante, que se alimenta casi exclusivamente de bambú."
+  },
+  "as_c_ind": {
+    "summary": "La India ocupa una gran península en el sur de Asia, bañada por el océano Índico y coronada al norte por el Himalaya. Su capital es Nueva Delhi.",
+    "history": "Cuna de religiones como el hinduismo y el budismo, aquí se inventaron el número cero y el juego del ajedrez.",
+    "curiosity": "Es el país más poblado del planeta y alberga el Taj Mahal, un palacio de mármol blanco considerado una maravilla mundial."
+  },
+  "as_c_jpn": {
+    "summary": "Japón es un archipiélago de más de seis mil islas en el océano Pacífico, tierra de volcanes y tecnología. Su capital es Tokio.",
+    "history": "Conocido como el País del Sol Naciente, combina templos milenarios y samuráis con los trenes bala más puntuales del mundo.",
+    "curiosity": "Tokio es el área metropolitana más poblada de la Tierra y Japón es cuna del manga, el anime y los videojuegos clásicos."
+  },
+  "as_c_rus": {
+    "summary": "La Rusia asiática, llamada Siberia, ocupa todo el norte de Asia desde los montes Urales hasta el océano Pacífico. Su capital es Moscú.",
+    "history": "El célebre tren Transiberiano atraviesa más de 9.200 kilómetros uniendo Moscú con la costa del Pacífico.",
+    "curiosity": "En Siberia está el lago Baikal, el lago más profundo y antiguo del planeta, que guarda una quinta parte del agua dulce líquida mundial."
+  },
+  "as_c_idn": {
+    "summary": "Indonesia es el mayor archipiélago del mundo, formado por más de 17.000 islas tropicales entre Asia y Oceanía. Su capital es Yakarta.",
+    "history": "Durante siglos sus islas de las especias fueron el tesoro más codiciado por navegantes de todo el planeta.",
+    "curiosity": "En la isla de Komodo vive el dragón de Komodo, el lagarto más grande y pesado que existe hoy en la Tierra."
+  },
+  "as_c_sau": {
+    "summary": "Arabia Saudí ocupa la mayor parte de la península arábiga, cubierta en gran parte por extensos desiertos de arena. Su capital es Riad.",
+    "history": "Es la cuna histórica del islam y alberga las ciudades sagradas de La Meca y Medina.",
+    "curiosity": "Contiene el Rub al-Jali, el desierto de arena continuo más grande de todo el planeta."
+  },
+  "as_c_tur": {
+    "summary": "La mayor parte de Turquía se extiende por la península de Anatolia en Asia Occidental, entre el mar Negro y el Mediterráneo. Su capital es Ankara.",
+    "history": "En sus tierras se alzaron la mítica Troya, el Imperio hitita y la grandiosa Constantinopla.",
+    "curiosity": "En la región de Capadocia existen ciudades subterráneas enteras excavadas en la roca volcánica hace miles de años."
+  },
+  "as_c_irn": {
+    "summary": "Irán es un país montañoso de Oriente Próximo entre el mar Caspio y el golfo Pérsico. Su capital es Teherán.",
+    "history": "Heredero del antiguo Imperio persa, cuya capital Persépolis fue una de las grandes maravillas de la Antigüedad.",
+    "curiosity": "Los antiguos persas inventaron los primeros molinos de viento y sistemas subterráneos de riego llamados qanats."
+  },
+  "as_c_kor": {
+    "summary": "Corea del Sur ocupa la mitad sur de la península de Corea, combinando montañas, palacios antiguos y tecnología puntera. Su capital es Seúl.",
+    "history": "En el siglo XV el rey Sejong creó el alfabeto hangul, diseñado especialmente para que todo el pueblo aprendiera a leer con facilidad.",
+    "curiosity": "Es una potencia mundial en robótica, teléfonos móviles y música pop coreana conocida como K-pop."
+  },
+  "as_c_tha": {
+    "summary": "Tailandia está en el corazón del Sudeste Asiático, famosa por sus templos dorados, selvas y playas tropicales. Su capital es Bangkok.",
+    "history": "Conocida antiguamente como Siam, es el único país del Sudeste Asiático que nunca fue colonizado por potencias europeas.",
+    "curiosity": "El nombre tradicional completo de Bangkok en tailandés es el nombre de ciudad más largo del mundo."
+  },
+  "as_c_vnm": {
+    "summary": "Vietnam dibuja una elegante forma de ese a lo largo de la costa del mar de China Meridional. Su capital es Hanói.",
+    "history": "Tiene una historia milenaria de resistencia cultural y famosos arrozales en terrazas esculpidos en las montañas.",
+    "curiosity": "En la bahía de Ha Long emergen del mar casi dos mil islotes de roca caliza cubiertos de vegetación."
+  },
+  "as_c_phl": {
+    "summary": "Filipinas es un archipiélago de más de 7.600 islas en el océano Pacífico occidental. Su capital es Manila.",
+    "history": "Recibió su nombre en honor al rey español Felipe II y mantuvo lazos históricos con España durante más de tres siglos.",
+    "curiosity": "Su idioma tagalo conserva miles de palabras heredadas del español, desde los días de la semana hasta los números."
+  },
+  "as_c_pak": {
+    "summary": "Pakistán está en el sur de Asia, recorrido de norte a sur por el gran valle del río Indo. Su capital es Islamabad.",
+    "history": "Aquí floreció hace más de 4.500 años la civilización del valle del Indo, una de las primeras ciudades planificadas de la historia.",
+    "curiosity": "Alberga cinco de las catorce montañas de más de ocho mil metros del mundo, incluido el temible K2."
+  },
+  "as_c_kaz": {
+    "summary": "Kazajistán es una inmensa tierra de estepas en Asia Central y el mayor país sin salida al mar del mundo. Su capital es Astaná.",
+    "history": "Fue un tramo esencial de la antigua Ruta de la Seda y alberga el cosmódromo de Baikonur, desde donde despegó el primer vuelo espacial humano.",
+    "curiosity": "Los bosques montañosos de Kazajistán son el lugar de origen natural de todas las manzanas que comemos hoy."
+  },
+  "as_c_mng": {
+    "summary": "Mongolia se extiende entre Rusia y China, formada por vastas estepas verdes y el desierto de Gobi. Su capital es Ulán Bator.",
+    "history": "En el siglo XIII Gengis Kan unió las tribus mongolas creando el imperio terrestre continuo más extenso de la historia.",
+    "curiosity": "Muchas familias siguen viviendo como nómadas en yurtas tradicionales y hay más caballos que personas en el país."
+  },
+  "as_c_isr": {
+    "summary": "Israel está en la costa oriental del mar Mediterráneo, en Oriente Próximo. Su capital es Jerusalén.",
+    "history": "Jerusalén es una ciudad milenaria con lugares sagrados clave para el judaísmo, el cristianismo y el islam.",
+    "curiosity": "Comparte con Jordania el mar Muerto, un lago tan salado que es imposible hundirse y puedes flotar leyendo un libro."
+  },
+  "as_c_npl": {
+    "summary": "Nepal es un pequeño país montañoso encajado en la cordillera del Himalaya entre China y la India. Su capital es Katmandú.",
+    "history": "Hogar de los famosos guías sherpas y lugar de nacimiento de Buda hace más de dos mil quinientos años.",
+    "curiosity": "Es el único país del mundo cuya bandera nacional no es rectangular, sino que tiene forma de dos triángulos."
+  },
+  "as_c_mys": {
+    "summary": "Malasia se divide entre la península malaya y la gran isla de Borneo, cubierta de selvas milenarias. Su capital es Kuala Lumpur.",
+    "history": "El estrecho de Malaca convirtió sus puertos en uno de los cruces marítimos más importantes entre Oriente y Occidente.",
+    "curiosity": "En Kuala Lumpur se alzan las Torres Petronas, las torres gemelas más altas del mundo con 452 metros."
+  },
+  "as_c_are": {
+    "summary": "Los Emiratos Árabes Unidos agrupan siete emiratos frente al golfo Pérsico, combinando desierto y rascacielos futuristas. Su capital es Abu Dabi.",
+    "history": "En apenas medio siglo pasaron de pequeños pueblos de pescadores de perlas a grandes centros mundiales de comercio y aviación.",
+    "curiosity": "En Dubái se levanta el Burj Khalifa, el edificio más alto construido por el ser humano con 828 metros."
+  },
+  "as_c_sgp": {
+    "summary": "Singapur es una pequeña ciudad-estado insular en el extremo sur de la península malaya, rodeada de jardines modernos.",
+    "history": "Independiente desde 1965, se transformó rápidamente en uno de los puertos más activos y limpios del planeta.",
+    "curiosity": "Es famosa por sus bosques verticales y superárboles iluminados que integran la naturaleza en plena ciudad."
+  },
+  "as_r_yangtse": {
+    "summary": "El río Yangtsé recorre 6.300 kilómetros a través de China, siendo el río más largo de Asia y el tercero del mundo.",
+    "history": "Sus aguas han regado durante milenios los cultivos de arroz del sur de China y hoy alimentan la presa de las Tres Gargantas.",
+    "curiosity": "En su desembocadura se levanta Shanghái, una de las ciudades portuarias más grandes del planeta."
+  },
+  "as_r_amarillo": {
+    "summary": "El río Amarillo, o Huang He, es el segundo río más largo de China con 5.464 kilómetros hasta el mar de Bohai.",
+    "history": "En sus riberas fértiles nació hace más de cuatro mil años la civilización china antigua.",
+    "curiosity": "Debe su color dorado a las enormes cantidades de tierra fina amarillenta llamada loess que arrastra su corriente."
+  },
+  "as_r_ganges": {
+    "summary": "El río Ganges nace en los glaciares del Himalaya y recorre 2.525 kilómetros por el norte de la India hasta el golfo de Bengala.",
+    "history": "Considerado un río sagrado desde hace milenios, millones de personas acuden a sus orillas en ciudades como Benarés.",
+    "curiosity": "Al unirse con el río Brahmaputra forma el delta más grande del mundo, hogar del tigre de Bengala."
+  },
+  "as_r_indo": {
+    "summary": "El río Indo nace en el Tíbet y recorre 3.180 kilómetros por el Himalaya y Pakistán hasta el mar Arábigo.",
+    "history": "Dio nombre tanto a la India como a una de las primeras grandes civilizaciones urbanas de la historia.",
+    "curiosity": "En sus aguas vive el delfín del río Indo, un rarísimo delfín de agua dulce que se orienta mediante ecolocalización."
+  },
+  "as_r_mekong": {
+    "summary": "El río Mekong recorre 4.350 kilómetros atravesando seis países del Sudeste Asiático hasta desembocar en Vietnam.",
+    "history": "Sus crecidas anuales permiten cultivar arroz y pescar a decenas de millones de personas en Laos, Camboya y Vietnam.",
+    "curiosity": "Es uno de los ríos con mayor biodiversidad de peces de agua dulce del planeta, incluido el pez gato gigante."
+  },
+  "as_m_himalaya": {
+    "summary": "La cordillera del Himalaya forma una gigantesca muralla nevada de 2.400 kilómetros entre la India, Nepal, Bután y China.",
+    "history": "Se formó hace unos 50 millones de años por el choque lento de la placa tectónica de la India contra Asia.",
+    "curiosity": "Su nombre en sánscrito significa Morada de la Nieve y sigue creciendo unos pocos milímetros cada año."
+  },
+  "as_p_everest": {
+    "summary": "El monte Everest, entre Nepal y China, es la montaña más alta del planeta con 8.848 metros sobre el nivel del mar.",
+    "history": "Edmund Hillary y Tenzing Norgay alcanzaron su cumbre por primera vez el 29 de mayo de 1953.",
+    "curiosity": "En la cima el aire tiene apenas un tercio del oxígeno que respiramos a nivel del mar."
+  },
+  "as_p_fuji": {
+    "summary": "El monte Fuji es un volcán de silueta cónica perfecta y el pico más alto de Japón con 3.776 metros.",
+    "history": "Ha inspirado durante siglos a pintores japoneses como Hokusai y es símbolo sagrado de la cultura nipona.",
+    "curiosity": "En días despejados puede verse su cumbre nevada desde los rascacielos de Tokio, a más de cien kilómetros."
+  },
+  "oc_c_aus": {
+    "summary": "Australia es a la vez un país enorme y la mayor masa terrestre de Oceanía, rodeada por los océanos Índico y Pacífico. Su capital es Canberra.",
+    "history": "Sus pueblos aborígenes conservan una de las culturas vivas más antiguas del planeta, con más de cincuenta mil años de historia.",
+    "curiosity": "Frente a su costa noreste se extiende la Gran Barrera de Coral, el mayor ser vivo visible desde el espacio."
+  },
+  "oc_c_nzl": {
+    "summary": "Nueva Zelanda está formada por dos grandes islas verdes, Norte y Sur, con volcanes, fiordos y glaciares. Su capital es Wellington.",
+    "history": "El pueblo maorí la llamó Aotearoa, la Tierra de la Gran Nube Blanca, y sus danzas como la haka son famosas en todo el mundo.",
+    "curiosity": "Aquí vive el kiwi, un ave sin alas única en el mundo, y en sus paisajes se rodó la trilogía de El Señor de los Anillos."
+  },
+  "oc_c_png": {
+    "summary": "Papúa Nueva Guinea ocupa la mitad oriental de la isla de Nueva Guinea, cubierta de selvas vírgenes y altas montañas. Su capital es Port Moresby.",
+    "history": "Sus valles montañosos albergan cientos de tribus tradicionales con costumbres y danzas ancestrales.",
+    "curiosity": "Es el país con mayor diversidad lingüística de toda la Tierra: se hablan más de 800 idiomas distintos."
+  },
+  "oc_c_fji": {
+    "summary": "Fiyi es un archipiélago tropical de más de 300 islas volcánicas y arrecifes de coral en el Pacífico Sur. Su capital es Suva.",
+    "history": "Poblada por navegantes del Pacífico hace más de tres mil años, destaca por su hospitalidad y su pasión por el rugby.",
+    "curiosity": "Por el archipiélago de Fiyi pasa el meridiano 180, donde comienza cada nuevo día en el planeta."
+  },
+  "oc_c_slb": {
+    "summary": "Las Islas Salomón forman una cadena de casi mil islas montañosas y atolones al este de Papúa Nueva Guinea. Su capital es Honiara.",
+    "history": "Fueron bautizadas en 1568 por el navegante español Álvaro de Mendaña, que soñaba con hallar los tesoros del rey Salomón.",
+    "curiosity": "Sus aguas cristalinas albergan algunos de los arrecifes de coral más ricos y vírgenes del Pacífico."
+  },
+  "oc_c_vut": {
+    "summary": "Vanuatu es un archipiélago con forma de ye formado por más de ochenta islas volcánicas en el Pacífico Sur. Su capital es Port Vila.",
+    "history": "Los navegantes españoles llegaron a sus costas en 1606 y hoy combina lenguas melanesias, inglés y francés.",
+    "curiosity": "En la isla de Pentecostés nació la tradición ancestral del salto al vacío con lianas que inspiró el puenting moderno."
+  },
+  "oc_c_wsm": {
+    "summary": "Samoa es un país polinesio formado por dos islas volcánicas principales cubiertas de selva tropical. Su capital es Apia.",
+    "history": "Es considerado uno de los grandes centros históricos desde donde los polinesios navegaron por todo el océano Pacífico.",
+    "curiosity": "El famoso escritor escocés Robert Louis Stevenson, autor de La Isla del Tesoro, eligió Samoa para vivir sus últimos años."
+  },
+  "oc_c_ton": {
+    "summary": "Tonga es un reino polinesio de más de 170 islas coralinas y volcánicas en el océano Pacífico Sur. Su capital es Nukualofa.",
+    "history": "Es la única monarquía tradicional del Pacífico que nunca perdió su soberanía ante potencias coloniales.",
+    "curiosity": "Cada año cientos de ballenas jorobadas viajan desde la Antártida hasta sus cálidas aguas para tener a sus crías."
+  },
+  "oc_r_murray": {
+    "summary": "El río Murray es el más largo de Australia, recorriendo 2.508 kilómetros desde los Alpes Australianos hasta el océano Índico.",
+    "history": "Sus aguas son vitales para la agricultura y los pueblos del sureste australiano en un continente mayormente árido.",
+    "curiosity": "Junto con su afluente el río Darling forma una de las cuencas fluviales más extensas del hemisferio sur."
+  },
+  "oc_m_divisoria": {
+    "summary": "La Gran Cordillera Divisoria recorre 3.500 kilómetros a lo largo de toda la costa este de Australia.",
+    "history": "Durante los primeros años de colonización europea supuso una barrera difícil de cruzar hacia el interior del país.",
+    "curiosity": "Separa los ríos cortos que van al Pacífico de los largos ríos que fluyen hacia el interior australiano."
+  },
+  "oc_m_alpes_sur": {
+    "summary": "Los Alpes del Sur forman una espectacular cadena montañosa nevada a lo largo de la Isla Sur de Nueva Zelanda.",
+    "history": "Sus glaciares esculpieron durante la Edad de Hielo profundos fiordos como Milford Sound.",
+    "curiosity": "Su cumbre más alta es el monte Cook, o Aoraki en maorí, que significa el perforador de nubes."
+  },
+  "oc_p_kosciuszko": {
+    "summary": "El monte Kosciuszko, en los Alpes Australianos, es la montaña más alta de Australia continental con 2.228 metros.",
+    "history": "Fue nombrado en 1840 por el explorador polaco Paweł Strzelecki en honor al héroe polaco Tadeusz Kościuszko.",
+    "curiosity": "Es la más accesible de las Siete Cumbres continentales: se puede subir caminando por una pasarela de madera."
+  },
+  "oc_p_cook": {
+    "summary": "El monte Cook, o Aoraki, es el techo de Nueva Zelanda con 3.724 metros de altura en los Alpes del Sur.",
+    "history": "En sus glaciares entrenó el neozelandés Edmund Hillary antes de conquistar la cima del Everest.",
+    "curiosity": "Está rodeado de glaciares gigantescos y lagos de color azul turquesa brillante."
+  },
+  "oc_p_uluru": {
+    "summary": "Uluru, conocido también como Ayers Rock, es un colosal monolito de arenisca roja en el corazón desértico de Australia.",
+    "history": "Es un lugar profundamente sagrado para el pueblo aborigen anangu desde hace decenas de miles de años.",
+    "curiosity": "Su roca parece cambiar de color según la hora del día, brillando con un rojo fuego espectacular al atardecer."
   }
 }
