@@ -281,12 +281,34 @@ public final class EcosystemSpec {
         );
     }
 
+    public static EcosystemSpec worldContinentsTemplate() {
+        String dir = "worlds/world_continents/";
+        return new EcosystemSpec(
+                "world_continents",
+                "Mapamundi",
+                "wc_",
+                R.drawable.ic_flag_world,
+                true,
+                true,
+                dir + "continents.json",
+                dir + "neighbors.json",
+                Arrays.asList(
+                        new TopicDef(0, "Continentes", dir + "continents.json", "poly"),
+                        new TopicDef(4, "Océanos y Mares", dir + "oceans.json", "coast"),
+                        new TopicDef(2, "Grandes Ríos", dir + "rivers.json", "river"),
+                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
+                        new TopicDef(6, "Techos del Mundo", dir + "peaks.json", "peak")
+                )
+        );
+    }
+
     public static EcosystemSpec forWorld(String worldId) {
         if (GeoDimension.WORLD_EUROPE.equals(worldId)) return europeTemplate();
         if (GeoDimension.WORLD_AMERICA.equals(worldId)) return americaTemplate();
         if (GeoDimension.WORLD_AFRICA.equals(worldId)) return africaTemplate();
         if (GeoDimension.WORLD_ASIA.equals(worldId)) return asiaTemplate();
         if (GeoDimension.WORLD_OCEANIA.equals(worldId)) return oceaniaTemplate();
+        if (GeoDimension.WORLD_CONTINENTS.equals(worldId)) return worldContinentsTemplate();
         if (GeoDimension.WORLD_ASTURIAS.equals(worldId)) return asturiasTemplate();
         if (GeoDimension.WORLD_GALICIA.equals(worldId)) return regionalComarcas("galicia", "Galicia", R.drawable.ic_flag_galicia, "Cabos y Rías");
         if (GeoDimension.WORLD_CANTABRIA.equals(worldId)) return regionalComarcas("cantabria", "Cantabria", R.drawable.ic_flag_cantabria, "Cabos y Bahías");

@@ -1332,7 +1332,10 @@ public class MainActivity extends AppCompatActivity {
                 tvPromptMain.setText("Toca cualquier punto de " + commLabel);
                 tvPromptSub.setText("Pulsa en el mapa para explorar ríos, cabos, montes y ciudades.");
             } else {
-                if (GeoDimension.WORLD_EUROPE.equals(activeWorldId)
+                if (GeoDimension.WORLD_CONTINENTS.equals(activeWorldId)) {
+                    tvPromptMain.setText("Toca cualquier Continente");
+                    tvPromptSub.setText("Pulsa en el mapamundi para explorar continentes y océanos.");
+                } else if (GeoDimension.WORLD_EUROPE.equals(activeWorldId)
                         || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
                         || GeoDimension.WORLD_AFRICA.equals(activeWorldId)
                         || GeoDimension.WORLD_ASIA.equals(activeWorldId)

@@ -676,6 +676,13 @@
   - `rivers.json` (**8 ríos**), `mountains.json` (**6 cordilleras**), `coasts.json` (**10 mares, estrechos y cabos puros**), `peaks.json` (**8 picos**) y `neighbors.json` (**13 vecinos** del Sudeste Asiático en gris continuo).
 
 
+## 🏆 Hito v1.6.0 (build 139 · 2026-12-12) — ¡«🌍 Mi Mundo» Desbloqueado al 100 %! Continentes y Océanos (Mapamundi Físico y Político)
+- **Desbloqueo de `🌍 Continentes y Océanos ✅` (`GeoDimension.java`, `EcosystemSpec.java`, `MainActivity.java`, `ic_flag_world.xml`):** completada al 100 % la dimensión `🌍 Mi Mundo` (Europa, América, África, Asia, Oceanía y Mapamundi), con **Examen Final del Mapamundi** y ranking propio (`wc_*`).
+- **Cartografía mundial 100 % offline (`assets/worlds/world_continents/`, Natural Earth 50m dominio público):**
+  - `continents.json`: los **6 continentes** (*Europa, América, África, Asia, Oceanía y Antártida*) con sus polígonos reales agrupados.
+  - `oceans.json` (**5 océanos + 5 grandes mares/estrechos**), `rivers.json` (**10 grandes ríos del planeta**), `mountains.json` (**8 grandes cordilleras**) y `peaks.json` (**8 techos continentales / mundiales**).
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
