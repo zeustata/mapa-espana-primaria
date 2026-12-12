@@ -302,20 +302,31 @@ public class SpainMapView extends View {
         scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScale(ScaleGestureDetector detector) {
+                float oldScale = userScale;
+                float newScale;
                 if (communityMode) {
                     float minS = Math.max(1.0f, communityBaseScale);
                     float maxS = Math.max(6.5f, minS * 1.8f);
-                    userScale = Math.max(minS, Math.min(maxS, userScale * detector.getScaleFactor()));
-                    if (userScale <= minS + 0.02f) {
-                        panX = communityBasePanX;
-                        panY = communityBasePanY;
-                    }
+                    newScale = Math.max(minS, Math.min(maxS, oldScale * detector.getScaleFactor()));
                 } else {
-                    userScale = Math.max(1.0f, Math.min(5.5f, userScale * detector.getScaleFactor()));
-                    if (userScale <= 1.02f) {
-                        panX = 0f;
-                        panY = 0f;
-                    }
+                    newScale = Math.max(1.0f, Math.min(5.5f, oldScale * detector.getScaleFactor()));
+                }
+                float ratio = (oldScale > 0f) ? (newScale / oldScale) : 1f;
+                userScale = newScale;
+                if (communityMode && userScale <= Math.max(1.0f, communityBaseScale) + 0.02f) {
+                    panX = communityBasePanX;
+                    panY = communityBasePanY;
+                } else if (!communityMode && userScale <= 1.02f) {
+                    panX = 0f;
+                    panY = 0f;
+                } else if (Math.abs(ratio - 1f) > 0.0001f) {
+                    float usableW = Math.max(200f, getWidth() - rightInsetPx);
+                    float cx = usableW * 0.5f;
+                    float cy = getHeight() * 0.5f;
+                    float fx = detector.getFocusX();
+                    float fy = detector.getFocusY();
+                    panX = (fx - cx) - ((fx - cx) - panX) * ratio;
+                    panY = (fy - cy) - ((fy - cy) - panY) * ratio;
                 }
                 invalidate();
                 return true;
@@ -1805,6 +1816,17 @@ public class SpainMapView extends View {
                 downX = lastX = event.getX();
                 downY = lastY = event.getY();
                 isDragging = false;
+                return true;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                isDragging = true;
+                return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (event.getPointerCount() >= 2) {
+                    int remainIdx = (event.getActionIndex() == 0) ? 1 : 0;
+                    lastX = downX = event.getX(remainIdx);
+                    lastY = downY = event.getY(remainIdx);
+                }
+                isDragging = true;
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (!communityMode && !scaleDetector.isInProgress() && userScale > 1.02f) {

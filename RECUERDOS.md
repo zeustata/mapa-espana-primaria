@@ -638,6 +638,11 @@
 - **Islas Canarias centrada (`spain_ccaa.json`):** subida la coordenada `ly` de `680,0` a **`626,0`** dentro del recuadro `564..678` para que punto y nombre se vean enteros siempre.
 
 
+## 🤏 Hito v1.2.5 (build 132 · 2026-12-12) — Zoom Anclado al Punto Focal de los Dedos (Estilo Google Maps, Cero Saltos)
+- **Pellizco preciso (`SpainMapView.java` → `onScale`):** compensado `panX`/`panY` respecto a `(detector.getFocusX(), detector.getFocusY())` para que el punto exacto donde se pellizca permanezca inmóvil bajo los dedos al acercar hasta `5,5×`.
+- **Transición limpia al soltar un dedo (`onTouchEvent`):** añadido manejo de `ACTION_POINTER_DOWN` y `ACTION_POINTER_UP` re-anclando `lastX`/`lastY` al dedo restante para eliminar saltos bruscos al arrastrar tras hacer zoom.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
