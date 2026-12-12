@@ -1279,6 +1279,7 @@ public class SpainMapView extends View {
             boolean isPeaksView = !coastItems.isEmpty() && "peak".equals(coastItems.get(0).ccaa);
             boolean isParksView = !coastItems.isEmpty() && "park".equals(coastItems.get(0).ccaa);
             boolean isIslandsView = !coastItems.isEmpty() && "island".equals(coastItems.get(0).ccaa);
+            boolean isOceansView = !coastItems.isEmpty() && "ocean".equals(coastItems.get(0).ccaa);
             if (!isIslandsView && !mountainLitPolys.isEmpty()) {
                 int aLit = isPeaksView ? 62 : (isParksView ? 52 : 36);
                 int aShade = isPeaksView ? 72 : (isParksView ? 60 : 44);
@@ -1312,7 +1313,44 @@ public class SpainMapView extends View {
                 labelHaloPaint.setTextSize(13f);
             }
             RegionItem selectedCoast = null;
+            if (isOceansView) {
+                Paint oceanFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+                oceanFill.setStyle(Paint.Style.FILL);
+                Paint oceanDash = new Paint(Paint.ANTI_ALIAS_FLAG);
+                oceanDash.setStyle(Paint.Style.STROKE);
+                oceanDash.setStrokeWidth(2.0f);
+                oceanDash.setColor(Color.argb(175, 255, 255, 255));
+                oceanDash.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 7f}, 0f));
+                for (RegionItem item : coastItems) {
+                    if (item.id.equals(selectedId)) selectedCoast = item;
+                    int col = item.id.equals(wrongId) ? Color.parseColor("#EF4444")
+                            : (solvedIds.contains(item.id) ? Color.parseColor("#94A3B8")
+                            : (item.id.equals(selectedId) ? Color.parseColor("#F59E0B") : item.colorHex));
+                    int alpha = item.id.equals(selectedId) ? 115 : (solvedIds.contains(item.id) ? 55 : 68);
+                    oceanFill.setColor(col);
+                    oceanFill.setAlpha(alpha);
+                    for (float[] poly : item.polygons) {
+                        if (poly.length < 6) continue;
+                        Path op = new Path();
+                        op.moveTo(poly[0], poly[1]);
+                        for (int k = 2; k + 1 < poly.length; k += 2) op.lineTo(poly[k], poly[k + 1]);
+                        op.close();
+                        canvas.drawPath(op, oceanFill);
+                        canvas.drawPath(op, oceanDash);
+                    }
+                }
+                // Re-dibujar continentes encima de las zonas oceánicas para que el agua quede detrás de la tierra
+                for (int i = 0; i < regions.size(); i++) {
+                    for (Path p : regionPaths.get(i)) {
+                        fillPaint.setShader(physicalLandShader);
+                        canvas.drawPath(p, fillPaint);
+                        canvas.drawPath(p, physicalBorderPaint);
+                    }
+                }
+                fillPaint.setShader(null);
+            }
             for (int i = 0; i < coastItems.size(); i++) {
+                if (isOceansView) break;
                 RegionItem item = coastItems.get(i);
                 if (item.polygons.isEmpty() || item.polygons.get(0).length < 2) continue;
                 float px = item.polygons.get(0)[0];
@@ -1889,6 +1927,19 @@ public class SpainMapView extends View {
             return;
         }
         if (coastMode) {
+            for (RegionItem item : coastItems) {
+                if ("ocean".equals(item.ccaa)) {
+                    for (float[] poly : item.polygons) {
+                        if (poly.length >= 6 && pointInPolygon(mx, my, poly)) {
+                            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                            if (tapListener != null) {
+                                tapListener.onRegionTapped(item);
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
             RegionItem closest = null;
             double bestDist = 28.0;
             for (RegionItem item : coastItems) {

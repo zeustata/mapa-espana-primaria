@@ -688,6 +688,11 @@
 - **Enfoque limpio de Primaria (`EcosystemSpec.java`, `oceans.json`):** retirados ríos, cordilleras, picos y mares del Mapamundi, dejando únicamente **6 Continentes** + **5 Océanos** sin selector de dificultad (nivel único) y un **Examen Final único** que combina continentes y océanos.
 
 
+## 🌊 Hito v1.6.2 (build 141 · 2026-12-12) — Mapamundi: Nombre de Antártida Visible + 5 Océanos Separados Visualmente y Tocables
+- **Encuadre exacto (`continents.json`):** proyectado todo el Mapamundi dentro del marco visible `[18..858] × [26..668]` para que **Antártida** y su etiqueta se vean enteros sin salirse por abajo.
+- **5 Océanos delimitados (`oceans.json`, `SpainMapView.java`):** cada océano (*Pacífico, Atlántico, Índico, Glacial Ártico y Glacial Antártico*) se dibuja como una zona marítima separada con bordes discontinuos blancos suaves, tonos azules diferenciados detrás de los continentes y nombre visible en Modo Explorar.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
