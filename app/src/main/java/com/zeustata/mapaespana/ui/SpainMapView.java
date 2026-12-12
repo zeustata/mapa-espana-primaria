@@ -146,6 +146,9 @@ public class SpainMapView extends View {
     private final Paint bubbleTitlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleSubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint particlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint oceanFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint oceanDashPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path oceanTempPath = new Path();
 
     private final Matrix viewMatrix = new Matrix();
     private final Matrix inverseMatrix = new Matrix();
@@ -298,6 +301,12 @@ public class SpainMapView extends View {
         bubbleSubPaint.setColor(Color.parseColor("#7DD3FC"));
         bubbleSubPaint.setTextAlign(Paint.Align.CENTER);
         bubbleSubPaint.setTextSize(12f);
+
+        oceanFillPaint.setStyle(Paint.Style.FILL);
+        oceanDashPaint.setStyle(Paint.Style.STROKE);
+        oceanDashPaint.setStrokeWidth(2.0f);
+        oceanDashPaint.setColor(Color.argb(175, 255, 255, 255));
+        oceanDashPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 7f}, 0f));
 
         scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
@@ -1314,29 +1323,22 @@ public class SpainMapView extends View {
             }
             RegionItem selectedCoast = null;
             if (isOceansView) {
-                Paint oceanFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-                oceanFill.setStyle(Paint.Style.FILL);
-                Paint oceanDash = new Paint(Paint.ANTI_ALIAS_FLAG);
-                oceanDash.setStyle(Paint.Style.STROKE);
-                oceanDash.setStrokeWidth(2.0f);
-                oceanDash.setColor(Color.argb(175, 255, 255, 255));
-                oceanDash.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 7f}, 0f));
                 for (RegionItem item : coastItems) {
                     if (item.id.equals(selectedId)) selectedCoast = item;
                     int col = item.id.equals(wrongId) ? Color.parseColor("#EF4444")
                             : (solvedIds.contains(item.id) ? Color.parseColor("#94A3B8")
                             : (item.id.equals(selectedId) ? Color.parseColor("#F59E0B") : item.colorHex));
                     int alpha = item.id.equals(selectedId) ? 115 : (solvedIds.contains(item.id) ? 55 : 68);
-                    oceanFill.setColor(col);
-                    oceanFill.setAlpha(alpha);
+                    oceanFillPaint.setColor(col);
+                    oceanFillPaint.setAlpha(alpha);
                     for (float[] poly : item.polygons) {
                         if (poly.length < 6) continue;
-                        Path op = new Path();
-                        op.moveTo(poly[0], poly[1]);
-                        for (int k = 2; k + 1 < poly.length; k += 2) op.lineTo(poly[k], poly[k + 1]);
-                        op.close();
-                        canvas.drawPath(op, oceanFill);
-                        canvas.drawPath(op, oceanDash);
+                        oceanTempPath.reset();
+                        oceanTempPath.moveTo(poly[0], poly[1]);
+                        for (int k = 2; k + 1 < poly.length; k += 2) oceanTempPath.lineTo(poly[k], poly[k + 1]);
+                        oceanTempPath.close();
+                        canvas.drawPath(oceanTempPath, oceanFillPaint);
+                        canvas.drawPath(oceanTempPath, oceanDashPaint);
                     }
                 }
                 // Re-dibujar continentes encima de las zonas oceánicas para que el agua quede detrás de la tierra
@@ -1927,8 +1929,17 @@ public class SpainMapView extends View {
             return;
         }
         if (coastMode) {
-            for (RegionItem item : coastItems) {
-                if ("ocean".equals(item.ccaa)) {
+            boolean isOceansTap = !coastItems.isEmpty() && "ocean".equals(coastItems.get(0).ccaa);
+            if (isOceansTap) {
+                // Si el toque cae en tierra firme (continente), ignorar para no disparar un océano
+                for (RegionItem land : regions) {
+                    for (float[] lp : land.polygons) {
+                        if (lp.length >= 6 && pointInPolygon(mx, my, lp)) {
+                            return;
+                        }
+                    }
+                }
+                for (RegionItem item : coastItems) {
                     for (float[] poly : item.polygons) {
                         if (poly.length >= 6 && pointInPolygon(mx, my, poly)) {
                             performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -1939,6 +1950,7 @@ public class SpainMapView extends View {
                         }
                     }
                 }
+                return;
             }
             RegionItem closest = null;
             double bestDist = 28.0;
@@ -1954,7 +1966,9 @@ public class SpainMapView extends View {
             }
             if (closest != null) {
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                tapListener.onRegionTapped(closest);
+                if (tapListener != null) {
+                    tapListener.onRegionTapped(closest);
+                }
             }
             return;
         }

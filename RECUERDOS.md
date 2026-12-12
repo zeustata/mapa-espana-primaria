@@ -701,6 +701,18 @@
 - **9 clips regenerados con Ximena (`res/raw/voice_streak_1..7.mp3`, `voice_win_high.mp3`, `voice_win_ok.mp3`):** sustituidas todas las menciones a *«España»* por frases universales de geografía (*«¡Menudo nivelazo tienes de geografía!»*, *«¡Has dominado el mapa como un auténtico experto!»*) para que encajen en España, las 17 CCAA, los 5 continentes y el Mapamundi.
 
 
+## 🛡️ Hito v1.7.0 (build 144 · 2026-12-12) — Blindaje Integral tras Auditoría Multi-Agente
+- **Crashes críticos corregidos (`MainActivity.java`, `SpainMapView.java`):**
+  - Protegido el Comodín 50 % frente a listas vacías (`IndexOutOfBoundsException`).
+  - Añadido guard `tapListener != null` en `coastMode` (`NullPointerException`).
+  - Corregido el mapeo real de índices (`diffValues`) en `showDifficultyPicker()` para mundos de 2 niveles.
+  - Blindado `buildExamPool()` y `setCategory()` con fallback `singleTier` y comprobación `spec.hasTopic(...)` para no cargar capas inexistentes.
+- **Estado, Ranking y Audio (`MainActivity.java`, `SoundEffects.java`):**
+  - Reseteado `askCapitalsMode = false` al entrar a mundos sin modo Capitales y separadas las claves de ranking Territorios vs Capitales en los 5 continentes.
+  - Detenido `voicePlayer` en `onPause()` y añadido `setOnErrorListener` + liberación segura de `MediaPlayer`.
+- **Rendimiento y Océanos (`SpainMapView.java`):** preasignados `oceanFillPaint`, `oceanDashPaint` y `oceanTempPath` fuera de `onDraw()`, e ignorado el toque sobre tierra firme en el tema Océanos.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

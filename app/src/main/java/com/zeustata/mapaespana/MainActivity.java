@@ -282,16 +282,18 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                     List<String> otherCcaas = new ArrayList<>(otherCcaaSet);
-                    Collections.shuffle(otherCcaas);
-                    int toEliminateCcaas = Math.max(1, otherCcaas.size() / 2);
-                    java.util.HashSet<String> eliminatedCcaas = new java.util.HashSet<>(otherCcaas.subList(0, toEliminateCcaas));
-                    java.util.HashSet<String> eliminated = new java.util.HashSet<>();
-                    for (RegionItem r : activeRegions) {
-                        if (r.ccaa != null && eliminatedCcaas.contains(r.ccaa)) {
-                            eliminated.add(r.id);
+                    if (!otherCcaas.isEmpty()) {
+                        Collections.shuffle(otherCcaas);
+                        int toEliminateCcaas = Math.max(1, otherCcaas.size() / 2);
+                        java.util.HashSet<String> eliminatedCcaas = new java.util.HashSet<>(otherCcaas.subList(0, toEliminateCcaas));
+                        java.util.HashSet<String> eliminated = new java.util.HashSet<>();
+                        for (RegionItem r : activeRegions) {
+                            if (r.ccaa != null && eliminatedCcaas.contains(r.ccaa)) {
+                                eliminated.add(r.id);
+                            }
                         }
+                        mapView.setEliminatedIds(eliminated);
                     }
-                    mapView.setEliminatedIds(eliminated);
                     tvPromptSub.setText("🃏 Comodín 50%: descartada la mitad de las Comunidades");
                 } else {
                     List<RegionItem> hintPool = (categoryMode == 8 && examItemCats.containsKey(currentTarget) && examLayerCache.containsKey(examItemCats.get(currentTarget)))
@@ -303,10 +305,12 @@ public class MainActivity extends AppCompatActivity {
                             wrongCandidates.add(r.id);
                         }
                     }
-                    Collections.shuffle(wrongCandidates);
-                    int toEliminate = Math.max(1, wrongCandidates.size() / 2);
-                    java.util.HashSet<String> eliminated = new java.util.HashSet<>(wrongCandidates.subList(0, toEliminate));
-                    mapView.setEliminatedIds(eliminated);
+                    if (!wrongCandidates.isEmpty()) {
+                        Collections.shuffle(wrongCandidates);
+                        int toEliminate = Math.max(1, wrongCandidates.size() / 2);
+                        java.util.HashSet<String> eliminated = new java.util.HashSet<>(wrongCandidates.subList(0, toEliminate));
+                        mapView.setEliminatedIds(eliminated);
+                    }
                     tvPromptSub.setText("🃏 Comodín 50%: descartada la mitad del mapa");
                 }
             }
@@ -767,6 +771,9 @@ public class MainActivity extends AppCompatActivity {
                     || GeoDimension.WORLD_AFRICA.equals(activeWorldId)
                     || GeoDimension.WORLD_ASIA.equals(activeWorldId)
                     || GeoDimension.WORLD_OCEANIA.equals(activeWorldId)) && mode == 0);
+            if (!showAsk) {
+                askCapitalsMode = false;
+            }
             btnAskMode.setVisibility(showAsk ? View.VISIBLE : View.GONE);
             updateAskModeButton();
         }
@@ -796,13 +803,21 @@ public class MainActivity extends AppCompatActivity {
             } else if (mode == 4) {
                 allRegions = SpainMapData.loadFromAsset(this, worldDir + "coasts.json");
                 mapView.setRegions(basePolys);
-                mapView.setMountains(SpainMapData.loadFromAsset(this, worldDir + "mountains.json"));
+                if (spec.hasTopic(3)) {
+                    mapView.setMountains(SpainMapData.loadFromAsset(this, worldDir + "mountains.json"));
+                } else {
+                    mapView.setMountains(new ArrayList<>());
+                }
                 mapView.setCoastMode(true);
                 applyDifficultyAndWatershedFilter();
             } else if (mode == 6) {
                 allRegions = SpainMapData.loadFromAsset(this, worldDir + "peaks.json");
                 mapView.setRegions(basePolys);
-                mapView.setMountains(SpainMapData.loadFromAsset(this, worldDir + "mountains.json"));
+                if (spec.hasTopic(3)) {
+                    mapView.setMountains(SpainMapData.loadFromAsset(this, worldDir + "mountains.json"));
+                } else {
+                    mapView.setMountains(new ArrayList<>());
+                }
                 mapView.setCoastMode(true);
                 applyDifficultyAndWatershedFilter();
             } else if (mode == 7) {
@@ -972,6 +987,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         final String[] labels;
+        final List<Integer> diffValues = new ArrayList<>();
         if (isRegionalWorld()) {
             int[] tc = getRegionalTierCounts();
             if (tc[0] == tc[2]) return;
@@ -982,14 +998,20 @@ public class MainActivity extends AppCompatActivity {
                     : (categoryMode == 6 ? "picos" : "preg."))));
             List<String> optList = new ArrayList<>();
             optList.add("Básico · 3.º–4.º Primaria (" + tc[0] + " " + u + ")");
+            diffValues.add(0);
             if (tc[1] > tc[0]) {
                 optList.add("Normal · 5.º–6.º Primaria (" + tc[1] + " " + u + ")");
+                diffValues.add(1);
             }
             if (tc[2] > tc[1]) {
                 optList.add("Experto · 1.º–3.º ESO (" + tc[2] + " " + u + ")");
+                diffValues.add(2);
             }
             labels = optList.toArray(new String[0]);
         } else {
+            diffValues.add(0);
+            diffValues.add(1);
+            diffValues.add(2);
             labels = (categoryMode == 2)
                     ? new String[]{"Básico · 3.º–4.º Primaria (9 ríos)", "Normal · 5.º–6.º Primaria (16 ríos)", "Experto · 1.º–3.º ESO (32 ríos)"}
                     : (categoryMode == 4
@@ -1007,7 +1029,7 @@ public class MainActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Elige Nivel de Dificultad")
                 .setItems(labels, (dialog, which) -> {
-                    difficultyLevel = which;
+                    difficultyLevel = (which >= 0 && which < diffValues.size()) ? diffValues.get(which) : which;
                     applyDifficultyAndWatershedFilter();
                     refreshRankingCard();
                     mapView.resetZoom();
@@ -2082,7 +2104,12 @@ public class MainActivity extends AppCompatActivity {
     private String currentRankingKey() {
         String prefix = getActiveSpec().rankingPrefix;
         if (categoryMode == 0 && isRegionalWorld()) {
-            return prefix + "0_" + difficultyLevel;
+            boolean hasCap = GeoDimension.WORLD_EUROPE.equals(activeWorldId)
+                    || GeoDimension.WORLD_AMERICA.equals(activeWorldId)
+                    || GeoDimension.WORLD_AFRICA.equals(activeWorldId)
+                    || GeoDimension.WORLD_ASIA.equals(activeWorldId)
+                    || GeoDimension.WORLD_OCEANIA.equals(activeWorldId);
+            return prefix + "0_" + (hasCap ? (askCapitalsMode ? "cap_" : "ter_") : "") + difficultyLevel;
         }
         if (categoryMode == 0 || categoryMode == 1) {
             return prefix + categoryMode + "_" + (askCapitalsMode ? "cap" : "ter");
@@ -2109,18 +2136,33 @@ public class MainActivity extends AppCompatActivity {
                     baseItems.add(r);
                 }
             }
-            List<RegionItem> riversAll = SpainMapData.loadFromAsset(this, worldDir + "rivers.json");
-            int rLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : riversAll.size());
-            List<RegionItem> rivers = new ArrayList<>(riversAll.subList(0, Math.min(rLim, riversAll.size())));
-            List<RegionItem> mntsAll = SpainMapData.loadFromAsset(this, worldDir + "mountains.json");
-            int mLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : mntsAll.size());
-            List<RegionItem> mnts = new ArrayList<>(mntsAll.subList(0, Math.min(mLim, mntsAll.size())));
-            List<RegionItem> coastsAll = SpainMapData.loadFromAsset(this, worldDir + "coasts.json");
-            int cLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : coastsAll.size());
-            List<RegionItem> coasts = new ArrayList<>(coastsAll.subList(0, Math.min(cLim, coastsAll.size())));
-            List<RegionItem> peaksAll = SpainMapData.loadFromAsset(this, worldDir + "peaks.json");
-            int pLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : peaksAll.size());
-            List<RegionItem> peaks = new ArrayList<>(peaksAll.subList(0, Math.min(pLim, peaksAll.size())));
+            if (baseItems.isEmpty()) {
+                baseItems.addAll(allBase);
+            }
+            List<RegionItem> rivers = new ArrayList<>();
+            if (spec.hasTopic(2)) {
+                List<RegionItem> riversAll = SpainMapData.loadFromAsset(this, worldDir + "rivers.json");
+                int rLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 10 : riversAll.size());
+                rivers.addAll(riversAll.subList(0, Math.min(rLim, riversAll.size())));
+            }
+            List<RegionItem> mnts = new ArrayList<>();
+            if (spec.hasTopic(3)) {
+                List<RegionItem> mntsAll = SpainMapData.loadFromAsset(this, worldDir + "mountains.json");
+                int mLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : mntsAll.size());
+                mnts.addAll(mntsAll.subList(0, Math.min(mLim, mntsAll.size())));
+            }
+            List<RegionItem> coasts = new ArrayList<>();
+            if (spec.hasTopic(4)) {
+                List<RegionItem> coastsAll = SpainMapData.loadFromAsset(this, worldDir + "coasts.json");
+                int cLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : coastsAll.size());
+                coasts.addAll(coastsAll.subList(0, Math.min(cLim, coastsAll.size())));
+            }
+            List<RegionItem> peaks = new ArrayList<>();
+            if (spec.hasTopic(6)) {
+                List<RegionItem> peaksAll = SpainMapData.loadFromAsset(this, worldDir + "peaks.json");
+                int pLim = (difficultyLevel == 0) ? 6 : (difficultyLevel == 1 ? 9 : peaksAll.size());
+                peaks.addAll(peaksAll.subList(0, Math.min(pLim, peaksAll.size())));
+            }
 
             examLayerCache.put(0, allBase);
             examLayerCache.put(2, rivers);

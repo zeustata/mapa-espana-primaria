@@ -111,6 +111,7 @@ public final class SoundEffects {
 
     public void onPause() {
         pauseBgmInternal();
+        stopVoice();
     }
 
     public void onResume() {
@@ -217,9 +218,18 @@ public final class SoundEffects {
                         duckMusic(false);
                     }
                 });
+                voicePlayer.setOnErrorListener((mp, what, extra) -> {
+                    try { mp.release(); } catch (Exception ignored) {}
+                    if (voicePlayer == mp) {
+                        voicePlayer = null;
+                        duckMusic(false);
+                    }
+                    return true;
+                });
                 voicePlayer.start();
             }
         } catch (Exception ignored) {
+            stopVoice();
             duckMusic(false);
         }
     }
