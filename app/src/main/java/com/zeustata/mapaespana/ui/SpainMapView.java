@@ -1491,14 +1491,17 @@ public class SpainMapView extends View {
                     }
                     if (!"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
+                        float dotScale = 1f / (float) Math.pow(Math.max(1f, userScale), 0.50);
                         capitalDotPaint.setColor(Color.argb(Math.round((1f - capPulse) * 170f), 255, 255, 255));
-                        canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f + capPulse * 4.5f, capitalDotPaint);
+                        canvas.drawCircle(item.labelX, item.labelY, (2.6f + capPulse * 3.8f) * dotScale, capitalDotPaint);
                         capitalDotPaint.setColor(Color.parseColor("#FFFFFF"));
-                        canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f, capitalDotPaint);
+                        canvas.drawCircle(item.labelX, item.labelY, 2.6f * dotScale, capitalDotPaint);
                         capitalDotPaint.setColor(Color.parseColor("#0F172A"));
-                        canvas.drawCircle(item.labelX, item.labelY - 13f, 1.6f, capitalDotPaint);
+                        canvas.drawCircle(item.labelX, item.labelY, 1.4f * dotScale, capitalDotPaint);
                     }
-                    drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY, placedPolyLabels, isSmall ? 10.5f : 13f);
+                    float baseTextSize = isSmall ? 10.5f : 13f;
+                    float labelOffsetY = Math.max(5.5f, (baseTextSize / (float) Math.pow(Math.max(1f, userScale), 0.60)) * 1.05f);
+                    drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY + labelOffsetY, placedPolyLabels, baseTextSize);
                 }
             }
 
