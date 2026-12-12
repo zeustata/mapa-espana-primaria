@@ -683,6 +683,11 @@
   - `oceans.json` (**5 océanos + 5 grandes mares/estrechos**), `rivers.json` (**10 grandes ríos del planeta**), `mountains.json` (**8 grandes cordilleras**) y `peaks.json` (**8 techos continentales / mundiales**).
 
 
+## 🌍 Hito v1.6.1 (build 140 · 2026-12-12) — Mapamundi Purificado para Primaria (Rusia Partida en los Urales + Solo 6 Continentes y 5 Océanos)
+- **Rusia dividida por los Montes Urales (`60° E`, `continents.json`):** recorte geométrico real de Rusia en `60° E` para que la Rusia europea quede en **Europa** y Siberia en **Asia**.
+- **Enfoque limpio de Primaria (`EcosystemSpec.java`, `oceans.json`):** retirados ríos, cordilleras, picos y mares del Mapamundi, dejando únicamente **6 Continentes** + **5 Océanos** sin selector de dificultad (nivel único) y un **Examen Final único** que combina continentes y océanos.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

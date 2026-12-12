@@ -82,7 +82,7 @@ public final class GeoDimension {
     public static List<DimensionItem> getWorldRegions() {
         return Arrays.asList(
                 new DimensionItem("europe", "Europa", "43 países, capitales, ríos y cordilleras", "🇪🇺", R.drawable.ic_flag_europe, true),
-                new DimensionItem("world_continents", "Continentes y Océanos", "6 continentes, 5 océanos, ríos y techos del mundo", "🌍", R.drawable.ic_flag_world, true),
+                new DimensionItem("world_continents", "Continentes y Océanos", "6 continentes y 5 océanos · Nivel único", "🌍", R.drawable.ic_flag_world, true),
                 new DimensionItem("america", "América", "30 países, capitales, ríos y cordilleras", "🌎", R.drawable.ic_flag_america, true),
                 new DimensionItem("africa", "África", "50 países, capitales, Nilo y Kilimanjaro", "🌍", R.drawable.ic_flag_africa, true),
                 new DimensionItem("asia", "Asia", "49 países, capitales, Himalaya y Everest", "🌏", R.drawable.ic_flag_asia, true),

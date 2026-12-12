@@ -294,10 +294,7 @@ public final class EcosystemSpec {
                 dir + "neighbors.json",
                 Arrays.asList(
                         new TopicDef(0, "Continentes", dir + "continents.json", "poly"),
-                        new TopicDef(4, "Océanos y Mares", dir + "oceans.json", "coast"),
-                        new TopicDef(2, "Grandes Ríos", dir + "rivers.json", "river"),
-                        new TopicDef(3, "Cordilleras", dir + "mountains.json", "mountain"),
-                        new TopicDef(6, "Techos del Mundo", dir + "peaks.json", "peak")
+                        new TopicDef(4, "Océanos", dir + "oceans.json", "coast")
                 )
         );
     }
