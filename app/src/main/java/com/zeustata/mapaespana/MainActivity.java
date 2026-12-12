@@ -406,6 +406,9 @@ public class MainActivity extends AppCompatActivity {
                 } else if (cat == 6 && activeSpec.hasTopic(6)) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🏔️ Picos");
+                } else if (cat == 7 && activeSpec.hasTopic(7)) {
+                    b.setVisibility(View.VISIBLE);
+                    b.setText("🏝️ Islas");
                 } else if (cat == 8 && activeSpec.topics.size() > 1) {
                     b.setVisibility(View.VISIBLE);
                     b.setText("🎓 Examen Final · " + activeSpec.name);
@@ -791,6 +794,11 @@ public class MainActivity extends AppCompatActivity {
                 allRegions = SpainMapData.loadFromAsset(this, worldDir + "peaks.json");
                 mapView.setRegions(basePolys);
                 mapView.setMountains(SpainMapData.loadFromAsset(this, worldDir + "mountains.json"));
+                mapView.setCoastMode(true);
+                applyDifficultyAndWatershedFilter();
+            } else if (mode == 7) {
+                allRegions = SpainMapData.loadFromAsset(this, worldDir + "islands.json");
+                mapView.setRegions(basePolys);
                 mapView.setCoastMode(true);
                 applyDifficultyAndWatershedFilter();
             } else if (mode == 8) {
@@ -2103,6 +2111,11 @@ public class MainActivity extends AppCompatActivity {
             examLayerCache.put(3, mnts);
             examLayerCache.put(4, coasts);
             examLayerCache.put(6, peaks);
+            if (spec.hasTopic(7)) {
+                List<RegionItem> islAll = SpainMapData.loadFromAsset(this, worldDir + "islands.json");
+                int iLim = (difficultyLevel == 0) ? 5 : (difficultyLevel == 1 ? 8 : islAll.size());
+                examLayerCache.put(7, new ArrayList<>(islAll.subList(0, Math.min(iLim, islAll.size()))));
+            }
 
             List<Integer> catList = new ArrayList<>();
             if (spec.hasTopic(0)) catList.add(0);
@@ -2110,6 +2123,7 @@ public class MainActivity extends AppCompatActivity {
             if (spec.hasTopic(3)) catList.add(3);
             if (spec.hasTopic(4)) catList.add(4);
             if (spec.hasTopic(6)) catList.add(6);
+            if (spec.hasTopic(7)) catList.add(7);
             int[] cats = new int[catList.size()];
             for (int i = 0; i < catList.size(); i++) cats[i] = catList.get(i);
             List<RegionItem> pool = new ArrayList<>();

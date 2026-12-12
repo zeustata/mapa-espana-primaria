@@ -597,6 +597,11 @@
   - Bandera oficial europea (`ic_flag_europe.xml`), **Examen Final de Europa** y ranking propio (`eu_*`).
 
 
+## 🏝️ Hito v1.1.1 (build 124 · 2026-12-12) — Europa: Separación Limpia de «Mares y Costas» e «Islas» (Capa Propia)
+- **Limpieza de `assets/worlds/europe/coasts.json`:** retiradas las 3 islas (*Islandia, Sicilia, Córcega*) que estaban mezcladas en *Mares y Costas* y sustituidas por 3 accidentes marítimos/costeros clásicos de currículo (**Golfo de Vizcaya**, **Mar Adriático** y **Cabo Norte**), dejando 12 mares, estrechos, golfos, cabos y penínsulas puros.
+- **Nueva capa independiente `assets/worlds/europe/islands.json`:** 10 islas europeas clave en 3 niveles (*Gran Bretaña, Irlanda, Islandia, Sicilia, Cerdeña, Córcega, Creta, Chipre, Islas Baleares y Malta*), con su propio botón **`🏝️ Islas`** en el selector de temas (`EcosystemSpec.java`, `MainActivity.java`) e integración en el **Examen Final de Europa**.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**

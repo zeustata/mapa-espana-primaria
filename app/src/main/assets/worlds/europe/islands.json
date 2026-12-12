@@ -1,0 +1,12 @@
+[
+  {"id":"eu_i_gran_bretana","name":"Gran Bretaña","capital":"Mayor isla de Europa (Reino Unido)","ccaa":"island","color":"#06B6D4","lx":363.5,"ly":352.4,"polys":[[363.5,352.4]]},
+  {"id":"eu_i_irlanda","name":"Irlanda","capital":"La «Isla Esmeralda» en el Atlántico Norte","ccaa":"island","color":"#10B981","lx":295.1,"ly":367.1,"polys":[[295.1,367.1]]},
+  {"id":"eu_i_islandia","name":"Islandia","capital":"Tierra de hielo y volcanes en el Atlántico Norte","ccaa":"island","color":"#06B6D4","lx":171.9,"ly":150.3,"polys":[[171.9,150.3]]},
+  {"id":"eu_i_sicilia","name":"Sicilia","capital":"La mayor isla del Mar Mediterráneo (Italia)","ccaa":"island","color":"#10B981","lx":547.5,"ly":655.7,"polys":[[547.5,655.7]]},
+  {"id":"eu_i_cerdena","name":"Cerdeña","capital":"Segunda mayor isla del Mediterráneo (Italia)","ccaa":"island","color":"#06B6D4","lx":488.9,"ly":607.8,"polys":[[488.9,607.8]]},
+  {"id":"eu_i_corcega","name":"Córcega","capital":"Isla montañosa francesa en el Mediterráneo","ccaa":"island","color":"#10B981","lx":488.7,"ly":571.1,"polys":[[488.7,571.1]]},
+  {"id":"eu_i_creta","name":"Creta","capital":"La mayor isla de Grecia, al sur del Mar Egeo","ccaa":"island","color":"#06B6D4","lx":670.2,"ly":697.9,"polys":[[670.2,697.9]]},
+  {"id":"eu_i_chipre","name":"Chipre","capital":"Isla del Mediterráneo Oriental","ccaa":"island","color":"#10B981","lx":760.3,"ly":703.4,"polys":[[760.3,703.4]]},
+  {"id":"eu_i_baleares","name":"Islas Baleares","capital":"Archipiélago español en el Mediterráneo Occidental","ccaa":"island","color":"#06B6D4","lx":420.5,"ly":617.0,"polys":[[420.5,617.0]]},
+  {"id":"eu_i_malta","name":"Malta","capital":"Pequeño archipiélago al sur de Sicilia","ccaa":"island","color":"#10B981","lx":550.5,"ly":685.0,"polys":[[550.5,685.0]]}
+]
