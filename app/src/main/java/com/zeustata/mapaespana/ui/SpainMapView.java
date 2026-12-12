@@ -69,6 +69,7 @@ public class SpainMapView extends View {
     private final Paint ccaaLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Set<String> eliminatedIds = new HashSet<>();
     private final List<BurstParticle> particles = new ArrayList<>();
+    private final List<SolvedLabelAnim> solvedLabelAnims = new ArrayList<>();
     private long lastAnimMs = 0L;
     private String selectedId = null;
     private String wrongId = null;
@@ -90,6 +91,12 @@ public class SpainMapView extends View {
     private static final class BurstParticle {
         float x, y, vx, vy, life, size;
         int color;
+    }
+
+    private static final class SolvedLabelAnim {
+        String text;
+        float x, y;
+        long startMs;
     }
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -519,12 +526,19 @@ public class SpainMapView extends View {
             p.color = cols[i % cols.length];
             particles.add(p);
         }
+        SolvedLabelAnim anim = new SolvedLabelAnim();
+        anim.text = target.name;
+        anim.x = target.labelX;
+        anim.y = target.labelY;
+        anim.startMs = System.currentTimeMillis();
+        solvedLabelAnims.add(anim);
         lastAnimMs = System.currentTimeMillis();
         postInvalidateOnAnimation();
     }
 
     public void clearSolved() {
         solvedIds.clear();
+        solvedLabelAnims.clear();
         eliminatedIds.clear();
         selectedId = null;
         wrongId = null;
@@ -1145,7 +1159,7 @@ public class SpainMapView extends View {
             for (RegionItem item : riverItems) {
                 if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) continue;
                 if (item.id.equals(selectedId)) continue;
-                if (showLabels || solvedIds.contains(item.id)) {
+                if (showLabels) {
                     String shortName = item.name.replace("Río ", "");
                     drawNonOverlappingLabel(canvas, shortName, item.labelX, item.labelY, placedRiverLabels, 13.5f);
                 }
@@ -1238,7 +1252,7 @@ public class SpainMapView extends View {
             List<RectF> placedMtnLabels = new ArrayList<>();
             for (RegionItem item : mountainItems) {
                 if (item.id.equals(selectedId)) continue;
-                if (showLabels || solvedIds.contains(item.id)) {
+                if (showLabels) {
                     String shortLabel = shortMountainLabel(item.name);
                     drawNonOverlappingLabel(canvas, shortLabel, item.labelX, item.labelY, placedMtnLabels, 14.5f);
                 }
@@ -1310,7 +1324,7 @@ public class SpainMapView extends View {
             List<RectF> placedCoastLabels = new ArrayList<>();
             for (RegionItem item : coastItems) {
                 if (item.id.equals(selectedId)) continue;
-                if (showLabels || solvedIds.contains(item.id)) {
+                if (showLabels) {
                     String shortName = item.name
                             .replace("Cabo de la ", "")
                             .replace("Cabo de ", "")
@@ -1435,7 +1449,7 @@ public class SpainMapView extends View {
             List<RectF> placedLocalLabels = new ArrayList<>();
             for (RegionItem item : communityItems) {
                 if (item.id.equals(selectedId)) continue;
-                if (showLabels || solvedIds.contains(item.id)) {
+                if (showLabels) {
                     String shortName = item.name
                             .replace("Río ", "")
                             .replace("Cabo de ", "")
@@ -1456,6 +1470,7 @@ public class SpainMapView extends View {
         } else {
             // Etiquetas limpias sin amontonar + burbuja flotante en la seleccionada
             RegionItem selectedRegion = null;
+            List<RectF> placedPolyLabels = new ArrayList<>();
             for (RegionItem item : regions) {
                 if (activeCcaaFilter != null && !activeCcaaFilter.equals(item.ccaa)) {
                     continue;
@@ -1470,11 +1485,11 @@ public class SpainMapView extends View {
                         || "vizcaya".equals(item.id) || "guipuzcoa".equals(item.id)
                         || "alava".equals(item.id) || "las_palmas".equals(item.id)
                         || "sc_tenerife".equals(item.id);
-                if (showLabels || solvedIds.contains(item.id)) {
+                if (showLabels) {
                     if (mutedPlayIds.contains(item.id)) {
                         continue;
                     }
-                    if (showLabels && !"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
+                    if (!"ceuta".equals(item.id) && !"melilla".equals(item.id)) {
                         float capPulse = 0.5f + 0.5f * (float) Math.sin(seaPhase * 2.0f + item.labelX * 0.03f);
                         capitalDotPaint.setColor(Color.argb(Math.round((1f - capPulse) * 170f), 255, 255, 255));
                         canvas.drawCircle(item.labelX, item.labelY - 13f, 3.0f + capPulse * 4.5f, capitalDotPaint);
@@ -1483,16 +1498,7 @@ public class SpainMapView extends View {
                         capitalDotPaint.setColor(Color.parseColor("#0F172A"));
                         canvas.drawCircle(item.labelX, item.labelY - 13f, 1.6f, capitalDotPaint);
                     }
-                    if (isSmall) {
-                        labelPaint.setTextSize(10.5f);
-                        labelHaloPaint.setTextSize(10.5f);
-                    }
-                    canvas.drawText(item.name, item.labelX, item.labelY, labelHaloPaint);
-                    canvas.drawText(item.name, item.labelX, item.labelY, labelPaint);
-                    if (isSmall) {
-                        labelPaint.setTextSize(13f);
-                        labelHaloPaint.setTextSize(13f);
-                    }
+                    drawNonOverlappingLabel(canvas, item.name, item.labelX, item.labelY, placedPolyLabels, isSmall ? 10.5f : 13f);
                 }
             }
 
@@ -1521,6 +1527,51 @@ public class SpainMapView extends View {
                 }
             }
             if (!particles.isEmpty()) {
+                postInvalidateOnAnimation();
+            }
+        }
+
+        // Animación zoom-pop del nombre al acertar en Modo Jugar (no bloqueante)
+        if (!solvedLabelAnims.isEmpty()) {
+            long now = System.currentTimeMillis();
+            final float durationMs = 1050f;
+            float prevSize = labelPaint.getTextSize();
+            float prevHaloSize = labelHaloPaint.getTextSize();
+            float prevHaloW = labelHaloPaint.getStrokeWidth();
+            int prevColor = labelPaint.getColor();
+            int prevAlpha = labelPaint.getAlpha();
+            int prevHaloAlpha = labelHaloPaint.getAlpha();
+
+            for (int i = solvedLabelAnims.size() - 1; i >= 0; i--) {
+                SolvedLabelAnim anim = solvedLabelAnims.get(i);
+                float t = (now - anim.startMs) / durationMs;
+                if (t >= 1.0f) {
+                    solvedLabelAnims.remove(i);
+                    continue;
+                }
+                float scalePop = (0.9f + t * 1.25f) / (float) Math.pow(Math.max(1f, userScale), 0.55);
+                float alphaF = t < 0.45f ? 1.0f : (1.0f - (t - 0.45f) / 0.55f);
+                int alpha = Math.max(0, Math.min(255, Math.round(alphaF * 255f)));
+                float popSize = 15.5f * scalePop;
+                labelPaint.setTextSize(popSize);
+                labelHaloPaint.setTextSize(popSize);
+                labelHaloPaint.setStrokeWidth(Math.max(2.5f, popSize * 0.26f));
+                labelPaint.setColor(Color.parseColor("#047857"));
+                labelPaint.setAlpha(alpha);
+                labelHaloPaint.setAlpha(alpha);
+                float riseY = anim.y - t * 18f / Math.max(1f, userScale * 0.6f);
+                canvas.drawText(anim.text, anim.x, riseY, labelHaloPaint);
+                canvas.drawText(anim.text, anim.x, riseY, labelPaint);
+            }
+
+            labelPaint.setTextSize(prevSize);
+            labelHaloPaint.setTextSize(prevHaloSize);
+            labelHaloPaint.setStrokeWidth(prevHaloW);
+            labelPaint.setColor(prevColor);
+            labelPaint.setAlpha(prevAlpha);
+            labelHaloPaint.setAlpha(prevHaloAlpha);
+
+            if (!solvedLabelAnims.isEmpty()) {
                 postInvalidateOnAnimation();
             }
         }
@@ -1944,11 +1995,19 @@ public class SpainMapView extends View {
     }
 
     private void drawNonOverlappingLabel(Canvas canvas, String text, float x, float y, List<RectF> placed, float textSize) {
-        float padX = Math.max(1.2f, textSize * 0.4f);
-        float padY = Math.max(0.8f, textSize * 0.25f);
+        float prevSize = labelPaint.getTextSize();
+        float prevHaloSize = labelHaloPaint.getTextSize();
+        float prevHaloW = labelHaloPaint.getStrokeWidth();
+        float effSize = Math.max(5.8f, textSize / (float) Math.pow(Math.max(1f, userScale), 0.60));
+        labelPaint.setTextSize(effSize);
+        labelHaloPaint.setTextSize(effSize);
+        labelHaloPaint.setStrokeWidth(Math.max(1.8f, effSize * 0.28f));
+
+        float padX = Math.max(2.2f, effSize * 0.45f);
+        float padY = Math.max(1.4f, effSize * 0.30f);
         float w = labelPaint.measureText(text) + padX;
-        float h = textSize + padY;
-        float[] dyOptions = {0f, -h, h, -h * 1.6f, h * 1.6f};
+        float h = effSize + padY;
+        float[] dyOptions = {0f, -h * 0.95f, h * 0.95f};
         float chosenY = y;
         RectF chosenBox = null;
         for (float dy : dyOptions) {
@@ -1966,11 +2025,15 @@ public class SpainMapView extends View {
                 chosenBox = box;
                 break;
             }
-            if (chosenBox == null) chosenBox = box;
         }
-        placed.add(chosenBox);
-        canvas.drawText(text, x, chosenY, labelHaloPaint);
-        canvas.drawText(text, x, chosenY, labelPaint);
+        if (chosenBox != null) {
+            placed.add(chosenBox);
+            canvas.drawText(text, x, chosenY, labelHaloPaint);
+            canvas.drawText(text, x, chosenY, labelPaint);
+        }
+        labelPaint.setTextSize(prevSize);
+        labelHaloPaint.setTextSize(prevHaloSize);
+        labelHaloPaint.setStrokeWidth(prevHaloW);
     }
 
     private final Path coastShapePath = new Path();

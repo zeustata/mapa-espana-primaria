@@ -619,6 +619,11 @@
   - Auditoría de integridad 100 % superada (`0` polígonos vacíos, `0` coordenadas fuera de pantalla) y APK debug compilada en local (`assembleDebug` OK).
 
 
+## ✨ Hito v1.2.1 (build 128 · 2026-12-12) — Motor Universal Anti-Colisión de Etiquetas (Explorar) + Zoom-Pop al Acertar (Jugar)
+- **Cero superposición de nombres en Modo Explorar (`SpainMapView.java`):** actualizado `drawNonOverlappingLabel()` con tamaño de fuente adaptativo al nivel de zoom (`userScale`) y descarte estricto de etiquetas que choquen con otra caja ya dibujada (en países, provincias, CCAA, comarcas, ríos, cordilleras y costas), manteniendo siempre el puntito visible y haciendo brotar los nombres al acercar con pellizco.
+- **Animación *zoom-pop* no bloqueante en Modo Jugar (`SpainMapView.java`):** al acertar un territorio, su nombre hace un *zoom-pop* ascendente de `1,05 s` con desvanecimiento suave y el territorio queda resuelto en gris/blanco y negro limpio sin etiqueta fija encima.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
