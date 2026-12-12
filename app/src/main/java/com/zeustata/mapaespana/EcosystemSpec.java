@@ -294,7 +294,7 @@ public final class EcosystemSpec {
                 dir + "neighbors.json",
                 Arrays.asList(
                         new TopicDef(0, "Continentes", dir + "continents.json", "poly"),
-                        new TopicDef(4, "Océanos", dir + "oceans.json", "coast")
+                        new TopicDef(4, "Océanos", dir + "coasts.json", "coast")
                 )
         );
     }

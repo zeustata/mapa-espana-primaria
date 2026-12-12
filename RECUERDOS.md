@@ -693,6 +693,10 @@
 - **5 Océanos delimitados (`oceans.json`, `SpainMapView.java`):** cada océano (*Pacífico, Atlántico, Índico, Glacial Ártico y Glacial Antártico*) se dibuja como una zona marítima separada con bordes discontinuos blancos suaves, tonos azules diferenciados detrás de los continentes y nombre visible en Modo Explorar.
 
 
+## 🌊 Hito v1.6.3 (build 142 · 2026-12-12) — Fix Carga de los 5 Océanos (`oceans.json` → `coasts.json`)
+- **Activación real de la capa Océanos (`assets/worlds/world_continents/coasts.json`, `EcosystemSpec.java`):** renombrado `oceans.json` a `coasts.json` dentro de la carpeta aislada `world_continents/` para que `MainActivity` (`mode == 4`) cargue los 5 océanos separados y tocables sin afectar a ningún otro mundo.
+
+
 ## 📌 Plan Maestro Oficial hacia v1.0 (3.º Primaria – 3.º ESO · PEGI 3 · 100 % Offline)
 - **Regla pedagógica universal:** cada ecosistema (19 CCAA + España + Europa + Mapamundi) tiene un tamaño equilibrado y estudiable (~45 a 75 elementos clave por CCAA) repartido en los 3 niveles escolares (*Básico 3.º–4.º Primaria · Normal 5.º–6.º Primaria · Experto 1.º–3.º ESO*).
 - **Ecosistema flexible por CCAA (`⭐ Mi Comunidad`):**
