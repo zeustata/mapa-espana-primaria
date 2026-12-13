@@ -760,3 +760,15 @@
 - **Ajuste fino v2.3.0 (2026-12-13):**
   - **Nubes orgánicas (`SpainMapView.java`):** sustituidos los círculos superpuestos por 3 siluetas irregulares en un único `Path` con curvas Bézier (`buildCloudPath`) para transparencia uniforme sin cortes internos.
   - **Modal «Reglas y Puntuaciones» (`activity_main.xml`):** ensanchado de `450dp` a `520dp` y compactado verticalmente (`paddingVertical="10dp"`, `minHeight="0dp"` en `CheckBox`, botón `36dp`) para que el botón **«¡Entendido, a jugar!»** quepa entero en móviles en horizontal sin cortes.
+
+
+## Hito v2.4.0 (build 154 · 2026-12-13) — Mascota Interactiva Globi, Mapa Mágico Vivo y Corrección Geográfica de Mares en CCAA
+- **Mascota interactiva *Globi* (`SpainMapView.java`):** globo terráqueo animado en la esquina superior derecha del mapa que respira y parpadea en reposo, salta con ojos felices y estrellitas al acertar, se sorprende al fallar y celebra en rachas.
+- **Feedback táctil y atmósfera viva (`SpainMapView.java`, `MainActivity.java`):**
+  - Halo dorado expansivo + rebote elástico en `tvScore` al acertar, micro-sacudida (*shake*) de 220 ms en el mapa al fallar y fuegos artificiales/confeti desde las esquinas en rachas (`x3`, `x5`, `x8`, `x12`).
+  - Brillo mágico diagonal suave cada 9 s (`drawMapShimmer`) y 8 chispitas radiales al tocar cualquier territorio.
+  - Delfín saltando con espuma, bandada de gaviotas, globo aerostático translúcido y avioneta exploradora cada 28 s.
+- **Corrección geográfica de mares en CCAA (`SpainMapView.java`, `MainActivity.java`):**
+  - **`SEA_NORTH_ONLY` (Asturias, Cantabria y País Vasco):** eliminado el mar falso al sur mediante fondo continental bajo los vecinos (`y >= 450`) y restringidos veleros, delfín y destellos estrictamente al Mar Cantábrico (norte).
+  - **`SEA_NONE` (7 CCAA interiores sin costa: Aragón, Castilla y León, Castilla-La Mancha, Extremadura, Madrid, Navarra y La Rioja):** fondo terrestre limpio sin olas, barcos ni delfines.
+- **Entrega:** `MapaEspana_Primaria_v2.4.0.apk` compilado, enviado a Telegram y subido a GitHub.

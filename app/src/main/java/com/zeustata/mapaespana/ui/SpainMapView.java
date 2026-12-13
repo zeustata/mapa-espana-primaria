@@ -91,6 +91,19 @@ public class SpainMapView extends View {
     private final Paint ambientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientSailPath = new Path();
     private final Path ambientCloudPath = new Path();
+    public static final int SEA_ALL = 0;
+    public static final int SEA_NORTH_ONLY = 1;
+    public static final int SEA_NONE = 2;
+    private int seaMode = SEA_ALL;
+    private final Path ambientPlanePath = new Path();
+    private long wrongShakeStartMs = 0L;
+    private long correctGlowStartMs = 0L;
+    // Mascota interactiva ("Globi")
+    private int mascotMood = 0; // 0=idle, 1=happy, 2=oops, 3=celebrate
+    private long mascotMoodUntilMs = 0L;
+    // Fuegos artificiales / confeti en rachas y final de partida
+    private final float[][] fireworks = new float[36][7]; // x, y, vx, vy, color, size, life
+    private boolean fireworksActive = false;
     private final Paint floatTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint floatTextShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float tapRippleX = -1f;
@@ -927,13 +940,36 @@ public class SpainMapView extends View {
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
 
-        // Fondo mar con degradado oceánico cacheado (cero GC por frame)
-        if (seaShader != null) {
-            seaPaint.setShader(seaShader);
-        } else {
-            seaPaint.setColor(Color.parseColor("#93D5F8"));
+        // Micro-sacudida táctil (220 ms) al fallar una respuesta
+        boolean shaking = false;
+        if (wrongShakeStartMs > 0L) {
+            long shElapsed = System.currentTimeMillis() - wrongShakeStartMs;
+            if (shElapsed < 220L) {
+                float p = shElapsed / 220f;
+                float dp = getResources().getDisplayMetrics().density;
+                float dx = (float) Math.sin(p * Math.PI * 5.0) * (1f - p) * 6.5f * dp;
+                canvas.save();
+                canvas.translate(dx, 0f);
+                shaking = true;
+                postInvalidateOnAnimation();
+            } else {
+                wrongShakeStartMs = 0L;
+            }
         }
-        canvas.drawRect(0f, 0f, w, h, seaPaint);
+
+        // Fondo oceánico o tierra interior (cero mar en CCAA sin costa)
+        if (seaMode == SEA_NONE) {
+            seaPaint.setShader(null);
+            seaPaint.setColor(Color.parseColor("#DCE4EE"));
+            canvas.drawRect(0f, 0f, w, h, seaPaint);
+        } else {
+            if (seaShader != null) {
+                seaPaint.setShader(seaShader);
+            } else {
+                seaPaint.setColor(Color.parseColor("#93D5F8"));
+            }
+            canvas.drawRect(0f, 0f, w, h, seaPaint);
+        }
 
         // Cuadrícula sutil de atlas (meridianos y paralelos)
         float step = Math.max(48f, Math.min(w, h) / 7f);
@@ -944,11 +980,13 @@ public class SpainMapView extends View {
             canvas.drawLine(0f, gy, w, gy, gridPaint);
         }
 
-        // Olas lentas y sutiles en el mar (Atlas vivo)
-        drawAnimatedSeaWaves(canvas, w, h);
+        if (seaMode != SEA_NONE) {
+            // Olas lentas y sutiles en el mar (Atlas vivo)
+            drawAnimatedSeaWaves(canvas, w, h);
 
-        // Capa oceánica ambiental: destellos de sol y veleros (siempre bajo la tierra)
-        drawAmbientSea(canvas, w, h);
+            // Capa oceánica ambiental: destellos de sol y veleros (siempre bajo la tierra)
+            drawAmbientSea(canvas, w, h);
+        }
 
         float pad = 8f;
         float usableW = Math.max(200f, w - rightInsetPx);
@@ -973,6 +1011,11 @@ public class SpainMapView extends View {
 
         canvas.save();
         canvas.concat(viewMatrix);
+
+        // En CCAA cantábricas (Asturias, Cantabria, País Vasco), al sur solo hay tierra (nunca mar)
+        if (seaMode == SEA_NORTH_ONLY) {
+            canvas.drawRect(-600f, 450f, 2000f, 1800f, africaFillPaint);
+        }
 
         // Países vecinos con cartografía real (Portugal, Francia, Andorra, Marruecos y Argelia)
         for (int i = 0; i < neighborPaths.size(); i++) {
@@ -1694,12 +1737,227 @@ public class SpainMapView extends View {
 
         // Capa atmosférica ambiental: nubes suaves cruzando por encima del mapa
         drawAmbientClouds(canvas, getWidth(), getHeight());
+        // Brillo mágico diagonal suave sobre el mapa (efecto "carta viva" cada 9 s)
+        drawMapShimmer(canvas, getWidth(), getHeight());
         // Rosa de los Vientos fija en la esquina superior izquierda
         drawCompassRose(canvas, 44f, 46f, 20f);
         // Onda expansiva táctil (ripple) al tocar el mapa
         drawTapRipple(canvas);
+        // Halo dorado expansivo al acertar
+        drawCorrectGlow(canvas);
+        // Fuegos artificiales / confeti en rachas y final de partida
+        drawFireworks(canvas);
+        // Mascota interactiva ("Globi") en la esquina superior derecha del mapa
+        drawMascot(canvas, getWidth(), getHeight());
         // Texto flotante arcade (+1 ⭐ / 🔥 x3 / ✕)
         drawFloatingScore(canvas);
+        if (shaking) {
+            canvas.restore();
+        }
+    }
+
+    public void setSeaMode(int mode) {
+        this.seaMode = mode;
+        invalidate();
+    }
+
+    public void triggerWrongShake() {
+        this.wrongShakeStartMs = System.currentTimeMillis();
+        this.mascotMood = 2;
+        this.mascotMoodUntilMs = System.currentTimeMillis() + 900L;
+        postInvalidateOnAnimation();
+    }
+
+    public void triggerCorrectGlow() {
+        this.correctGlowStartMs = System.currentTimeMillis();
+        this.mascotMood = 1;
+        this.mascotMoodUntilMs = System.currentTimeMillis() + 1100L;
+        postInvalidateOnAnimation();
+    }
+
+    public void triggerFireworks() {
+        int w = getWidth();
+        int h = getHeight();
+        if (w <= 0 || h <= 0) return;
+        float dp = getResources().getDisplayMetrics().density;
+        int[] palette = {
+                Color.parseColor("#FACC15"), Color.parseColor("#38BDF8"),
+                Color.parseColor("#4ADE80"), Color.parseColor("#F472B6"),
+                Color.parseColor("#FB923C"), Color.parseColor("#FFFFFF")
+        };
+        for (int i = 0; i < fireworks.length; i++) {
+            boolean leftCorner = (i % 2 == 0);
+            fireworks[i][0] = leftCorner ? 20f * dp : w - 20f * dp;
+            fireworks[i][1] = h - 18f * dp;
+            double angle = leftCorner
+                    ? Math.toRadians(-25 - Math.random() * 55)
+                    : Math.toRadians(-100 - Math.random() * 55);
+            float speed = (float) ((9.5 + Math.random() * 9.0) * dp);
+            fireworks[i][2] = (float) (Math.cos(angle) * speed);
+            fireworks[i][3] = (float) (Math.sin(angle) * speed);
+            fireworks[i][4] = palette[i % palette.length];
+            fireworks[i][5] = (float) ((3.0 + Math.random() * 3.5) * dp);
+            fireworks[i][6] = 1.0f;
+        }
+        fireworksActive = true;
+        mascotMood = 3;
+        mascotMoodUntilMs = System.currentTimeMillis() + 1600L;
+        postInvalidateOnAnimation();
+    }
+
+    private void drawFireworks(Canvas canvas) {
+        if (!fireworksActive) return;
+        float dp = getResources().getDisplayMetrics().density;
+        boolean anyAlive = false;
+        ambientPaint.setStyle(Paint.Style.FILL);
+        for (float[] fw : fireworks) {
+            if (fw[6] <= 0f) continue;
+            anyAlive = true;
+            fw[0] += fw[2];
+            fw[1] += fw[3];
+            fw[3] += 0.38f * dp; // gravedad
+            fw[2] *= 0.985f;
+            fw[6] -= 0.018f;
+            int a = Math.max(0, Math.min(255, (int) (fw[6] * 255)));
+            int c = (int) fw[4];
+            ambientPaint.setColor(Color.argb(a, Color.red(c), Color.green(c), Color.blue(c)));
+            canvas.drawCircle(fw[0], fw[1], fw[5] * (0.4f + 0.6f * fw[6]), ambientPaint);
+        }
+        if (anyAlive) {
+            postInvalidateOnAnimation();
+        } else {
+            fireworksActive = false;
+        }
+    }
+
+    private void drawMascot(Canvas canvas, int w, int h) {
+        if (w <= 0 || h <= 0) return;
+        float dp = getResources().getDisplayMetrics().density;
+        long now = System.currentTimeMillis();
+        if (mascotMood != 0 && now > mascotMoodUntilMs) {
+            mascotMood = 0;
+        }
+        float t = (now % 60000L) / 1000f;
+        float usableW = Math.max(200f, w - rightInsetPx);
+        float cx = usableW - 34f * dp;
+        float baseY = 34f * dp;
+        float bob = (float) Math.sin(t * 2.8) * 2.5f * dp;
+        float jump = 0f;
+        float shake = 0f;
+        float scale = 1f + (float) Math.sin(t * 2.8) * 0.03f;
+
+        if (mascotMood == 1 || mascotMood == 3) {
+            float jp = Math.abs((float) Math.sin(t * (mascotMood == 3 ? 12.0 : 9.0)));
+            jump = -jp * (mascotMood == 3 ? 11f : 7.5f) * dp;
+            scale = 1.06f + jp * 0.08f;
+        } else if (mascotMood == 2) {
+            shake = (float) Math.sin(t * 36.0) * 3.5f * dp;
+        }
+
+        float cy = baseY + bob + jump;
+        float r = 17.5f * dp;
+
+        canvas.save();
+        canvas.translate(cx + shake, cy);
+        canvas.scale(scale, scale);
+
+        // Sombra suave debajo
+        ambientPaint.setStyle(Paint.Style.FILL);
+        ambientPaint.setColor(Color.argb(55, 15, 23, 42));
+        canvas.drawOval(-r * 0.75f, r * 0.85f, r * 0.75f, r * 1.15f, ambientPaint);
+
+        // Cuerpo globo terráqueo azul brillante
+        ambientPaint.setColor(Color.parseColor("#0EA5E9"));
+        canvas.drawCircle(0f, 0f, r, ambientPaint);
+
+        // Continentes verdes estilizados
+        ambientPaint.setColor(Color.parseColor("#4ADE80"));
+        canvas.drawOval(-r * 0.72f, -r * 0.55f, -r * 0.10f, r * 0.05f, ambientPaint);
+        canvas.drawOval(r * 0.15f, -r * 0.35f, r * 0.76f, r * 0.35f, ambientPaint);
+        canvas.drawOval(-r * 0.35f, r * 0.25f, r * 0.15f, r * 0.72f, ambientPaint);
+
+        // Borde blanco cristal
+        ambientPaint.setStyle(Paint.Style.STROKE);
+        ambientPaint.setStrokeWidth(1.8f * dp);
+        ambientPaint.setColor(Color.argb(230, 255, 255, 255));
+        canvas.drawCircle(0f, 0f, r, ambientPaint);
+
+        // Ojos (parpadeo natural cada ~3.5 s en idle)
+        boolean blinking = (mascotMood == 0) && ((now % 3600L) > 3440L);
+        float eyeY = -2.2f * dp;
+        float eyeX = 5.2f * dp;
+        if (mascotMood == 1 || mascotMood == 3) {
+            // Ojos felices en arco (^ ^)
+            ambientPaint.setStyle(Paint.Style.STROKE);
+            ambientPaint.setStrokeWidth(2.0f * dp);
+            ambientPaint.setColor(Color.parseColor("#0F172A"));
+            canvas.drawArc(-eyeX - 3f * dp, eyeY - 2f * dp, -eyeX + 3f * dp, eyeY + 4f * dp, 180f, 180f, false, ambientPaint);
+            canvas.drawArc(eyeX - 3f * dp, eyeY - 2f * dp, eyeX + 3f * dp, eyeY + 4f * dp, 180f, 180f, false, ambientPaint);
+        } else if (blinking) {
+            ambientPaint.setStyle(Paint.Style.STROKE);
+            ambientPaint.setStrokeWidth(1.8f * dp);
+            ambientPaint.setColor(Color.parseColor("#0F172A"));
+            canvas.drawLine(-eyeX - 2.5f * dp, eyeY, -eyeX + 2.5f * dp, eyeY, ambientPaint);
+            canvas.drawLine(eyeX - 2.5f * dp, eyeY, eyeX + 2.5f * dp, eyeY, ambientPaint);
+        } else {
+            float er = (mascotMood == 2 ? 3.2f : 2.5f) * dp;
+            ambientPaint.setStyle(Paint.Style.FILL);
+            ambientPaint.setColor(Color.WHITE);
+            canvas.drawCircle(-eyeX, eyeY, er + 1.0f * dp, ambientPaint);
+            canvas.drawCircle(eyeX, eyeY, er + 1.0f * dp, ambientPaint);
+            ambientPaint.setColor(Color.parseColor("#0F172A"));
+            canvas.drawCircle(-eyeX, eyeY, er * 0.72f, ambientPaint);
+            canvas.drawCircle(eyeX, eyeY, er * 0.72f, ambientPaint);
+            ambientPaint.setColor(Color.WHITE);
+            canvas.drawCircle(-eyeX - 0.8f * dp, eyeY - 0.8f * dp, 0.9f * dp, ambientPaint);
+            canvas.drawCircle(eyeX - 0.8f * dp, eyeY - 0.8f * dp, 0.9f * dp, ambientPaint);
+        }
+
+        // Boca expresiva
+        ambientPaint.setStyle(Paint.Style.STROKE);
+        ambientPaint.setStrokeWidth(1.8f * dp);
+        ambientPaint.setColor(Color.parseColor("#0F172A"));
+        if (mascotMood == 2) {
+            canvas.drawCircle(0f, 5.5f * dp, 2.5f * dp, ambientPaint);
+        } else {
+            canvas.drawArc(-4.5f * dp, 1.5f * dp, 4.5f * dp, 8.5f * dp, 15f, 150f, false, ambientPaint);
+        }
+
+        // Estrellita dorada arriba si celebra
+        if (mascotMood == 1 || mascotMood == 3) {
+            ambientPaint.setStyle(Paint.Style.FILL);
+            ambientPaint.setColor(Color.parseColor("#FACC15"));
+            canvas.drawCircle(r * 0.85f, -r * 0.85f, 3.2f * dp, ambientPaint);
+            canvas.drawCircle(-r * 0.85f, -r * 0.75f, 2.4f * dp, ambientPaint);
+        }
+
+        canvas.restore();
+    }
+
+    private void drawCorrectGlow(Canvas canvas) {
+        if (correctGlowStartMs <= 0L || tapRippleX < 0f || tapRippleY < 0f) return;
+        long elapsed = System.currentTimeMillis() - correctGlowStartMs;
+        final long duration = 520L;
+        if (elapsed >= duration) {
+            correctGlowStartMs = 0L;
+            return;
+        }
+        float p = elapsed / (float) duration;
+        float ease = 1f - (1f - p) * (1f - p);
+        float dp = getResources().getDisplayMetrics().density;
+        float r1 = (12f + ease * 46f) * dp;
+        float r2 = (6f + ease * 30f) * dp;
+        int alpha = (int) ((1f - p) * 210);
+
+        ambientPaint.setStyle(Paint.Style.STROKE);
+        ambientPaint.setStrokeWidth((3.2f - p * 2.0f) * dp);
+        ambientPaint.setColor(Color.argb(alpha, 250, 204, 21));
+        canvas.drawCircle(tapRippleX, tapRippleY, r1, ambientPaint);
+
+        ambientPaint.setStrokeWidth((2.0f - p * 1.2f) * dp);
+        ambientPaint.setColor(Color.argb((int) (alpha * 0.75f), 255, 255, 255));
+        canvas.drawCircle(tapRippleX, tapRippleY, r2, ambientPaint);
+        postInvalidateOnAnimation();
     }
 
     public void spawnFloatingScore(String text, int color) {
@@ -1728,6 +1986,7 @@ public class SpainMapView extends View {
                 {0.66f, 0.56f, 1.1f}, {0.34f, 0.12f, 2.9f}, {0.52f, 0.14f, 0.5f}
         };
         for (float[] sp : sparkles) {
+            if (seaMode == SEA_NORTH_ONLY && sp[1] > 0.24f) continue;
             float pulse = (float) Math.pow(Math.max(0.0, Math.sin(tSec * 2.1 + sp[2])), 4.0);
             if (pulse < 0.05f) continue;
             float sx = sp[0] * w;
@@ -1739,7 +1998,9 @@ public class SpainMapView extends View {
         }
 
         // 2. Veleros navegando estrictamente en el mar con estela blanca
-        float[][] boats = {
+        float[][] boats = (seaMode == SEA_NORTH_ONLY)
+                ? new float[][]{{0.18f, 0.13f, 0.008f, 1f}, {0.62f, 0.16f, -0.007f, -1f}}
+                : new float[][]{
                 {0.06f, 0.28f, 0.008f, 1f},   // Atlántico Norte
                 {0.68f, 0.64f, -0.007f, -1f}, // Mediterráneo
                 {0.22f, 0.82f, 0.006f, 1f}    // Sur / Atlántico
@@ -1790,6 +2051,48 @@ public class SpainMapView extends View {
             ambientSailPath.close();
             canvas.drawPath(ambientSailPath, ambientPaint);
         }
+
+        // 3. Delfín saltando en arco con espuma blanca (cada 6.5 s, siempre bajo la tierra)
+        final long dolphinCycle = 6500L;
+        final long dolphinJump = 1800L;
+        long dPhase = now % dolphinCycle;
+        if (dPhase < dolphinJump) {
+            float p = dPhase / (float) dolphinJump;
+            boolean atlantic = ((now / dolphinCycle) % 2L) == 0L;
+            float baseX = (seaMode == SEA_NORTH_ONLY)
+                    ? (atlantic ? 0.28f : 0.66f) * w
+                    : (atlantic ? 0.14f : 0.70f) * w;
+            float baseY = (seaMode == SEA_NORTH_ONLY)
+                    ? 0.15f * h
+                    : (atlantic ? 0.56f : 0.74f) * h;
+            float dir = atlantic ? 1f : -1f;
+            float dx = baseX + dir * (p - 0.5f) * 44f * dp;
+            float dy = baseY - (float) Math.sin(p * Math.PI) * 20f * dp;
+            float rot = dir * (p - 0.5f) * 90f;
+
+            canvas.save();
+            canvas.translate(dx, dy);
+            canvas.rotate(rot);
+            ambientPaint.setStyle(Paint.Style.FILL);
+            ambientPaint.setColor(Color.argb(220, 30, 64, 175));
+            canvas.drawOval(-10f * dp, -3.5f * dp, 10f * dp, 3.5f * dp, ambientPaint);
+            // Aleta dorsal
+            ambientSailPath.reset();
+            ambientSailPath.moveTo(-1f * dp, -3f * dp);
+            ambientSailPath.lineTo(-4f * dp, -8f * dp);
+            ambientSailPath.lineTo(3f * dp, -3f * dp);
+            ambientSailPath.close();
+            canvas.drawPath(ambientSailPath, ambientPaint);
+            canvas.restore();
+
+            // Espuma al entrar o salir del agua
+            if (p < 0.25f || p > 0.75f) {
+                float sp = p < 0.25f ? (p / 0.25f) : ((1f - p) / 0.25f);
+                ambientPaint.setColor(Color.argb((int) (sp * 190), 255, 255, 255));
+                canvas.drawCircle(dx - 5f * dp, baseY, 2.2f * dp, ambientPaint);
+                canvas.drawCircle(dx + 5f * dp, baseY - 2f * dp, 2.5f * dp, ambientPaint);
+            }
+        }
     }
 
     private void drawAmbientClouds(Canvas canvas, int w, int h) {
@@ -1825,6 +2128,145 @@ public class SpainMapView extends View {
             ambientPaint.setColor(Color.argb(92, 255, 255, 255));
             canvas.drawPath(ambientCloudPath, ambientPaint);
         }
+
+        // Globo aerostático colorido flotando suavemente por el lateral izquierdo
+        drawHotAirBalloon(canvas, w, h, dp, tSec);
+
+        // Bandada de 3 gaviotas batiendo alas
+        drawSeagulls(canvas, w, h, dp, tSec);
+
+        // Avioneta de explorador (cruza ~6.5 s cada 13 s)
+        drawExplorerPlane(canvas, w, h, dp, now);
+    }
+
+    private void drawHotAirBalloon(Canvas canvas, int w, int h, float dp, float tSec) {
+        float bx = (((0.08f + tSec * 0.0045f) % 1.16f) - 0.08f) * w;
+        float by = h * 0.42f + (float) Math.sin(tSec * 1.1) * 14f * dp;
+        float r = 11.5f * dp;
+
+        // Cuerdas y cesta (semitransparentes para no competir con las etiquetas)
+        ambientPaint.setStyle(Paint.Style.STROKE);
+        ambientPaint.setStrokeWidth(1.0f * dp);
+        ambientPaint.setColor(Color.argb(110, 100, 116, 139));
+        canvas.drawLine(bx - 3.5f * dp, by + r * 0.85f, bx - 2.5f * dp, by + r + 5f * dp, ambientPaint);
+        canvas.drawLine(bx + 3.5f * dp, by + r * 0.85f, bx + 2.5f * dp, by + r + 5f * dp, ambientPaint);
+
+        ambientPaint.setStyle(Paint.Style.FILL);
+        ambientPaint.setColor(Color.argb(135, 146, 64, 14));
+        canvas.drawRoundRect(bx - 4f * dp, by + r + 4.5f * dp, bx + 4f * dp, by + r + 9.5f * dp, 1.5f * dp, 1.5f * dp, ambientPaint);
+
+        // Globo principal rojo coral + franjas suaves translúcidas
+        ambientPaint.setColor(Color.argb(128, 239, 68, 68));
+        canvas.drawCircle(bx, by, r, ambientPaint);
+        ambientPaint.setColor(Color.argb(132, 250, 204, 21));
+        canvas.drawOval(bx - r * 0.45f, by - r * 0.98f, bx + r * 0.45f, by + r * 0.98f, ambientPaint);
+        ambientPaint.setColor(Color.argb(115, 56, 189, 248));
+        canvas.drawOval(bx - r * 0.16f, by - r * 0.98f, bx + r * 0.16f, by + r * 0.98f, ambientPaint);
+    }
+
+    private void drawMapShimmer(Canvas canvas, int w, int h) {
+        if (w <= 0 || h <= 0) return;
+        long now = System.currentTimeMillis();
+        final long cycleMs = 9000L;
+        final long sweepMs = 1500L;
+        long phase = now % cycleMs;
+        if (phase > sweepMs) return;
+
+        float p = phase / (float) sweepMs;
+        float usableW = Math.max(200f, w - rightInsetPx);
+        float bandW = usableW * 0.16f;
+        float x = -bandW + (usableW + bandW * 2.5f) * p;
+        int alpha = (int) (Math.sin(p * Math.PI) * 30f);
+
+        ambientPaint.setStyle(Paint.Style.FILL);
+        ambientPaint.setColor(Color.argb(alpha, 255, 255, 255));
+        ambientSailPath.reset();
+        ambientSailPath.moveTo(x, 0f);
+        ambientSailPath.lineTo(x + bandW, 0f);
+        ambientSailPath.lineTo(x + bandW - h * 0.35f, h);
+        ambientSailPath.lineTo(x - h * 0.35f, h);
+        ambientSailPath.close();
+        canvas.drawPath(ambientSailPath, ambientPaint);
+    }
+
+    private void drawSeagulls(Canvas canvas, int w, int h, float dp, float tSec) {
+        float baseX = (((0.65f - tSec * 0.018f) % 1.24f + 1.24f) % 1.24f - 0.12f) * w;
+        float baseY = h * 0.22f + (float) Math.sin(tSec * 1.4) * 8f * dp;
+        float[][] offsets = {{0f, 0f, 0f}, {16f, -9f, 1.1f}, {20f, 10f, 2.2f}};
+
+        ambientPaint.setStyle(Paint.Style.STROKE);
+        ambientPaint.setStrokeWidth(1.6f * dp);
+        ambientPaint.setStrokeCap(Paint.Cap.ROUND);
+        ambientPaint.setColor(Color.argb(210, 255, 255, 255));
+        for (float[] o : offsets) {
+            float gx = baseX + o[0] * dp;
+            float gy = baseY + o[1] * dp;
+            float flap = (float) Math.sin(tSec * 7.5 + o[2]) * 4.5f * dp;
+            ambientSailPath.reset();
+            ambientSailPath.moveTo(gx - 7f * dp, gy + flap);
+            ambientSailPath.quadTo(gx - 3.5f * dp, gy - 4f * dp, gx, gy);
+            ambientSailPath.quadTo(gx + 3.5f * dp, gy - 4f * dp, gx + 7f * dp, gy + flap);
+            canvas.drawPath(ambientSailPath, ambientPaint);
+        }
+    }
+
+    private void drawExplorerPlane(Canvas canvas, int w, int h, float dp, long now) {
+        final long cycleMs = 28000L;
+        final long flightMs = 6800L;
+        long phase = now % cycleMs;
+        if (phase > flightMs) return;
+
+        float p = phase / (float) flightMs;
+        boolean leftToRight = ((now / cycleMs) % 2L) == 0L;
+        float startX = leftToRight ? -36f * dp : w + 36f * dp;
+        float endX = leftToRight ? w + 36f * dp : -36f * dp;
+        float startY = leftToRight ? h * 0.78f : h * 0.24f;
+        float endY = leftToRight ? h * 0.18f : h * 0.72f;
+
+        float px = startX + (endX - startX) * p;
+        float py = startY + (endY - startY) * p + (float) Math.sin(p * Math.PI * 3.0) * 6f * dp;
+        float angleDeg = (float) Math.toDegrees(Math.atan2(endY - startY, endX - startX));
+
+        // Estela punteada blanca suave detrás de la avioneta
+        ambientPaint.setStyle(Paint.Style.FILL);
+        for (int i = 1; i <= 7; i++) {
+            float tp = p - i * 0.016f;
+            if (tp < 0f) break;
+            float tx = startX + (endX - startX) * tp;
+            float ty = startY + (endY - startY) * tp + (float) Math.sin(tp * Math.PI * 3.0) * 6f * dp;
+            int a = (int) ((1f - i / 8f) * 145);
+            ambientPaint.setColor(Color.argb(a, 255, 255, 255));
+            canvas.drawCircle(tx, ty, (2.2f - i * 0.18f) * dp, ambientPaint);
+        }
+
+        // Avioneta orientada en la dirección de vuelo
+        canvas.save();
+        canvas.translate(px, py);
+        canvas.rotate(angleDeg);
+
+        // Sombra ligera
+        ambientPaint.setColor(Color.argb(45, 15, 23, 42));
+        canvas.drawOval(-7f * dp, 2f * dp, 7f * dp, 5.5f * dp, ambientPaint);
+
+        // Alas principales (rojo coral explorador)
+        ambientPaint.setColor(Color.argb(235, 239, 68, 68));
+        canvas.drawRoundRect(-2.5f * dp, -11.5f * dp, 3.5f * dp, 11.5f * dp, 2f * dp, 2f * dp, ambientPaint);
+
+        // Fuselaje blanco
+        ambientPaint.setColor(Color.argb(245, 255, 255, 255));
+        ambientPlanePath.reset();
+        ambientPlanePath.moveTo(10f * dp, 0f);
+        ambientPlanePath.lineTo(-8f * dp, -2.6f * dp);
+        ambientPlanePath.lineTo(-10f * dp, 0f);
+        ambientPlanePath.lineTo(-8f * dp, 2.6f * dp);
+        ambientPlanePath.close();
+        canvas.drawPath(ambientPlanePath, ambientPaint);
+
+        // Cola trasera roja
+        ambientPaint.setColor(Color.argb(235, 239, 68, 68));
+        canvas.drawRoundRect(-10f * dp, -4.5f * dp, -7f * dp, 4.5f * dp, 1.2f * dp, 1.2f * dp, ambientPaint);
+
+        canvas.restore();
     }
 
     private void buildCloudPath(Path p, float x, float y, float s, int variant) {
@@ -1920,6 +2362,20 @@ public class SpainMapView extends View {
         tapRipplePaint.setStrokeWidth(2.2f);
         tapRipplePaint.setColor(Color.argb(alphaInner, 250, 204, 21));
         canvas.drawCircle(tapRippleX, tapRippleY, 6f + ease * 34f, tapRipplePaint);
+
+        // Chispitas mágicas radiales al tocar cualquier territorio
+        float dp = getResources().getDisplayMetrics().density;
+        tapRipplePaint.setStyle(Paint.Style.FILL);
+        int[] sparkColors = {0xFFFACC15, 0xFF38BDF8, 0xFF4ADE80, 0xFFF472B6};
+        for (int i = 0; i < 8; i++) {
+            double ang = i * (Math.PI / 4.0) + 0.35;
+            float dist = (10f + ease * 30f) * dp;
+            float sx = tapRippleX + (float) (Math.cos(ang) * dist);
+            float sy = tapRippleY + (float) (Math.sin(ang) * dist);
+            int c = sparkColors[i % sparkColors.length];
+            tapRipplePaint.setColor(Color.argb(alphaOuter, Color.red(c), Color.green(c), Color.blue(c)));
+            canvas.drawCircle(sx, sy, (2.6f * (1f - p * 0.6f)) * dp, tapRipplePaint);
+        }
         postInvalidateOnAnimation();
     }
 

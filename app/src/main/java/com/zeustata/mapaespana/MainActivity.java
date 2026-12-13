@@ -639,10 +639,20 @@ public class MainActivity extends AppCompatActivity {
             boolean isCantabrian = "asturias".equals(activeWorldId)
                     || "cantabria".equals(activeWorldId)
                     || "pais_vasco".equals(activeWorldId);
+            boolean isLandlocked = "aragon".equals(activeWorldId)
+                    || "castilla_leon".equals(activeWorldId)
+                    || "castilla_mancha".equals(activeWorldId)
+                    || "extremadura".equals(activeWorldId)
+                    || "madrid".equals(activeWorldId)
+                    || "navarra".equals(activeWorldId)
+                    || "rioja".equals(activeWorldId);
+            mapView.setSeaMode(isCantabrian ? SpainMapView.SEA_NORTH_ONLY
+                    : (isLandlocked ? SpainMapView.SEA_NONE : SpainMapView.SEA_ALL));
             mapView.setCustomTopSeaLabel(isCantabrian ? "MAR CANTÁBRICO" : null);
             mapView.setNeighbors(SpainMapData.loadFromAsset(this, spec.neighborsAsset));
         } else {
             mapView.setSpainDecorations(true);
+            mapView.setSeaMode(SpainMapView.SEA_ALL);
             mapView.setCustomTopSeaLabel(null);
             mapView.setNeighbors(SpainMapData.loadNeighbors(this));
         }
@@ -1578,9 +1588,18 @@ public class MainActivity extends AppCompatActivity {
             weightedScore += jokerUsedThisQuestion ? 0.5 : 1.0;
             streak++;
             soundEffects.playCorrect(streak);
+            mapView.triggerCorrectGlow();
             mapView.spawnFloatingScore(streak >= 2 ? "🔥 x" + streak : "+1 ⭐", Color.parseColor("#FACC15"));
+            if (tvScore != null) {
+                tvScore.animate().cancel();
+                tvScore.setScaleX(1.26f);
+                tvScore.setScaleY(1.26f);
+                tvScore.animate().scaleX(1f).scaleY(1f).setDuration(260L)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f)).start();
+            }
             mapView.markSolved(tapped.id);
             if (streak == 3 || streak == 5 || streak == 8 || streak == 12) {
+                mapView.triggerFireworks();
                 int[] streakClips = {
                         R.raw.voice_streak_1, R.raw.voice_streak_2, R.raw.voice_streak_3,
                         R.raw.voice_streak_4, R.raw.voice_streak_5, R.raw.voice_streak_6,
@@ -1601,6 +1620,7 @@ public class MainActivity extends AppCompatActivity {
                 missedItems.add(currentTarget);
             }
             soundEffects.playWrong();
+            mapView.triggerWrongShake();
             mapView.spawnFloatingScore("✕", Color.parseColor("#F87171"));
             if (tvPromptMain != null) {
                 android.animation.ObjectAnimator.ofFloat(tvPromptMain, "translationX", 0f, -14f, 14f, -10f, 10f, -4f, 0f)
