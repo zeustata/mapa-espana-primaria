@@ -783,3 +783,8 @@
   - Mantenido el recorte `866 × 662` exclusivamente para el mapa de **España** (`spainDecorations == true`).
   - Activado el encuadre completo **`1000 × 760`** para **Europa, Mundo, Continentes y CCAA**, asegurando que todos los países e islas (como **Chipre** en Europa, `y = 703,4`) se vean enteros sin necesidad de hacer zoom.
 - **Entrega:** `MapaEspana_Primaria_v2.4.1.apk` compilado, enviado a Telegram y subido a GitHub.
+
+- **Preparación Google Play Store (2026-12-13):**
+  - Creada Política de Privacidad PEGI 3 / Familias (`privacy.html`).
+  - Generado keystore de release fuera del repositorio (`C:\Users\NUC\Downloads\IA\Keystores\lodegeoquest-release.jks`) y configurada firma release en `app/build.gradle` mediante `keystore.properties` (ignorado en `.gitignore`).
+  - Compilado App Bundle firmado `play_store_assets/LodeGeoQuest_v2.4.1_release.aab` (`37,12 MB`) junto con 4 capturas limpias de tablet y gráfico de funciones `1024 × 500`.
