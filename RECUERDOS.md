@@ -746,3 +746,14 @@
   - **Europa:** Países y Capitales (3 niveles), Ríos, Cordilleras y Picos, Mares/Penínsulas/Cabos/Islas + **🎓 Examen Final de Europa** + **Ranking Europeo** (`eu_*`).
   - **Mapamundi:** Continentes y Océanos, Grandes Países y Capitales (América, África, Asia, Oceanía), Grandes Ríos y Cordilleras del Mundo + **🎓 Examen Final Mundial** + **Ranking Mundial** (`world_*`).
 - **Control de peso Google Play:** cartografía JSON simplificada (~2–3 MB total) y audios neuronales de Ximena en OGG mono ligero (~35–40 KB/audio) para mantener el AAB holgado y 100 % offline.
+
+
+## Hito v2.3.0 (build 153 · 2026-12-13) — Vídeo de Bienvenida, Mapa Vivo (Veleros bajo Tierra en dp + Nubes Visibles) y Feedback Arcade
+- **Vídeo de bienvenida (`res/raw/welcome_video.mp4`, `activity_main.xml`, `MainActivity.java`):**
+  - Overlay a pantalla completa con `VideoView` y botón **«Saltar ✕»**, reproducido automáticamente la primera vez (`welcome_video_seen_v1`), accesible en cualquier momento desde **Ajustes → «🎬 Ver vídeo de bienvenida»** y detenido limpiamente en `onPause()`.
+- **Botón «Pista» (`activity_main.xml`):** ajuste de `paddingHorizontal="4dp"` y `autoSizeTextType="uniform"` (`8.5sp`–`11.5sp`) para evitar cortes en pantallas estrechas.
+- **Mapa vivo en 2 capas (`SpainMapView.java`):**
+  - `drawAmbientSea()` pintado **antes** del mapa (tras `drawAnimatedSeaWaves`): destellos de sol y veleros con casco, sombra, mástil, vela mayor, foque y estela en V, escalados por `density` (`dp`) para que se vean claros en móvil y queden siempre estrictamente en el mar (nunca flotando encima de países).
+  - `drawAmbientClouds()` pintado **después** del mapa: nubes translúcidas escaladas por `density` (`alpha 82` + sombra suave `alpha 28`) apreciables sobre mar y tierra sin tapar etiquetas.
+- **Feedback arcade y dinamismo (`SpainMapView.java`, `MainActivity.java`):** onda expansiva táctil (`drawTapRipple`), texto flotante (`+1 ⭐` / `🔥 xN`), zoom suave de entrada al cambiar de categoría (`playEntranceZoom`), aguja de brújula con oscilación magnética y pulso suave en el botón **Jugar**.
+- **Entrega:** `MapaEspana_Primaria_v2.3.0.apk` compilado y enviado a Telegram.

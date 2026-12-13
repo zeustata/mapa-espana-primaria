@@ -481,11 +481,15 @@
                         android:insetBottom="0dp"
                         android:maxLines="1"
                         android:minWidth="0dp"
-                        android:paddingHorizontal="6dp"
+                        android:paddingHorizontal="4dp"
                         android:text="Pista"
                         android:textColor="#0F172A"
                         android:textSize="11.5sp"
                         android:textStyle="bold"
+                        app:autoSizeMaxTextSize="11.5sp"
+                        app:autoSizeMinTextSize="8.5sp"
+                        app:autoSizeStepGranularity="0.5sp"
+                        app:autoSizeTextType="uniform"
                         app:backgroundTint="#FACC15"
                         app:cornerRadius="10dp"
                         app:icon="@drawable/ic_hint"
@@ -963,6 +967,23 @@
                     android:paddingHorizontal="12dp"
                     android:text="🎮 Reglas y Puntuaciones"
                     android:textColor="#FACC15"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1E293B"
+                    app:cornerRadius="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_set_welcome_video"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="start|center_vertical"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="🎬  Ver vídeo de bienvenida"
+                    android:textColor="#38BDF8"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     app:backgroundTint="#1E293B"
@@ -1719,5 +1740,42 @@
                 </ScrollView>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Overlay Vídeo de Bienvenida (1.ª vez y desde Ajustes) -->
+    <FrameLayout
+        android:id="@+id/welcome_video_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#020916"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <VideoView
+            android:id="@+id/welcome_video_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_skip_welcome_video"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="20dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="18dp"
+            android:text="Saltar  ✕"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="#CC0F172A"
+            app:cornerRadius="21dp"
+            app:strokeColor="#8038BDF8"
+            app:strokeWidth="1.5dp" />
     </FrameLayout>
 </FrameLayout>

@@ -3,6 +3,7 @@ package com.zeustata.mapaespana;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
@@ -13,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -332,7 +334,9 @@ public class MainActivity extends AppCompatActivity {
         setupAliveUi();
         mapView.setCcaaOutlines(SpainMapData.loadAutonomousCommunities(this));
         setCategory(0);
-        if (playerName.isEmpty()) {
+        if (!prefs.getBoolean("welcome_video_seen_v1", false)) {
+            mapView.postDelayed(() -> showWelcomeVideoDialog(true), 300L);
+        } else if (playerName.isEmpty()) {
             mapView.postDelayed(() -> showProfileDialog(true), 450L);
         }
     }
@@ -340,6 +344,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        View welcomeOverlay = findViewById(R.id.welcome_video_overlay);
+        VideoView welcomeVideo = findViewById(R.id.welcome_video_view);
+        if (welcomeVideo != null && welcomeVideo.isPlaying()) {
+            welcomeVideo.stopPlayback();
+        }
+        if (welcomeOverlay != null && welcomeOverlay.getVisibility() == View.VISIBLE) {
+            welcomeOverlay.setVisibility(View.GONE);
+        }
         cancelCountdown();
         pausePlayTimer();
         if (factsManager != null) {
@@ -482,6 +494,17 @@ public class MainActivity extends AppCompatActivity {
     private android.animation.AnimatorSet playBreathAnim;
 
     private void setupAliveUi() {
+        // Pulso suave de invitación en el botón Jugar
+        if (btnModePlay != null) {
+            android.animation.ObjectAnimator pulseX = android.animation.ObjectAnimator.ofFloat(btnModePlay, "scaleX", 1f, 1.045f, 1f);
+            android.animation.ObjectAnimator pulseY = android.animation.ObjectAnimator.ofFloat(btnModePlay, "scaleY", 1f, 1.045f, 1f);
+            pulseX.setDuration(1400L);
+            pulseY.setDuration(1400L);
+            pulseX.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            pulseY.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            pulseX.start();
+            pulseY.start();
+        }
         // Estrella ✦ y título LodeGeoQuest respirando sincronizados en tonos amarillo suave ↔ dorado
         TextView tvStar = findViewById(R.id.tv_app_star);
         TextView tvAppTitle = findViewById(R.id.tv_app_title);
@@ -733,6 +756,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setCategory(int mode) {
         this.categoryMode = mode;
+        mapView.playEntranceZoom();
         boolean regional = isRegionalWorld();
         boolean gal = isGaliciaWorld();
         updateDimensionHeader();
@@ -1554,6 +1578,7 @@ public class MainActivity extends AppCompatActivity {
             weightedScore += jokerUsedThisQuestion ? 0.5 : 1.0;
             streak++;
             soundEffects.playCorrect(streak);
+            mapView.spawnFloatingScore(streak >= 2 ? "🔥 x" + streak : "+1 ⭐", Color.parseColor("#FACC15"));
             mapView.markSolved(tapped.id);
             if (streak == 3 || streak == 5 || streak == 8 || streak == 12) {
                 int[] streakClips = {
@@ -1576,6 +1601,11 @@ public class MainActivity extends AppCompatActivity {
                 missedItems.add(currentTarget);
             }
             soundEffects.playWrong();
+            mapView.spawnFloatingScore("✕", Color.parseColor("#F87171"));
+            if (tvPromptMain != null) {
+                android.animation.ObjectAnimator.ofFloat(tvPromptMain, "translationX", 0f, -14f, 14f, -10f, 10f, -4f, 0f)
+                        .setDuration(240L).start();
+            }
             mapView.flashWrong(tapped.id);
             updateScoreLabel();
             if (mistakes > maxAllowedMistakes) {
@@ -1897,6 +1927,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMusic = findViewById(R.id.btn_set_music);
         MaterialButton btnResetRanking = findViewById(R.id.btn_set_reset_ranking);
         MaterialButton btnRules = findViewById(R.id.btn_set_rules);
+        MaterialButton btnWelcomeVideo = findViewById(R.id.btn_set_welcome_video);
         MaterialButton btnInfo = findViewById(R.id.btn_set_info);
         MaterialButton btnClose = findViewById(R.id.btn_set_close);
 
@@ -1972,6 +2003,13 @@ public class MainActivity extends AppCompatActivity {
                 showRulesDialog(false);
             });
         }
+        if (btnWelcomeVideo != null) {
+            attachAliveTouch(btnWelcomeVideo);
+            btnWelcomeVideo.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                showWelcomeVideoDialog(false);
+            });
+        }
         btnInfo.setOnClickListener(v -> {
             overlay.setVisibility(View.GONE);
             showInfoDialog();
@@ -1979,6 +2017,51 @@ public class MainActivity extends AppCompatActivity {
         btnClose.setOnClickListener(v -> overlay.setVisibility(View.GONE));
         overlay.setOnClickListener(v -> overlay.setVisibility(View.GONE));
         overlay.setVisibility(View.VISIBLE);
+    }
+
+    private void showWelcomeVideoDialog(boolean openProfileAfter) {
+        View overlay = findViewById(R.id.welcome_video_overlay);
+        VideoView videoView = findViewById(R.id.welcome_video_view);
+        MaterialButton btnSkip = findViewById(R.id.btn_skip_welcome_video);
+        if (overlay == null || videoView == null || btnSkip == null) {
+            if (openProfileAfter && playerName.isEmpty()) {
+                showProfileDialog(true);
+            }
+            return;
+        }
+        if (factsManager != null) {
+            factsManager.stopAudio();
+        }
+        if (soundEffects != null) {
+            soundEffects.onPause();
+        }
+        final boolean[] closed = {false};
+        Runnable closeVideo = () -> {
+            if (closed[0]) return;
+            closed[0] = true;
+            try {
+                videoView.stopPlayback();
+            } catch (Exception ignored) {
+            }
+            overlay.setVisibility(View.GONE);
+            prefs.edit().putBoolean("welcome_video_seen_v1", true).apply();
+            mapView.playEntranceZoom();
+            if (openProfileAfter && playerName.isEmpty()) {
+                mapView.postDelayed(() -> showProfileDialog(true), 250L);
+            }
+        };
+
+        btnSkip.setOnClickListener(v -> closeVideo.run());
+        videoView.setOnCompletionListener(mp -> closeVideo.run());
+        videoView.setOnErrorListener((mp, what, extra) -> {
+            closeVideo.run();
+            return true;
+        });
+
+        Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.welcome_video);
+        videoView.setVideoURI(videoUri);
+        overlay.setVisibility(View.VISIBLE);
+        videoView.start();
     }
 
     private void showFactDialog(RegionItem item) {
