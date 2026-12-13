@@ -1570,12 +1570,12 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/rules_overlay_card"
-            android:layout_width="450dp"
+            android:layout_width="520dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginVertical="14dp"
+            android:layout_marginVertical="10dp"
             app:cardBackgroundColor="#F50F172A"
-            app:cardCornerRadius="22dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="18dp"
             app:strokeColor="#FACC15"
             app:strokeWidth="1.8dp">
@@ -1589,47 +1589,49 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingHorizontal="18dp"
-                    android:paddingVertical="14dp">
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="10dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginBottom="5dp"
                         android:text="🎮 Reglas y Puntuaciones"
                         android:textColor="#FACC15"
-                        android:textSize="15.5sp"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:lineSpacingExtra="2dp"
+                        android:layout_marginBottom="4dp"
+                        android:lineSpacingExtra="1dp"
                         android:text="• Acierto limpio: +1,0 punto y suma racha 🔥.\n• Comodín 50%: descarta la mitad del mapa (o ilumina la Comunidad en Provincias); el acierto suma +0,5 puntos.\n• Vidas (❤️): cada fallo resta 1 vida. Si ya no puedes llegar al 5,0, termina la partida para que repases tus fallos.\n• Notas: 5–6 Aprobado · 6–7 Bien · 7–9 Notable · 9–10 Sobresaliente.\n• Ranking familiar: guarda la mejor nota y el tiempo de cada explorador. En caso de igualdad de notas, el más rápido queda por encima."
                         android:textColor="#E2E8F0"
-                        android:textSize="11.5sp" />
+                        android:textSize="11sp" />
 
                     <CheckBox
                         android:id="@+id/cb_rules_dont_show"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginBottom="6dp"
                         android:buttonTint="#38BDF8"
+                        android:minHeight="0dp"
+                        android:paddingVertical="2dp"
                         android:text="No volver a mostrar al pulsar Jugar"
                         android:textColor="#CBD5E1"
-                        android:textSize="11.5sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_rules_action"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="38dp"
+                        android:layout_height="36dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="¡Entendido, a jugar!"
                         android:textColor="#FFFFFF"
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         app:backgroundTint="#16A34A"
                         app:cornerRadius="10dp" />

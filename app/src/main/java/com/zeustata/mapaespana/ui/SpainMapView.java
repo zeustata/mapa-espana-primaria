@@ -90,6 +90,7 @@ public class SpainMapView extends View {
     private final Paint tapRipplePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ambientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientSailPath = new Path();
+    private final Path ambientCloudPath = new Path();
     private final Paint floatTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint floatTextShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float tapRippleX = -1f;
@@ -1797,32 +1798,63 @@ public class SpainMapView extends View {
         long now = System.currentTimeMillis();
         float tSec = (now % 120000L) / 1000f;
 
-        // Nubes translúcidas con volumen suave cruzando el cielo
+        // Nubes irregulares en un único Path continuo (sin cortes de círculos superpuestos)
         ambientPaint.setStyle(Paint.Style.FILL);
         float[][] clouds = {
-                {0.10f, 0.16f, 0.010f, 1.0f},
-                {0.55f, 0.34f, 0.007f, 1.2f},
-                {0.30f, 0.72f, 0.009f, 0.95f},
-                {0.78f, 0.84f, 0.008f, 1.1f}
+                {0.10f, 0.16f, 0.010f, 1.00f, 0f},
+                {0.55f, 0.34f, 0.007f, 1.18f, 1f},
+                {0.30f, 0.72f, 0.009f, 0.92f, 2f},
+                {0.78f, 0.84f, 0.008f, 1.08f, 0f}
         };
         for (float[] cl : clouds) {
             float cx = (((cl[0] + tSec * cl[2]) % 1.28f) - 0.14f) * w;
             float cy = cl[1] * h;
             float sc = cl[3] * dp;
+            int variant = (int) cl[4];
 
-            // Sombra sutil debajo de la nube para dar relieve sobre mar y tierra
-            ambientPaint.setColor(Color.argb(28, 15, 23, 42));
-            canvas.drawCircle(cx + 2f * sc, cy + 4f * sc, 22f * sc, ambientPaint);
-            canvas.drawCircle(cx + 22f * sc, cy - 1f * sc, 27f * sc, ambientPaint);
-            canvas.drawCircle(cx + 46f * sc, cy + 5f * sc, 20f * sc, ambientPaint);
+            buildCloudPath(ambientCloudPath, cx, cy, sc, variant);
 
-            // Cuerpo blanco translúcido apreciable sin tapar etiquetas
-            ambientPaint.setColor(Color.argb(82, 255, 255, 255));
-            canvas.drawCircle(cx, cy, 22f * sc, ambientPaint);
-            canvas.drawCircle(cx + 20f * sc, cy - 6f * sc, 27f * sc, ambientPaint);
-            canvas.drawCircle(cx + 44f * sc, cy + 1f * sc, 20f * sc, ambientPaint);
-            canvas.drawCircle(cx + 22f * sc, cy + 6f * sc, 18f * sc, ambientPaint);
+            // Sombra sutil desplazada para dar volumen de atlas
+            canvas.save();
+            canvas.translate(2.2f * sc, 3.8f * sc);
+            ambientPaint.setColor(Color.argb(26, 15, 23, 42));
+            canvas.drawPath(ambientCloudPath, ambientPaint);
+            canvas.restore();
+
+            // Silueta única algodonosa con transparencia 100 % uniforme
+            ambientPaint.setColor(Color.argb(92, 255, 255, 255));
+            canvas.drawPath(ambientCloudPath, ambientPaint);
         }
+    }
+
+    private void buildCloudPath(Path p, float x, float y, float s, int variant) {
+        p.reset();
+        if (variant == 1) {
+            // Nube alargada asimétrica (cumulus estirado)
+            p.moveTo(x - 42f * s, y + 10f * s);
+            p.cubicTo(x - 50f * s, y + 8f * s, x - 48f * s, y - 8f * s, x - 34f * s, y - 9f * s);
+            p.cubicTo(x - 32f * s, y - 24f * s, x - 12f * s, y - 28f * s, x - 2f * s, y - 18f * s);
+            p.cubicTo(x + 8f * s, y - 30f * s, x + 30f * s, y - 26f * s, x + 34f * s, y - 10f * s);
+            p.cubicTo(x + 48f * s, y - 10f * s, x + 54f * s, y + 6f * s, x + 42f * s, y + 11f * s);
+            p.cubicTo(x + 20f * s, y + 14f * s, x - 18f * s, y + 13f * s, x - 42f * s, y + 10f * s);
+        } else if (variant == 2) {
+            // Nube compacta con pico desplazado a la izquierda
+            p.moveTo(x - 34f * s, y + 10f * s);
+            p.cubicTo(x - 44f * s, y + 7f * s, x - 40f * s, y - 11f * s, x - 26f * s, y - 12f * s);
+            p.cubicTo(x - 22f * s, y - 28f * s, x + 2f * s, y - 31f * s, x + 10f * s, y - 16f * s);
+            p.cubicTo(x + 22f * s, y - 22f * s, x + 36f * s, y - 12f * s, x + 32f * s, y - 1f * s);
+            p.cubicTo(x + 41f * s, y + 2f * s, x + 39f * s, y + 11f * s, x + 28f * s, y + 11f * s);
+            p.cubicTo(x + 8f * s, y + 13f * s, x - 14f * s, y + 13f * s, x - 34f * s, y + 10f * s);
+        } else {
+            // Nube clásica orgánica irregular de 4 lóbulos
+            p.moveTo(x - 38f * s, y + 11f * s);
+            p.cubicTo(x - 48f * s, y + 9f * s, x - 46f * s, y - 7f * s, x - 32f * s, y - 8f * s);
+            p.cubicTo(x - 28f * s, y - 22f * s, x - 10f * s, y - 24f * s, x - 4f * s, y - 15f * s);
+            p.cubicTo(x + 3f * s, y - 31f * s, x + 25f * s, y - 29f * s, x + 28f * s, y - 12f * s);
+            p.cubicTo(x + 42f * s, y - 13f * s, x + 48f * s, y + 4f * s, x + 36f * s, y + 10f * s);
+            p.cubicTo(x + 14f * s, y + 14f * s, x - 16f * s, y + 14f * s, x - 38f * s, y + 11f * s);
+        }
+        p.close();
     }
 
     private void drawFloatingScore(Canvas canvas) {

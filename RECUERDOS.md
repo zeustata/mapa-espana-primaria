@@ -757,3 +757,6 @@
   - `drawAmbientClouds()` pintado **después** del mapa: nubes translúcidas escaladas por `density` (`alpha 82` + sombra suave `alpha 28`) apreciables sobre mar y tierra sin tapar etiquetas.
 - **Feedback arcade y dinamismo (`SpainMapView.java`, `MainActivity.java`):** onda expansiva táctil (`drawTapRipple`), texto flotante (`+1 ⭐` / `🔥 xN`), zoom suave de entrada al cambiar de categoría (`playEntranceZoom`), aguja de brújula con oscilación magnética y pulso suave en el botón **Jugar**.
 - **Entrega:** `MapaEspana_Primaria_v2.3.0.apk` compilado y enviado a Telegram.
+- **Ajuste fino v2.3.0 (2026-12-13):**
+  - **Nubes orgánicas (`SpainMapView.java`):** sustituidos los círculos superpuestos por 3 siluetas irregulares en un único `Path` con curvas Bézier (`buildCloudPath`) para transparencia uniforme sin cortes internos.
+  - **Modal «Reglas y Puntuaciones» (`activity_main.xml`):** ensanchado de `450dp` a `520dp` y compactado verticalmente (`paddingVertical="10dp"`, `minHeight="0dp"` en `CheckBox`, botón `36dp`) para que el botón **«¡Entendido, a jugar!»** quepa entero en móviles en horizontal sin cortes.
