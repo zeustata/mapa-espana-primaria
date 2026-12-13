@@ -97,6 +97,57 @@ public class MainActivity extends AppCompatActivity {
     private final java.util.Map<Integer, List<RegionItem>> examLayerCache = new java.util.HashMap<>();
     private List<RegionItem> examBaseSpain = null;
     private boolean playMode = false;
+    private android.media.MediaPlayer ambientPlayer;
+    private android.media.MediaPlayer ambientNextPlayer;
+    private int currentAmbientResId = 0;
+    private boolean ambientCrossfading = false;
+    private long ambientCrossfadeStartMs = 0L;
+    private final android.os.Handler ambientHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final float AMBIENT_VOL = 0.26f;
+    private final Runnable ambientCrossfadeRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (ambientPlayer == null) return;
+            try {
+                if (!ambientCrossfading) {
+                    if (!ambientPlayer.isPlaying()) return;
+                    int dur = ambientPlayer.getDuration();
+                    int pos = ambientPlayer.getCurrentPosition();
+                    if (dur > 3000 && pos >= dur - 1600 && ambientNextPlayer != null) {
+                        ambientNextPlayer.seekTo(0);
+                        ambientNextPlayer.setVolume(0f, 0f);
+                        ambientNextPlayer.start();
+                        ambientCrossfading = true;
+                        ambientCrossfadeStartMs = System.currentTimeMillis();
+                    }
+                    ambientHandler.postDelayed(this, 180L);
+                } else {
+                    float u = (System.currentTimeMillis() - ambientCrossfadeStartMs) / 1500f;
+                    if (u >= 1f) {
+                        if (ambientPlayer != null && ambientPlayer.isPlaying()) {
+                            ambientPlayer.pause();
+                            ambientPlayer.seekTo(0);
+                        }
+                        if (ambientNextPlayer != null) {
+                            ambientNextPlayer.setVolume(AMBIENT_VOL, AMBIENT_VOL);
+                        }
+                        android.media.MediaPlayer tmp = ambientPlayer;
+                        ambientPlayer = ambientNextPlayer;
+                        ambientNextPlayer = tmp;
+                        ambientCrossfading = false;
+                        ambientHandler.postDelayed(this, 400L);
+                    } else {
+                        float outV = AMBIENT_VOL * (1f - u);
+                        float inV = AMBIENT_VOL * u;
+                        if (ambientPlayer != null) ambientPlayer.setVolume(outV, outV);
+                        if (ambientNextPlayer != null) ambientNextPlayer.setVolume(inV, inV);
+                        ambientHandler.postDelayed(this, 50L);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    };
     private int categoryMode = 0; // 0 = CCAA, 1 = Provincias, 2 = Ríos
     private String selectedCcaaFilter = null;
     private String selectedCcaaLabel = "Toda España (50)";
@@ -360,6 +411,7 @@ public class MainActivity extends AppCompatActivity {
         if (soundEffects != null) {
             soundEffects.onPause();
         }
+        pauseAmbientAudio();
     }
 
     @Override
@@ -369,6 +421,7 @@ public class MainActivity extends AppCompatActivity {
         if (soundEffects != null) {
             soundEffects.onResume();
         }
+        updateAmbientAudio();
     }
 
     @Override
@@ -383,10 +436,86 @@ public class MainActivity extends AppCompatActivity {
         if (soundEffects != null) {
             soundEffects.release();
         }
+        releaseAmbientAudio();
         if (tts != null) {
             tts.stop();
             tts.shutdown();
         }
+    }
+
+    private void updateAmbientAudio() {
+        View welcomeOverlay = findViewById(R.id.welcome_video_overlay);
+        boolean videoShowing = welcomeOverlay != null && welcomeOverlay.getVisibility() == View.VISIBLE;
+        boolean muted = prefs != null && prefs.getBoolean("sound_muted", false);
+        if (playMode || muted || videoShowing) {
+            pauseAmbientAudio();
+            return;
+        }
+        boolean isLandlocked = "aragon".equals(activeWorldId)
+                || "castilla_leon".equals(activeWorldId)
+                || "castilla_mancha".equals(activeWorldId)
+                || "extremadura".equals(activeWorldId)
+                || "madrid".equals(activeWorldId)
+                || "navarra".equals(activeWorldId)
+                || "rioja".equals(activeWorldId);
+        int targetRes = isLandlocked ? R.raw.ambient_inland : R.raw.ambient_coast;
+        try {
+            if (ambientPlayer == null || currentAmbientResId != targetRes) {
+                releaseAmbientAudio();
+                ambientPlayer = android.media.MediaPlayer.create(this, targetRes);
+                ambientNextPlayer = android.media.MediaPlayer.create(this, targetRes);
+                currentAmbientResId = targetRes;
+                if (ambientPlayer != null) {
+                    ambientPlayer.setLooping(false);
+                    ambientPlayer.setVolume(AMBIENT_VOL, AMBIENT_VOL);
+                }
+                if (ambientNextPlayer != null) {
+                    ambientNextPlayer.setLooping(false);
+                    ambientNextPlayer.setVolume(0f, 0f);
+                }
+            }
+            if (ambientPlayer != null && !ambientPlayer.isPlaying()) {
+                ambientPlayer.setVolume(AMBIENT_VOL, AMBIENT_VOL);
+                ambientPlayer.start();
+            }
+            ambientHandler.removeCallbacks(ambientCrossfadeRunnable);
+            ambientHandler.postDelayed(ambientCrossfadeRunnable, 200L);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void pauseAmbientAudio() {
+        ambientHandler.removeCallbacks(ambientCrossfadeRunnable);
+        ambientCrossfading = false;
+        try {
+            if (ambientPlayer != null && ambientPlayer.isPlaying()) {
+                ambientPlayer.pause();
+            }
+            if (ambientNextPlayer != null && ambientNextPlayer.isPlaying()) {
+                ambientNextPlayer.pause();
+                ambientNextPlayer.seekTo(0);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void releaseAmbientAudio() {
+        ambientHandler.removeCallbacks(ambientCrossfadeRunnable);
+        ambientCrossfading = false;
+        try {
+            if (ambientPlayer != null) {
+                if (ambientPlayer.isPlaying()) ambientPlayer.stop();
+                ambientPlayer.release();
+            }
+            if (ambientNextPlayer != null) {
+                if (ambientNextPlayer.isPlaying()) ambientNextPlayer.stop();
+                ambientNextPlayer.release();
+            }
+        } catch (Exception ignored) {
+        }
+        ambientPlayer = null;
+        ambientNextPlayer = null;
+        currentAmbientResId = 0;
     }
 
     private void refreshCategoryMedals() {
@@ -658,6 +787,7 @@ public class MainActivity extends AppCompatActivity {
         }
         mapView.resetZoom();
         setCategory(getActiveSpec().getDefaultTopicIndex());
+        updateAmbientAudio();
     }
 
     private void updateDimensionHeader() {
@@ -1334,6 +1464,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setMode(boolean isPlay) {
         this.playMode = isPlay;
+        updateAmbientAudio();
         if (resultOverlay != null) {
             resultOverlay.setVisibility(View.GONE);
         }
@@ -1973,6 +2104,7 @@ public class MainActivity extends AppCompatActivity {
             boolean nextMuted = !soundEffects.isMuted();
             soundEffects.setMuted(nextMuted);
             prefs.edit().putBoolean("sound_muted", nextMuted).apply();
+            updateAmbientAudio();
             if (nextMuted && tts != null) tts.stop();
             if (!nextMuted) soundEffects.playCorrect();
             refreshLabels.run();
@@ -2174,6 +2306,7 @@ public class MainActivity extends AppCompatActivity {
         isReviewSession = true;
         List<RegionItem> toReview = new ArrayList<>(missedItems);
         this.playMode = true;
+        updateAmbientAudio();
         resultOverlay.setVisibility(View.GONE);
         mapView.clearSolved();
         mapView.setShowLabels(false);

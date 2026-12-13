@@ -990,10 +990,10 @@ public class SpainMapView extends View {
 
         float pad = 8f;
         float usableW = Math.max(200f, w - rightInsetPx);
-        float cropLeft = 4f;
-        float cropTop = 18f;
-        float cropW = 866f;
-        float cropH = 662f;
+        float cropLeft = spainDecorations ? 4f : 0f;
+        float cropTop = spainDecorations ? 18f : 0f;
+        float cropW = spainDecorations ? 866f : 1000f;
+        float cropH = spainDecorations ? 662f : 760f;
         float sx = (usableW - pad * 2) / cropW;
         float sy = (h - pad * 2) / cropH;
         baseScale = Math.min(sx, sy);

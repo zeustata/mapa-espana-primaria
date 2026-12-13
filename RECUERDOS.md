@@ -772,3 +772,14 @@
   - **`SEA_NORTH_ONLY` (Asturias, Cantabria y País Vasco):** eliminado el mar falso al sur mediante fondo continental bajo los vecinos (`y >= 450`) y restringidos veleros, delfín y destellos estrictamente al Mar Cantábrico (norte).
   - **`SEA_NONE` (7 CCAA interiores sin costa: Aragón, Castilla y León, Castilla-La Mancha, Extremadura, Madrid, Navarra y La Rioja):** fondo terrestre limpio sin olas, barcos ni delfines.
 - **Entrega:** `MapaEspana_Primaria_v2.4.0.apk` compilado, enviado a Telegram y subido a GitHub.
+
+
+## Hito v2.4.1 (build 155 · 2026-12-13) — Audio Ambiente 45 s Sin Cortes (Crossfade) y Encuadre Completo 1000×760 a 0 Zoom
+- **Sonido ambiente sin cortes en Modo Exploración (`MainActivity.java`, `res/raw/ambient_coast.ogg`, `res/raw/ambient_inland.ogg`):**
+  - Bucles de 45 s (costa: oleaje en 2 capas + brisa + gaviotas variadas + campana de boya lejana; interior: brisa + arroyo + pajaritos para las 7 CCAA sin costa).
+  - Doble `MediaPlayer` con **crossfade suave de 1,5 s** antes de terminar para eliminar cualquier corte al reiniciar.
+  - Suena únicamente en Modo Exploración (se pausa automáticamente al pulsar **Jugar**, en el vídeo de bienvenida, con silencio activado o en `onPause()`).
+- **Encuadre completo a 0 zoom (`SpainMapView.java`):**
+  - Mantenido el recorte `866 × 662` exclusivamente para el mapa de **España** (`spainDecorations == true`).
+  - Activado el encuadre completo **`1000 × 760`** para **Europa, Mundo, Continentes y CCAA**, asegurando que todos los países e islas (como **Chipre** en Europa, `y = 703,4`) se vean enteros sin necesidad de hacer zoom.
+- **Entrega:** `MapaEspana_Primaria_v2.4.1.apk` compilado, enviado a Telegram y subido a GitHub.
